@@ -149,3 +149,4 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 .bookcover{position:relative}.bookcover.big{position:absolute}.bookcover.real{background:#fff!important}.bookcover.real b,.bookcover.real small{visibility:hidden}.bookcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .by24{font-size:13px;color:var(--soft);line-height:1.7}a.by24{display:block;margin-top:6px;text-decoration:underline}.by24 a{color:inherit}
 .hello.first header img{height:230px}.hello.first .answers{display:grid;grid-template-columns:1fr 1fr}.hello.first .answers .main{grid-column:1/-1}
+.essaygo{margin-top:4px}.essaygo .main{color:#fff}.essay input{width:100%;height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:0 14px;font:700 17px/1.4 inherit;color:var(--ink)}.essay textarea{line-height:1.7}.thought p{white-space:pre-line}

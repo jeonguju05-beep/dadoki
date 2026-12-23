@@ -116,3 +116,7 @@ test('책 추천: 적은 말에서 책 제목을 나눈다', () => {
 test('토론 첫 질문: 결말이 든 질문은 다 읽은 독자에게만 보인다', () => {
   const b = '브람스를 좋아하세요...'; assert.match(deep.open(b, true), /로제를 선택/); assert.equal(deep.open(b, false), deep.OPEN.mid); assert.equal(deep.open('다른 책', true), deep.OPEN.done);
 });
+test('토론 독후감: 연결이 없으면 독자가 한 말만 순서대로 모은다', () => {
+  const r = deep.essayOffline({ book: '데미안', msgs: [{ t: '다독이 질문' }, { me: 1, t: '첫 생각' }, { t: '되물음' }, { me: 1, t: '둘째 생각' }] });
+  assert.equal(r.text, '첫 생각\n\n둘째 생각'); assert.ok(!r.text.includes('다독이'));
+});

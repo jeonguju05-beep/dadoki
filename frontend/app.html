@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>다독이</title>
+<meta name="claude:search" content="다독이 앱. 책을 읽다가 모르는 말을 묻고, 등장인물과 장면을 그림으로 보고, 다 읽은 뒤 질문을 받으며 토론하는 AI 독서 에이전트입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="assets/dadok.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Jua&family=Gothic+A1:wght@500;700;900&family=Gowun+Batang:wght@700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="solo">
+<!-- tools/make-app.mjs가 index.html의 시연 장에서 만든 파일입니다 -->
+<main class="s demo" id="demo">
+  <div class="stage">
+  <aside class="intro"><h1>다독이</h1><p>스스로 생각하는 독서를 돕는<br>AI 독서 에이전트</p><ol id="flow"></ol>
+    <div class="tools"><button id="skip" type="button">남은 시간 5초로</button><button id="reset" type="button">처음부터 다시</button></div></aside>
+  <div class="slot"><div class="device" id="device">
+    <div class="status" aria-hidden="true"><span class="now"></span><i class="cam"></i><svg width="58" height="14" viewBox="0 0 58 14" fill="currentColor"><path d="M0 13L14 1V13z"/><path d="M27 13l-8-9a12 12 0 0 1 16 0z"/><rect x="42" y="2" width="14" height="10" rx="3"/></svg></div>
+    <div class="screen"><div id="phone" class="phone"></div>
+      <div id="home" class="launcher" hidden><div class="now"></div><p id="date"></p><button id="launch" type="button"><img src="assets/dadok.jpg" alt="" width="72" height="72">다독이</button></div></div>
+    <div class="keys"><button id="back" type="button" aria-label="뒤로"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M15 3L5 10l10 7z"/></svg></button><button id="homekey" type="button" aria-label="홈"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/></svg></button></div>
+  </div></div>
+  <aside class="log" aria-live="polite"><h3>에이전트가 하는 일</h3><div id="log"></div></aside>
+  </div>
+</main>
+<script src="book.js"></script>
+<script src="agent.js"></script>
+<script src="cast.js"></script>
+<script src="map.js"></script>
+<script src="room.js"></script>
+<script src="live.js"></script>
+<script src="talk.js"></script>
+<script src="dadok.js"></script>
+<script src="deep.js"></script>
+<script src="make.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

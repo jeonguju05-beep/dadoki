@@ -1,0 +1,7 @@
+/* 앱만 따로 열 때(app.html) */
+@media(min-width:1000px){
+ .solo{background:#e8eee8}.solo .demo{color:var(--ink);border:0}
+ .solo .intro h1{font-size:46px;letter-spacing:-.04em}.solo .intro p{color:var(--soft)}
+ .solo #flow li[aria-current]{color:var(--ink);background:linear-gradient(transparent 55%,var(--acc) 55%)}.solo #flow li{color:var(--soft)}
+ .solo #log>div:nth-child(odd){rotate:none}.solo #log>div{border-radius:14px}.solo #log b{color:var(--rose)}.solo #log .q{color:var(--ink)}
+}
