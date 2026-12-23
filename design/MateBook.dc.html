@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>독서 메이트</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #26101A; font-family: 'IBM Plex Sans KR', sans-serif; word-break: keep-all; overflow: hidden">
+
+  <sc-if value="{{ isBook }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+      <header style="flex: none; padding: 32px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-family: Hahmlet, serif; font-weight: 700; font-size: 26px; line-height: 1.3">오늘은 어떤 책을 읽을까요?</h1>
+        <input aria-label="책 제목이나 작가 검색" placeholder="책 제목이나 작가" value="{{ q }}" onChange="{{ setQ }}" style="height: 48px; box-sizing: border-box; border: 1px solid #A67683; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 16px; color: #26101A; background: #FFFFFF">
+      </header>
+      <main style="flex: 1 1 0; min-height: 0; background: #7A1234; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 16px 20px">
+        <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+          <div style="width: 160px; height: 230px; box-sizing: border-box; border-radius: 4px 12px 12px 4px; background: #26101A; padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden">
+            <svg aria-hidden="true" width="160" height="230" viewBox="0 0 190 274" style="position: absolute; left: 0; top: 0">
+              <path d="M22 110l-9 24M96 116l-9 24M134 90l-9 24M170 112l-9 24M40 146l-9 24M152 146l-9 24" stroke="#7D5A69" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="112" cy="196" r="30" fill="none" stroke="#FFC247" stroke-width="5"></circle>
+              <path d="M112 166v60M82 196h60M91 175l42 42M133 175l-42 42" stroke="#FFC247" stroke-width="2"></path>
+              <path d="M112 196L30 206M84 180q2-34 40-34l14 34" fill="none" stroke="#FFC247" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span style="position: relative; font-family: Hahmlet, serif; font-weight: 700; font-size: 24px; line-height: 1.25">운수<br>좋은 날</span>
+            <span style="position: relative; font-size: 13px">현진건</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+            <strong style="font-size: 19px; font-weight: 600">운수 좋은 날</strong>
+            <span style="font-size: 14px">현진건</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{ missing }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; text-align: center; font-size: 16px; line-height: 1.6">이 시안에는 「운수 좋은 날」만 들어 있어요.<br>실제 앱에서는 검색한 책의 표지가 떠요.</p>
+        </sc-if>
+      </main>
+      <div style="flex: none; padding: 16px 20px 26px; display: flex; flex-direction: column; gap: 12px">
+        <strong style="font-size: 16px; font-weight: 600">얼마 동안 읽을까요?</strong>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ times }}" as="t" hint-placeholder-count="3">
+            <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 46px; border: 1px solid #7A1234; border-radius: 10px; background: {{ t.bg }}; color: {{ t.fg }}; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ t.name }}</button>
+          </sc-for>
+        </div>
+        <button onClick="{{ pickFree }}" aria-pressed="{{ freePicked }}" style="min-height: 46px; border: 1px solid #7A1234; border-radius: 10px; background: {{ freeBg }}; color: {{ freeFg }}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">타이머 없이 편하게 읽기</button>
+        <sc-if value="{{ found }}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{ start }}" style="min-height: 56px; border: 0; border-radius: 14px; background: #FFC247; color: #26101A; font-family: inherit; font-size: 18px; font-weight: 600; cursor: pointer">{{ startText }}</button>
+        </sc-if>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+          <a href="Before.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: #7A1234">인물, 지도, 배경 보기</a>
+          <button onClick="{{ toShelf }}" style="min-height: 44px; border: 0; background: #FFFFFF; color: #7A1234; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer">내 책장</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRead }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+      <header style="flex: none; position: relative; height: 330px; background: #2C3A4F; color: #FFFFFF; overflow: hidden">
+        <svg aria-hidden="true" width="390" height="330" viewBox="0 0 390 330" style="position: absolute; left: 0; top: 0">
+          <path d="M0 230l70-60 60 44 70-70 74 70 60-40 56 40v116H0z" fill="#223046"></path>
+          <path d="M222 40l-10 30M262 14l-10 30M300 56l-10 30M334 22l-10 30M376 70l-10 30M214 112l-10 30M372 150l-10 30M196 176l-10 30M164 232l-10 30M378 226l-10 30" stroke="#7F93AE" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg>
+        <sc-if value="{{ isKim }}" hint-placeholder-val="{{ true }}">
+          <svg role="img" aria-label="등장인물 김첨지" width="250" height="250" viewBox="10 0 250 260" style="position: absolute; right: -14px; bottom: 0">
+            <path d="M30 262c6-54 44-72 78-78h54c34 6 72 24 78 78z" fill="#F3ECE6"></path>
+            <path d="M108 184l27 44 27-44 M135 228v34" fill="none" stroke="#26101A" stroke-width="4"></path>
+            <path d="M116 158h38v32l-19 26-19-26z" fill="#B98645"></path>
+            <path d="M94 88c0-34 18-48 41-48s41 14 41 48c0 34-9 58-24 76-10 10-24 10-34 0-15-18-24-42-24-76z" fill="#D3A25C"></path>
+            <path d="M104 116c2 14 7 22 14 28 M166 116c-2 14-7 22-14 28" fill="none" stroke="#8D5E2A" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M88 82c-2-40 20-56 47-56s49 16 47 56l-10-20H98z" fill="#F3ECE6"></path>
+            <path d="M88 66h94v13H88z" fill="#DCCFC6"></path>
+            <path d="M106 94l19 4 M164 94l-19 4" stroke="#26101A" stroke-width="5" stroke-linecap="round"></path>
+            <circle cx="117" cy="107" r="4" fill="#26101A"></circle><circle cx="153" cy="107" r="4" fill="#26101A"></circle>
+            <path d="M135 106l-6 22h11 M124 143q11-5 22 0" fill="none" stroke="#6B4218" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M121 160l3 22 5-16 6 32 6-32 5 16 3-22z" fill="#26101A"></path>
+          </svg>
+        </sc-if>
+        <sc-if value="{{ isChi }}" hint-placeholder-val="{{ false }}">
+          <svg role="img" aria-label="등장인물 치삼이" width="250" height="250" viewBox="10 0 250 260" style="position: absolute; right: -14px; bottom: 0">
+            <path d="M14 262c4-56 44-76 84-80h74c40 4 80 24 84 80z" fill="#7A8BA3"></path>
+            <path d="M100 180l35 46 35-46" fill="none" stroke="#F3ECE6" stroke-width="9"></path>
+            <path d="M70 104c0-42 26-64 65-64s65 22 65 64c0 54-24 92-65 92s-65-38-65-92z" fill="#26101A"></path>
+            <path d="M82 98c0-26 22-38 53-38s53 12 53 38c0 20-4 34-14 44-22-10-56-10-78 0-10-10-14-24-14-44z" fill="#E27A5C"></path>
+            <circle cx="100" cy="122" r="12" fill="#CB553F"></circle><circle cx="170" cy="122" r="12" fill="#CB553F"></circle>
+            <path d="M102 92q10-7 20 0 M148 92q10-7 20 0" fill="none" stroke="#26101A" stroke-width="5" stroke-linecap="round"></path>
+            <path d="M106 106q7-6 14 0 M150 106q7-6 14 0" fill="none" stroke="#26101A" stroke-width="4" stroke-linecap="round"></path>
+            <ellipse cx="135" cy="121" rx="12" ry="9" fill="#CB553F"></ellipse>
+            <path d="M116 152q19 18 38 0z" fill="#FFFFFF"></path>
+          </svg>
+        </sc-if>
+        <div style="position: absolute; left: 20px; top: 30px; width: 200px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+          <span role="status" style="font-size: 14px; line-height: 1.4; font-weight: 500">{{ status }}</span>
+          <span style="font-size: {{ bigSize }}; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; color: #FFC247">{{ big }}</span>
+          <span style="font-size: 15px; font-weight: 600">운수 좋은 날</span>
+          <span style="font-size: 13px">현진건</span>
+        </div>
+        <div style="position: absolute; left: 20px; bottom: 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">
+          <button onClick="{{ swap }}" style="min-height: 44px; padding: 0 14px; border: 1px solid #FFFFFF; border-radius: 22px; background: #2C3A4F; color: #FFFFFF; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ swapText }}</button>
+          <button onClick="{{ mainAct }}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #FFFFFF; color: #26101A; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ mainText }}</button>
+        </div>
+        <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; inset: 0; box-sizing: border-box; background: #26101A; padding: 40px 20px; display: flex; flex-direction: column; justify-content: center; gap: 14px">
+            <strong style="font-family: Hahmlet, serif; font-size: 23px">급한 일이 생겼나요?</strong>
+            <span style="font-size: 15px; line-height: 1.55">잠금을 풀어도 지금까지 읽은 시간은 남아요.</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <button onClick="{{ keep }}" style="min-height: 50px; border: 0; border-radius: 12px; background: #FFC247; color: #26101A; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">계속 읽기</button>
+              <button onClick="{{ unlock }}" style="min-height: 50px; border: 1px solid #FFFFFF; border-radius: 12px; background: #26101A; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">바로 풀기</button>
+            </div>
+          </div>
+        </sc-if>
+      </header>
+      <section aria-label="독서 메이트와 대화" style="flex: 1 1 0; min-height: 0; margin-top: -20px; position: relative; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 24px 24px 0 0">
+        <div style="flex: none; padding: 16px 20px 4px; display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0; font-family: Hahmlet, serif; font-weight: 700; font-size: 18px">읽다가 막히면 물어보세요</h2>
+          <label for="mprog" style="display: flex; justify-content: space-between; font-size: 13px; color: #6F5260"><span>읽은 곳까지만 알고 대답해요</span><span>{{ prog }}%</span></label>
+          <input id="mprog" type="range" min="0" max="100" step="5" value="{{ prog }}" onChange="{{ setProg }}" style="width: 100%; height: 24px; margin: 0; accent-color: #7A1234">
+        </div>
+        <div style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 6px 20px; display: flex; flex-direction: column; gap: 12px">
+          <sc-for list="{{ chat }}" as="m" hint-placeholder-count="1">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 8px">
+              <p style="margin: 0; align-self: flex-end; max-width: 270px; background: #7A1234; color: #FFFFFF; border-radius: 16px 16px 4px 16px; padding: 9px 14px; font-size: 15px; line-height: 1.5">{{ m.q }}</p>
+              <div style="align-self: flex-start; max-width: 320px; background: #FBEFF1; border-radius: 16px 16px 16px 4px; padding: 11px 14px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; line-height: 1.5; color: #7A1234; font-weight: 500">{{ m.steps }}</span>
+                <span style="font-size: 15px; line-height: 1.55">{{ m.a }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex: none; padding: 6px 20px 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="2">
+              <button onClick="{{ c.ask }}" style="min-height: 44px; padding: 0 13px; border: 1px solid #C98D9B; border-radius: 22px; background: #FFFFFF; color: #26101A; font-family: inherit; font-size: 14px; cursor: pointer">{{ c.q }}</button>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 8px">
+            <input aria-label="모르는 점 물어보기" placeholder="낱말, 배경, 흐름 모두 좋아요" value="{{ draft }}" onChange="{{ setDraft }}" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; border: 1px solid #A67683; border-radius: 12px; padding: 0 14px; font-family: inherit; font-size: 16px; color: #26101A; background: #FFFFFF">
+            <button onClick="{{ send }}" style="width: 64px; height: 48px; border: 0; border-radius: 12px; background: #7A1234; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">질문</button>
+          </div>
+          <sc-if value="{{ locked }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 14px; font-size: 13px; color: #6F5260"><span>시안 체험용</span>
+              <button onClick="{{ demoCall }}" style="min-height: 44px; padding: 0; border: 0; background: #FFFFFF; color: #7A1234; font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer">전화가 왔을 때</button>
+              <button onClick="{{ finish }}" style="min-height: 44px; padding: 0; border: 0; background: #FFFFFF; color: #7A1234; font-family: inherit; font-size: 13px; text-decoration: underline; cursor: pointer">시간이 다 됐을 때</button>
+            </div>
+          </sc-if>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isShelf }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; background: #F9DCE1">
+      <header style="flex: none; padding: 34px 20px 18px; display: flex; flex-direction: column; gap: 6px">
+        <h1 style="margin: 0; font-family: Hahmlet, serif; font-weight: 700; font-size: 28px; line-height: 1.3">내 책장</h1>
+        <p role="status" style="margin: 0; font-size: 15px; line-height: 1.5">{{ shelfMsg }}</p>
+      </header>
+      <main style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+        <div style="flex: none; height: 268px; box-sizing: border-box; padding: 0 28px; display: flex; align-items: flex-end; gap: 22px; border-bottom: 16px solid #7A1234">
+          <sc-if value="{{ shelved }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ openNote }}" aria-label="운수 좋은 날 독후감 쓰기" style="flex: none; width: 158px; height: 228px; box-sizing: border-box; padding: 18px 16px; border: 0; border-radius: 4px 12px 0 0; background: #26101A; color: #FFFFFF; font-family: inherit; text-align: left; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer">
+              <span style="font-family: Hahmlet, serif; font-weight: 700; font-size: 25px; line-height: 1.25">운수<br>좋은 날</span>
+              <span style="font-size: 13px">현진건</span>
+            </button>
+          </sc-if>
+          <div style="flex: 1; min-width: 0; align-self: center; display: flex; flex-direction: column; gap: 6px">
+            <strong style="font-size: 16px; font-weight: 600">{{ sideTitle }}</strong>
+            <span style="font-size: 14px; line-height: 1.5; color: #7A1234; font-weight: 600">{{ sideText }}</span>
+          </div>
+        </div>
+        <div style="flex: none; height: 206px; box-sizing: border-box; padding: 0 28px; display: flex; align-items: flex-end; gap: 14px; border-bottom: 16px solid #7A1234">
+          <div style="width: 100px; height: 146px; box-sizing: border-box; padding: 12px 10px; border-radius: 3px 8px 0 0; background: #41526B; color: #FFFFFF; font-family: Hahmlet, serif; font-weight: 700; font-size: 16px; line-height: 1.3">메밀꽃<br>필 무렵</div>
+          <div style="width: 92px; height: 134px; box-sizing: border-box; padding: 12px 10px; border-radius: 3px 8px 0 0; background: #FFC247; font-family: Hahmlet, serif; font-weight: 700; font-size: 16px">동백꽃</div>
+          <span style="flex: 1; min-width: 0; padding-bottom: 14px; font-size: 13px; line-height: 1.45; color: #5C3E4B">아래 칸 두 권은 예시예요</span>
+        </div>
+      </main>
+      <div style="flex: none; padding: 14px 20px 28px"><button onClick="{{ toBook }}" style="width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: #7A1234; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">책 읽으러 가기</button></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isNote }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column">
+      <header style="flex: none; background: #7A1234; color: #FFFFFF; padding: 24px 20px 18px; display: flex; flex-direction: column; gap: 10px">
+        <button onClick="{{ toShelf }}" style="align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: #7A1234; color: #FFFFFF; font-family: inherit; font-size: 15px; cursor: pointer">책장으로 돌아가기</button>
+        <h1 style="margin: 0; font-family: Hahmlet, serif; font-weight: 700; font-size: 24px; line-height: 1.35">운수 좋은 날 독후감</h1>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <button onClick="{{ toAsk }}" aria-pressed="{{ asking }}" style="min-height: 44px; border: 1px solid #FFC247; border-radius: 10px; background: {{ askBg }}; color: {{ askFg }}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">질문 3개로 쓰기</button>
+          <button onClick="{{ toWrite }}" aria-pressed="{{ writing }}" style="min-height: 44px; border: 1px solid #FFC247; border-radius: 10px; background: {{ writeBg }}; color: {{ writeFg }}; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer">자유롭게 쓰기</button>
+        </div>
+      </header>
+      <main style="flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px">
+        <sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{ qs }}" as="x" hint-placeholder-count="3">
+            <div style="flex: none; display: flex; flex-direction: column; gap: 8px">
+              <label for="{{ x.id }}" style="font-size: 16px; line-height: 1.55; font-weight: 600">{{ x.q }}</label>
+              <textarea id="{{ x.id }}" rows="2" value="{{ x.v }}" onChange="{{ x.set }}" placeholder="한 문장도 괜찮아요" style="border: 1px solid #A67683; border-radius: 12px; padding: 12px 14px; font-family: inherit; font-size: 16px; line-height: 1.5; color: #26101A; background: #FFFFFF; resize: none"></textarea>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{ writing }}" hint-placeholder-val="{{ false }}">
+          <textarea aria-label="자유 독후감" rows="14" value="{{ text }}" onChange="{{ setText }}" placeholder="떠오르는 대로 적어보세요" style="border: 1px solid #A67683; border-radius: 12px; padding: 14px; font-family: inherit; font-size: 16px; line-height: 1.6; color: #26101A; background: #FFFFFF; resize: none"></textarea>
+        </sc-if>
+      </main>
+      <div style="flex: none; padding: 10px 20px 28px"><button onClick="{{ save }}" style="width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: #FFC247; color: #26101A; font-family: inherit; font-size: 17px; font-weight: 600; cursor: pointer">책장에 저장하기</button></div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null,"default":"book"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.qa = {
+      '인력거가 뭐예요?': ['낱말 질문 → 사전 검색 → 질문 저장', '사람이 앞에서 끄는 바퀴 두 개짜리 탈것이에요. 지금의 택시와 비슷한 역할을 했어요.'],
+      '결말이 어떻게 돼요?': ['읽은 위치 확인 → 스포일러 검사']
+    };
+    const v = this.props.start ?? 'book';
+    this.state = { view: v, q: '운수 좋은 날', mins: 30, left: v === 'read' ? 1046 : 1800, done: v === 'shelf' || v === 'note' ? 1800 : 0, mode: 'lock', confirm: false, who: 'kim', prog: 40, draft: '', chat: [this.make('인력거가 뭐예요?', 40)], shelved: v === 'shelf' || v === 'note', tab: 'ask', a: {}, text: '', saved: false };
+  }
+  make(q, prog) {
+    const r = this.qa[q];
+    if (!r) return { q, steps: '화면 시안이라 AI는 아직 연결 전', a: '지금은 아래 준비된 질문에만 답할 수 있어요.' };
+    if (r[1]) return { q, steps: r[0], a: r[1] };
+    return prog >= 100 ? { q, steps: r[0] + ' → 끝까지 읽음', a: '끝까지 읽으셨네요. 책장에서 독후감으로 이야기를 이어가요.' } : { q, steps: r[0] + ' → 답변 보류', a: '아직 ' + prog + '%까지 읽으셨어요. 결말은 직접 만나실 수 있게 비밀로 할게요.' };
+  }
+  componentDidMount() { if (this.state.view === 'read') this.tick(); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  tick() {
+    clearInterval(this.timer);
+    this.timer = setInterval(() => { if (this.state.left <= 1) this.finish(); else this.setState((s) => ({ left: s.left - 1 })); }, 1000);
+  }
+  finish(early) {
+    clearInterval(this.timer);
+    this.setState((s) => ({ view: 'shelf', shelved: true, saved: false, confirm: false, done: s.mode === 'free' ? 0 : early ? s.mins * 60 - s.left : s.mins * 60 }));
+  }
+  ask(q) { if (q.trim()) this.setState((s) => ({ draft: '', chat: [this.make(q.trim(), s.prog), ...s.chat] })); }
+  renderVals() {
+    const s = this.state, two = (n) => String(n).padStart(2, '0'), k = s.q.replace(/\s/g, '');
+    const found = k.length > 0 && ('운수좋은날'.includes(k) || '현진건'.includes(k)), free = s.mode === 'free';
+    const on = '#7A1234', off = '#FFFFFF', readMin = Math.floor(s.done / 60);
+    const hot = (b) => b ? '#FFC247' : '#7A1234', ink = (b) => b ? '#26101A' : '#FFFFFF';
+    const qs = [
+      { id: 'q1', q: '읽으면서 인력거를 물어보셨죠? 종일 달리는 일이 김첨지의 말과 행동에 어떤 영향을 준 것 같나요?' },
+      { id: 'q2', q: '오늘 읽은 부분에서 김첨지의 마음이 가장 잘 느껴진 장면은 어디였나요?' },
+      { id: 'q3', q: '지금까지 읽고 나니 제목이 처음과 어떻게 다르게 느껴지나요?' }
+    ];
+    return {
+      isBook: s.view === 'book', isRead: s.view === 'read', isShelf: s.view === 'shelf', isNote: s.view === 'note',
+      q: s.q, setQ: (e) => this.setState({ q: e.target.value }), found, missing: !found,
+      times: [15, 30, 60].map((m) => ({ name: m + '분', on: s.mins === m, bg: s.mins === m ? on : off, fg: s.mins === m ? off : on, pick: () => this.setState({ mins: m }) })),
+      freePicked: s.mins === 0, freeBg: s.mins ? off : on, freeFg: s.mins ? on : off, pickFree: () => this.setState({ mins: 0 }),
+      startText: s.mins ? s.mins + '분 잠그고 읽기' : '편하게 읽기 시작',
+      start: () => { this.setState({ view: 'read', mode: s.mins ? 'lock' : 'free', left: s.mins * 60, confirm: false }); if (s.mins) this.tick(); },
+      status: { lock: '다른 앱은 잠겨 있어요', call: '전화가 와서 잠금을 풀었어요', open: '비상 해제했어요', free: '타이머 없이' }[s.mode],
+      big: free ? '편하게 읽는 중' : two(Math.floor(s.left / 60)) + ':' + two(s.left % 60), bigSize: free ? '30px' : '62px',
+      isKim: s.who === 'kim', isChi: s.who === 'chi', swap: () => this.setState({ who: s.who === 'kim' ? 'chi' : 'kim' }), swapText: s.who === 'kim' ? '치삼이와 읽기' : '김첨지와 읽기',
+      locked: s.mode === 'lock', confirm: s.confirm,
+      mainText: { lock: '비상 해제', call: '통화 끝, 이어 읽기', open: '책장에 꽂기', free: '오늘 독서 마치기' }[s.mode],
+      mainAct: () => { if (s.mode === 'lock') this.setState({ confirm: true }); else if (s.mode === 'call') { this.setState({ mode: 'lock' }); this.tick(); } else this.finish(true); },
+      keep: () => this.setState({ confirm: false }), unlock: () => { clearInterval(this.timer); this.setState({ confirm: false, mode: 'open' }); },
+      demoCall: () => { clearInterval(this.timer); this.setState({ mode: 'call' }); }, finish: () => this.finish(false),
+      prog: s.prog, setProg: (e) => this.setState({ prog: Number(e.target.value) }), chat: s.chat, draft: s.draft, setDraft: (e) => this.setState({ draft: e.target.value }), send: () => this.ask(s.draft),
+      chips: Object.keys(this.qa).map((q) => ({ q, ask: () => this.ask(q) })),
+      shelved: s.shelved, shelfMsg: s.shelved ? '책을 누르면 독후감을 쓸 수 있어요.' : '책을 읽으면 여기에 한 권씩 꽂혀요.',
+      sideTitle: s.shelved ? (readMin ? '오늘 ' + readMin + '분 읽음' : '오늘 읽음') : '첫 책을 기다리는 중', sideText: s.shelved ? (s.saved ? '독후감을 남겼어요' : '독후감을 써볼까요?') : '',
+      openNote: () => this.setState({ view: 'note' }), toShelf: () => this.setState({ view: 'shelf' }), toBook: () => this.setState({ view: 'book' }),
+      asking: s.tab === 'ask', writing: s.tab === 'free', toAsk: () => this.setState({ tab: 'ask' }), toWrite: () => this.setState({ tab: 'free' }),
+      askBg: hot(s.tab === 'ask'), askFg: ink(s.tab === 'ask'), writeBg: hot(s.tab === 'free'), writeFg: ink(s.tab === 'free'),
+      qs: qs.map((x) => ({ ...x, v: s.a[x.id] || '', set: (e) => { const v = e.target.value; this.setState((p) => ({ a: { ...p.a, [x.id]: v } })); } })),
+      text: s.text, setText: (e) => this.setState({ text: e.target.value }),
+      save: () => this.setState({ view: 'shelf', saved: Object.values(s.a).some((v) => v.trim()) || !!s.text.trim() })
+    };
+  }
+}
+</script>
+</body>
+</html>

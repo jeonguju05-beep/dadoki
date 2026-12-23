@@ -1,0 +1,477 @@
+{
+const $ = s => document.querySelector(s), phone = $('#phone'), KEY = 'reading-mate-demo-v1', DIR = 'assets/wuthering/';
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fresh = () => ({ view: 'hello', me: { step: 0, name: '', stuck: [], kinds: [], style: [], read: [], mins: 0, goal: 0, done: false }, find: null, dd: { step: 'book', msgs: [] }, thoughts: [], q: '', mins: 30, ch: 1, page: 0, total: 0, pageForm: false, pageErr: '', who: 'heath', sess: null, confirm: false, notice: '', chat: [], shelf: null, tab: '지도', scene: 0, step: 0, place: '', person: 'heath', noteTab: 'ask', pick: [0, 0, 0], a: ['', '', ''], text: '', saved: false, made: null, open: false, picked: false, meet: '', art: {}, opt: { style: 'webtoon' }, seed: 7, talkBook: '', talks: {}, deep: {}, side: 'pro', done: {}, rc: null, rev: null, reviews: [], mine: [], mk: null, v: 3 });
+let S = fresh(), busy = false, wake = null, slide = false;
+try { const old = JSON.parse(localStorage.getItem(KEY)); S = { ...S, ...old, ...(old?.v === 3 ? {} : { ch: 1, v: 3 }), ...(old && !old.me ? { view: 'hello', dd: { step: 'book', msgs: [] } } : {}) }; } catch {}
+S.opt = { style: Object.hasOwn(art.OPT.style[1], S.opt?.style) ? S.opt.style : 'webtoon' }; // 없어진 그림체와 항목은 정리
+for (const k of Object.keys(S.art || {})) if (!art.has(S.art[k]?.src)) delete S.art[k]; // 없어진 그림은 비우기
+S.me = { ...fresh().me, ...S.me };
+if (['rec', 'recs'].includes(S.dd?.step)) S.dd.step = 'book';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { return false; } };
+const set = o => { Object.assign(S, o); save(); render(); };
+
+// 직접 만든 그림이 있으면 그것을 먼저 씁니다.
+const IMG = { heath: 'assets/cast/webtoon_heath.jpg', cathy: 'assets/cast/webtoon_cathy.jpg', moor: DIR + 'ai_moor.jpg' };
+for (const [k, file] of [['heath', 'heathcliff_timer.png'], ['cathy', 'catherine_timer.png'], ['moor', 'background.png']]) { const i = new Image(); i.onload = () => { IMG[k] = DIR + file; render(); }; i.src = DIR + file; }
+for (const k of Object.keys(WH_CAST)) IMG[k] = `assets/cast/${k === 'lockwood' ? 'semi' : 'gothic'}_${k}.jpg`;
+for (const [k, v] of Object.entries(S.art)) if (k in IMG) IMG[k] = v.src;
+const bg = k => `style="background-image:url(${IMG[k]})"`;
+
+// 타이머: 1초씩 빼지 않고 시각 차이로 계산
+const elapsed = () => { const s = S.sess; return s ? (s.pausedAt || Date.now()) - s.start - s.paused : 0; };
+const left = () => Math.max(0, Math.ceil((S.sess.total - S.sess.skip - elapsed()) / 1000));
+const clock = n => `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+let atHome = false;
+const wide = matchMedia('(min-width:1000px)');
+const pause = () => { if (S.sess && !S.sess.pausedAt) { S.sess.pausedAt = Date.now(); save(); } };
+const resume = () => { const s = S.sess; if (s?.pausedAt) { s.paused += Date.now() - s.pausedAt; s.pausedAt = 0; save(); } };
+async function keepAwake() { try { wake = await navigator.wakeLock?.request('screen'); } catch {} }
+function start() {
+  S.sess = { start: Date.now(), paused: 0, pausedAt: 0, total: S.mins * 60000, skip: 0, mode: S.mins ? 'lock' : 'free' };
+  keepAwake(); if (matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen?.().catch(() => {});
+  set({ view: 'read', confirm: false, notice: '', chat: [], a: ['', '', ''], text: '', pick: [0, 0, 0], saved: false, made: null, open: false });
+}
+function finish() {
+  const s = S.sess, sec = Math.round((elapsed() + s.skip) / 1000), sh = S.shelf || { sec: 0, skipped: false };
+  wake?.release?.().catch(() => {}); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  set({ sess: null, view: 'shelf', confirm: false, shelf: { sec: sh.sec + (s.mode === 'free' ? sec : Math.min(sec, s.total / 1000)), skipped: sh.skipped || s.skip > 0 } }); prepareNotes();
+}
+function tick() {
+  $('#skip').disabled = !(S.sess?.mode === 'lock' && left() > 5 && !atHome);
+  if (S.sess?.mode !== 'lock' || document.hidden || atHome) return;
+  if (left() <= 0) return finish();
+  const b = $('#big'); if (b) b.textContent = clock(left());
+}
+setInterval(tick, 250);
+document.addEventListener('visibilitychange', () => {
+  if (!S.sess || S.sess.mode === 'open') return;
+  if (document.hidden) pause(); else if (!atHome) { resume(); keepAwake(); if (S.view === 'read') { S.notice = '자리를 비운 동안 멈췄어요'; const n = $('#status'); if (n) n.textContent = S.notice; } }
+});
+
+const nav = v => `data-go="${v}"`;
+const TABS = [['dadok', '다독이', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 3l4 2h8l4-2v10a8 8 0 0 1-16 0zM8.500 8a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm7 0a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 13l-1.500 2 1.500 2 1.500-2z"/></svg>'], ['home', '책 고르기', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>'], ['talk', '독서토론', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h13v9H9l-4 4v-4H3zM18 8h3v9h-2v4l-4-4h-4v-2h7z"/></svg>'], ['pick', '책 추천', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.500 6 6.500.5-5 4.200 1.600 6.300-5.600-3.500L6.400 20 8 13.700 3 9.500 9.500 9z"/></svg>'], ['shelf', '내 책장', '<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.500-1 3 15-3.500 1z"/></svg>']];
+const tabbar = on => `<nav class="tabbar">${TABS.map(([v, t, svg]) => `<button ${v === 'home' ? 'data-do="home"' : `data-go="${v}"`} aria-pressed="${on === v}">${svg}${t}</button>`).join('')}</nav>`;
+const tagCover = (t, by) => `data-cover="${esc(t)}" data-by="${esc(by || '')}"`; // 서버로 열면 여기에 실제 표지를 붙여요
+const plainCover = (t, by, cls = '') => `<span class="bookcover ${cls}" ${tagCover(t, by)} style="background:#3d6f67"><b>${esc(t)}</b></span>`;
+const findCard = () => {
+  const F = S.find, o = F?.info; if (!F) return '';
+  if (busy === 'find') return '<div class="pad"><p role="status">어떤 책인지 찾아보는 중이에요…</p></div>';
+  return o ? `<article class="found2">${COVER[o.title] ? cover(o.title) : plainCover(o.title, o.by)}<div><h2>${esc(o.title)}</h2><p class="small">${[o.by, o.pub].filter(Boolean).map(esc).join('<br>')}</p><p>${esc(o.about)}</p>${srcHtml(o)}</div><button class="main" data-do="choose">이 책 읽고 있어요</button></article>`
+    : `<article class="found2 none"><p>${F.web ? '찾아봤지만 확실한 정보가 없었어요. 작가 이름도 함께 적어보세요.' : '제가 아직 모르는 책이에요. 제목만으로도 이야기할 수 있어요.'}</p><button data-do="choose">『${esc(F.q)}』 그대로 시작하기</button></article>`;
+};
+const homeView = () => {
+  const k = S.q.replace(/\s/g, ''), list = [['폭풍의 언덕', '에밀리 브론테'], ['브람스를 좋아하세요...', '프랑수아즈 사강']].filter(b => S.find || (b[0] + b[1]).replace(/\s/g, '').includes(k)), now = S.dd.book;
+  return `<div class="view homev"><div class="fill scroll"><header class="pad"><h1>${S.me.name ? esc(S.me.name) + '님, ' : ''}지금 어떤 책을<br>읽고 있나요?</h1></header><form class="send" data-form="find"><input id="q" type="text" maxlength="60" aria-label="읽고 있는 책 제목" placeholder="책 제목을 적어주세요" value="${esc(S.q)}" autocomplete="off"><button>찾기</button></form>${findCard()}
+  ${now && !S.find && !S.q ? `<button class="nowbook" data-go="dadok"><small>이야기하던 책</small><b>${esc(now)}</b>다독이와 이어서 이야기하기</button>` : ''}
+  ${S.q || S.find ? '' : '<div class="pad" style="padding-top:0"><button class="link" data-go="pick">아직 읽는 책이 없어요. 추천받을래요</button></div>'}
+  ${list.length ? `<div class="pad"><h2>등장인물을 만날 수 있는 책</h2></div><div class="covers">${list.map(([t]) => `<button ${t === '폭풍의 언덕' ? 'data-do="pickbook"' : `data-meet="${t}"`}>${cover(t)}</button>`).join('')}</div>` : ''}</div>${tabbar('home')}</div>`;
+};
+async function findBook(q) {
+  const t = dadok.titleOf(q); if (!t || busy) return; S.find = { q: t, info: dadok.infoOf(t), web: false }; S.q = t; if (S.find.info) return set({});
+  const F = S.find; busy = 'find'; render(); logStart(t);
+  try { const sample = await live.getSample(); F.web = await dadok.canSearch(sample); if (F.web) F.info = await dadok.lookup(sample, t, logStep); } catch { logStep({ name: '책 정보 찾기 실패', detail: '제목만으로 이어갈게요' }); } finally { busy = false; }
+  if (S.find === F) save(); if (S.view === 'book') render();
+}
+function chooseBook() {
+  const { q, info } = S.find, t = info?.title || q; Object.assign(S, { find: null, q: '', view: 'dadok' });
+  S.dd = { step: 'pos', book: t, info: info || null, kind: info?.kind || dadok.guessKind(t), page: 0, pos: '', msgs: [{ me: 1, t: `『${t}』 읽고 있어요` }] }; afterBook();
+}
+// 취향 묻기: 다독이가 한 번에 하나씩 묻고, 답은 앱 곳곳에서 씁니다
+const ASKS = [
+  { k: 'kinds', many: 1, q: () => '안녕하세요, 저는 다독이예요. 잘 맞는 책을 함께 찾고 싶어요. 어떤 책을 좋아하나요?', list: dadok.GENRES },
+  { k: 'style', many: 1, q: () => '좋아요. 책은 주로 어떤 스타일로 읽나요?', list: ['한 권을 끝까지', '여러 권을 번갈아', '조금씩 천천히', '한 번에 몰아서', '밑줄 긋고 메모하며'] },
+  { k: 'read', q: () => '그동안 읽은 책 가운데 기억에 남는 책을 알려주세요. 추천할 때 참고할게요.' },
+  { k: 'mins', q: () => '하루에 얼마나 읽고 싶나요? 집중 타이머를 여기에 맞춰둘게요.', list: ['15분', '30분', '60분'] },
+  { k: 'goal', q: () => '마지막이에요. 한 달에 몇 권을 읽고 싶나요?', list: ['1권', '2권', '3권', '4권 이상'] }];
+const meText = k => { const v = S.me[k]; return Array.isArray(v) ? v.join(', ') || '건너뛰기' : k === 'mins' ? `${v}분` : k === 'goal' ? (v === 4 ? '4권 이상' : `${v}권`) : v; };
+const helloView = () => {
+  const M = S.me, n = M.step, A = ASKS[n];
+  return `<div class="view dadok hello ${n ? '' : 'first'}"><header><img src="${OWL}" alt="다독이"><div><h1>다독이</h1><p>${n ? '독서 취향을 알아가는 중' : '많이 읽도록, 곁에서 다독다독'}</p></div>${n ? '<button class="link" data-do="meback">이전</button>' : ''}</header><div class="prog" role="progressbar" aria-label="취향 묻기 진행" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}"><i style="width:${n * 20}%"></i></div>
+  <div id="dadok" class="fill scroll" aria-live="polite">${ASKS.slice(0, n).map(x => `<div class="mate">${esc(x.q())}</div><div class="me">${esc(meText(x.k))}</div>`).join('')}${A ? `<div class="mate">${esc(A.q())}</div>` : `<div class="mate">다 됐어요! 말씀해 주신 취향을 기억해 둘게요. 이제 읽고 있는 책을 알려주세요.</div>`}</div>
+  ${!A ? '<div class="pad"><button class="main" data-do="medone">읽고 있는 책 고르기</button></div>' : A.k === 'read' ? `<form class="send" data-form="myread"><input id="myread" type="text" maxlength="200" aria-label="읽었던 책" placeholder="예: 데미안, 어린 왕자" value="${esc(M.read.join(', '))}" autocomplete="off"><button>다음</button></form><div class="answers"><button data-do="noread">잘 떠오르지 않아요</button></div><p class="pad small" style="padding-top:0">답은 이 브라우저에만 저장돼요. 취향과 읽었던 책은 질문과 추천을 만들 때 Claude에게 전해요.</p>`
+    : `<div class="answers">${A.list.map(x => `<button data-me="${x}" aria-pressed="${A.many ? M[A.k].includes(x) : meText(A.k) === x}">${x}</button>`).join('')}${A.many ? `<button class="main" data-do="menext">${M[A.k].length ? '다음' : '건너뛰기'}</button>` : ''}</div>`}</div>`;
+};
+const meStep = d => set({ me: { ...S.me, step: Math.max(0, S.me.step + d) } });
+const pickMe = x => { const A = ASKS[S.me.step], v = S.me[A.k]; if (A.many) return set({ me: { ...S.me, [A.k]: v.includes(x) ? v.filter(y => y !== x) : [...v, x] } }); S.me[A.k] = parseInt(x); if (A.k === 'mins') S.mins = S.me.mins; meStep(1); };
+const book = () => !S.picked ? homeView() : `<div class="view home found"><div class="pic fill"><button class="backbtn" data-do="home">‹ 다른 책</button>${cover('폭풍의 언덕', 'big')}</div>
+  <div class="sheet stack"><strong>얼마 동안 읽을까요?</strong><div class="row">${[15, 30, 60].map(m => `<button data-min="${m}" aria-pressed="${S.mins === m}">${m}분</button>`).join('')}</div>
+  <button data-min="0" aria-pressed="${!S.mins}">타이머 없이 편하게 읽기</button><button class="main" data-do="start">${S.mins ? S.mins + '분 집중해서 읽기' : '편하게 읽기 시작'}</button>
+  <button data-meet="폭풍의 언덕">등장인물 구현하기</button><button class="link" ${nav('world')}>지도와 장면 미리 보기</button></div></div>`;
+
+// 쪽수는 적고 싶을 때만: 낱말과 배경 질문에는 필요 없어요
+const pageBar = () => S.pageForm ? `<form class="pagebar" data-form="page"><label>읽은 쪽 <input id="pg" type="number" inputmode="numeric" min="1" value="${S.page || ''}"></label><label>전체 쪽 <input id="tot" type="number" inputmode="numeric" min="1" value="${S.total || ''}"></label><button>저장</button>${S.pageErr ? `<p role="alert">${S.pageErr}</p>` : ''}</form>`
+  : `<button class="pageline" data-do="pageform">${S.page && S.total ? `${S.page}쪽까지 읽은 줄거리로 보여드려요 <u>고치기</u>` : '줄거리도 이야기하려면 <u>읽은 쪽수 적기</u>'}</button>`;
+const setPage = (page, total) => { const ok = page >= 1 && total >= 20 && page <= total; set(ok ? { page, total, ch: pageToCh(page, total), pageForm: false, pageErr: '', scene: 0 } : { page, total, pageForm: true, pageErr: page > total && total ? '읽은 쪽이 전체 쪽보다 커요.' : '읽은 쪽과 책의 전체 쪽수를 적어주세요.' }); };
+const hearPage = q => { const p = readPage(q); if (p && S.total >= p) { S.page = p; S.ch = pageToCh(p, S.total); } else if (p && /읽|까지|인데/.test(q)) { S.page = p; S.pageForm = true; S.pageErr = '책의 전체 쪽수도 적어주세요.'; } const c = readPos(q); if (c) S.ch = c; return p || c; };
+const mateHtml = m => `<div class="me">${esc(m.q)}</div><div class="mate">${m.r ? `<div class="steps">${m.r.steps.map(s => s.name).join(' → ')}</div>${esc(m.r.answer)}${m.r.label ? `<div class="tag">${m.r.label}</div>` : ''}
+  ${m.r.evidence ? `<details><summary>원문 보기</summary><blockquote lang="en">${esc(m.r.evidence.en)}</blockquote>${m.r.evidence.ko ? `${esc(m.r.evidence.ko)} <span class="tag">AI 번역</span>` : ''}</details>` : ''}` : '살펴보는 중이에요…'}</div>`;
+const read = () => {
+  const s = S.sess, free = s.mode === 'free', open = s.mode === 'open';
+  return `<div class="view reading ${S.open ? 'open' : ''} ${slide ? 'slide' : ''}"><header class="hero ${S.who}" ${bg(S.who)}><div class="info"><span id="status">${S.notice || (free ? '타이머 없이' : '집중 중이에요')}</span><span id="big" class="big ${free ? 'word' : ''}">${free ? '편하게<br>읽는 중' : clock(left())}</span><b>폭풍의 언덕</b><br><span style="font-size:14px">에밀리 브론테</span></div>
+  <div class="acts"><button class="ghost" data-do="swap">${S.who === 'heath' ? '캐서린과' : '히스클리프와'} 읽기</button><button class="ghost" data-go="world">지도</button><button data-do="${s.mode === 'lock' ? 'confirm' : 'finish'}">${s.mode === 'lock' ? '비상 해제' : open ? '책장에 꽂기' : '오늘 독서 마치기'}</button></div>
+  ${S.confirm ? '<div class="ask"><h2>급한 일이 생겼나요?</h2><p>지금 풀어도 읽은 시간은 남아요.</p><div class="row"><button data-do="keep">계속 읽기</button><button class="ghost" data-do="unlock">바로 풀기</button></div></div>' : ''}</header>
+  ${!S.open ? '<button class="peek" data-do="open"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>다독이에게 모르는 말 물어보기</button></div>' : `<section class="chatbox"><div class="where"><h2>모르는 게 나왔나요?</h2><button class="link" data-do="close">접기</button></div>${pageBar()}
+  <div id="chat" class="fill scroll">${S.chat.map(mateHtml).join('')}</div>
+  <form class="send"><input id="draft" type="text" maxlength="500" aria-label="모르는 점 물어보기" placeholder="모르는 말이나 어려운 문장" autocomplete="off"><button>질문</button></form></section></div>`}`;
+};
+const chatHtml = () => S.chat.map(mateHtml).join('') || '<div class="mate">읽다가 막힌 말이나 어려운 문장을 적어주세요. 바로 쉽게 설명할게요.</div>';
+const drawChat = () => { const c = $('#chat'); if (c) { c.innerHTML = chatHtml(); c.scrollTop = 1e6; } };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function ask(q) {
+  q = q.trim(); if (!q || busy) return; busy = true; const before = pageBar(); hearPage(q); if (pageBar() !== before) render();
+  const m = { q }, past = S.chat.filter(x => x.r), ch = S.ch; S.chat.push(m); drawChat();
+  $('#log').innerHTML = `<div class="q">“${esc(q)}”</div>`;
+  const show = s => $('#log').insertAdjacentHTML('beforeend', `<div class="${s.name === '답변 보류' ? 'hold' : ''}"><b>${esc(s.name)}</b>${esc(s.detail)}</div>`);
+  let r = null;
+  try {
+    const sample = await live.getSample();
+    if (sample) try { r = await live.askLive(sample, q, ch, past, show, S.page > 0 || ch > 1); } catch (e) {
+      show({ name: 'Claude 연결 안 됨', detail: e?.code === 'rate_limited' ? '지금은 사용량이 많아요. 준비된 답으로 대신할게요.' : '준비된 답으로 대신할게요.' });
+    }
+    if (!r) { r = askMate(q, ch); if (r.type === '흐름' && !r.evidence && !(S.page && S.total)) r.answer = '줄거리는 읽은 쪽수를 알아야 뒷이야기를 빼고 답할 수 있어요. 위에서 쪽수를 적고 다시 물어봐 주세요.'; for (const s of r.steps) { await wait(450); show(s); } await wait(250); }
+  } finally { busy = false; }
+  if (S.chat.includes(m)) { m.r = r; save(); drawChat(); }
+}
+async function prepareNotes() {
+  const chat = S.chat.slice(), sample = await live.getSample(); if (!sample) return;
+  try { const q = await live.makeQuestions(sample, chat, S.ch); if (q && !S.sess && !S.a.some(x => x)) { S.made = q; save(); if (S.view === 'note') render(); } } catch {}
+}
+
+// 관계도: [이름, 설명, x, y, 처음 나오는 장]
+const NODES = [['록우드', '새 세입자', 70, 60, 1], ['히스클리프', '집주인', 200, 150, 1], ['조지프', '하인', 330, 60, 1], ['헤어턴', '언쇼 집안', 335, 150, 2], ['캐서린', '일기의 주인', 110, 255, 3], ['힌들리', '캐서린의 오빠', 290, 255, 3], ['넬리', '이야기꾼', 60, 150, 4], ['언쇼 씨', '남매의 아버지', 200, 345, 4], ['에드거', '그레인지의 아들', 70, 345, 6], ['이사벨라', '에드거의 동생', 335, 345, 6]];
+const EDGES = [[0, 1, '세입자', 1], [2, 1, '하인', 1], [3, 1, '한집에 삶', 2], [4, 5, '남매', 3], [4, 1, '어린 시절 친구', 3], [6, 0, '들려줌', 4], [7, 4, '딸', 4], [7, 5, '아들', 4], [8, 4, '부부', 9]];
+const graph = () => `<svg viewBox="0 0 400 390" role="img" aria-label="지금까지 나온 인물 관계도" font-family="Gowun Dodum,sans-serif" text-anchor="middle"><path d="M0 0H400V390H0z" fill="#e8eee8"/>${EDGES.filter(e => e[3] <= S.ch).map(([a, b, t]) => { const [, , x, y] = NODES[a], [, , X, Y] = NODES[b], mx = (x + X) / 2, my = (y + Y) / 2; return `<path d="M${x} ${y}L${X} ${Y}" stroke="#3d6f67" stroke-width="2"/><rect x="${mx - t.length * 6.5 - 5}" y="${my - 11}" width="${t.length * 13 + 10}" height="22" rx="11" fill="#ffffff"/><text x="${mx}" y="${my + 5}" font-size="13" fill="#3d6f67">${t}</text>`; }).join('')}${NODES.filter(n => n[4] <= S.ch).map(([n, d, x, y]) => `<rect x="${x - 52}" y="${y - 24}" width="104" height="48" rx="24" fill="${n === '히스클리프' ? '#2a3835' : n === '캐서린' ? '#3d6f67' : '#fff'}" stroke="#2a3835"/><g fill="${/히스|캐서/.test(n) ? '#fff' : '#2a3835'}"><text x="${x}" y="${y - 2}" font-size="16" font-weight="700">${n}</text><text x="${x}" y="${y + 15}" font-size="12">${d}</text></g>`).join('')}</svg>`;
+const cite = o => o.ko ? `<div class="quote"><b>본문에서 찾은 문장</b>${o.ko} <span class="small">AI 번역</span></div>` : '';
+const map = () => {
+  const list = moveMap.open(S.ch), n = Math.min(S.scene, list.length - 1), sc = list[n], p = S.place && moveMap.PLACES[S.place];
+  return moveMap.scene(S.ch, n) + (p ? `<div class="pad stack placecard">${p.img ? `<img src="${DIR + p.img}" alt="${p.name}">` : ''}<h2>${p.name}</h2><p>${p.text}</p>${p.ch <= S.ch ? cite(p) : ''}<button data-do="closeplace">이동 장면으로 돌아가기</button></div>`
+    : `<div class="scenebar"><button data-do="prevscene" aria-label="이전 장면" ${n ? '' : 'disabled'}>‹</button><div><small>${sc.old ? '넬리가 들려주는 옛이야기' : '록우드가 겪는 지금'} · ${n + 1}/${list.length}</small><b>${sc.title}</b></div><button data-do="nextscene" aria-label="다음 장면" ${n < list.length - 1 ? '' : 'disabled'}>›</button></div>
+    <p id="say" class="say" aria-live="polite">${sc.go[0][2]}</p><div class="pad stack" style="padding-top:0"><button data-do="replay">다시 움직여 보기</button>${cite(sc)}<p class="small">집이나 마을을 누르면 풍경이 나와요. 거리는 본문에서, 방향과 길 모양은 상상으로 그렸어요.${list.length < moveMap.SCENES.length ? ' 읽은 쪽수를 적으면 다음 장면이 열려요.' : ''}</p></div>`);
+};
+const VIEWS_BG = () => [{ name: '바람 부는 언덕', src: DIR + 'cube_moor.webp', ko: '좁은 창문은 벽 깊숙이 박혀 있고, 모서리는 튀어나온 큰 돌들이 지켜준다.', text: '1801년, 영국 북부의 황야예요.' }, ...['heights', 'gate', 'grange'].map(k => moveMap.PLACES[k]).filter(p => p.ch <= S.ch).map(p => ({ name: { '워더링 하이츠': '워더링 하이츠의 거실', '저택 대문': '눈 덮인 저택 대문', '스러시크로스 그레인지': '그레인지의 방' }[p.name] || p.name, src: DIR + p.img, ko: p.ko, text: p.text }))];
+const sights = () => `<div class="sights">${VIEWS_BG().map(v => `<figure><img src="${v.src}" alt=""><figcaption><h2>${v.name}</h2><p>${v.text}</p>${cite(v)}</figcaption></figure>`).join('')}<p class="small">가구 배치와 색은 원문을 참고한 상상이에요. 방은 블렌더로 만든 3D 그림이에요.</p></div>`;
+const roomText = () => { const s = room.STEPS[S.step], n = room.STEPS.length; return `<div class="scenebar"><button data-do="prevstep" aria-label="이전 동작" ${S.step ? '' : 'disabled'}>‹</button><div><small>거실에서 벌어진 소동 · ${S.step + 1}/${n}</small><b>${s.t}</b></div><button data-do="nextstep" aria-label="다음 동작" ${S.step < n - 1 ? '' : 'disabled'}>›</button></div><p class="say" aria-live="polite">${s.say}</p><div class="pad stack" style="padding-top:0">${cite(s)}<p class="small">가구와 동작은 본문에서 찾았고, 정확한 자리는 상상으로 놓았어요.</p></div>`; };
+const roomView = () => room.svg() + `<div id="roomtext">${roomText()}</div>`;
+const goStep = d => { S.step = Math.max(0, Math.min(room.STEPS.length - 1, S.step + d)); save(); room.go(S.step); $('#roomtext').innerHTML = roomText(); };
+const PEOPLE = { heath: { name: '히스클리프', role: '워더링 하이츠의 주인', who: '말수가 적고 쉽게 곁을 내주지 않아요.', ch: 1, en: 'black eyes withdraw so suspiciously under their brows', ko: '검은 눈이 눈썹 아래로 의심스럽게 물러났다.' }, cathy: { name: '캐서린', role: '낡은 책에 남은 이름', who: '일기를 남긴 사람. 이야기의 문을 여는 이름이에요.', ch: 3, en: '“Catherine Earnshaw, her book,”', ko: '“캐서린 언쇼의 책”', ch2: 5, en2: 'she had the bonniest eye, the sweetest smile, and lightest foot in the parish', ko2: '마을에서 눈이 가장 곱고, 미소가 가장 달콤하고, 발걸음이 가장 가벼웠다.' }, ...WH_CAST };
+// 인물 카드: 누르면 크게 펼쳐지고 원문 묘사가 나와요
+const castCards = (list, on) => { const cur = list.find(p => p.id === on) || list[0]; return `<article class="star"><img src="${cur.src}" alt="${cur.name} 상상화"><div><small>${cur.role}</small><h2>${cur.name}</h2><p>${cur.who}</p></div></article><div class="castrow">${list.map(p => `<button data-person="${p.id}" aria-pressed="${p === cur}"><img src="${p.src}" alt=""><span>${p.name}</span></button>`).join('')}</div><div class="pad">${cite(cur)}</div>`; };
+const cover = (t, cls = '') => `<span class="bookcover ${cls}" ${cls === 'big' ? '' : tagCover(t, CAST[t].by)} style="background-image:linear-gradient(#0f182899,#0f182811 45%,#0f1828b3),url(${COVER[t]})"><b>${t}</b><small>${CAST[t].by}</small></span>`;
+// 등장인물 구현하기: 파일로 열면 새로 그리고, 링크로 열면 미리 만든 그림을 보여줍니다
+const LIMIT = 46000; let drawing = '', drawMsg = '', lastDraw = +(localStorage.getItem('reading-mate-draw') || 0);
+const useArt = (id, src, by) => { if (id in IMG) IMG[id] = src; const art = { ...S.art, [id]: { src, by } }; S.art = art; save(); };
+const redraw = async id => {
+  if (drawing) return; const o = S.opt, list = art.ready(id, o), cur = S.art[id]?.src;
+  if (!art.canDraw) { const n = list[(list.indexOf(cur) + 1) % list.length]; if (n) { useArt(id, n, '미리 만든 그림이에요.'); render(); } return; }
+  const left = Math.ceil((LIMIT - (Date.now() - lastDraw)) / 1000); if (left > 0) { drawMsg = `무료 그림 서비스라 ${left}초 뒤에 다시 그릴 수 있어요.`; return render(); }
+  drawing = id; drawMsg = ''; render();
+  try {
+    lastDraw = Date.now(); localStorage.setItem('reading-mate-draw', lastDraw);
+    const r = await fetch(art.drawUrl(id, o, Math.floor(Math.random() * 1e6)), { signal: AbortSignal.timeout(120000) }); if (!r.ok) { const n = +((await r.text()).match(/Retry after (\d+)s/)?.[1] || 0); if (n) lastDraw = Date.now() - LIMIT + (n + 1) * 1000; throw n; }
+    const by = r.headers.get('x-drawn-by'); if (by) lastDraw = 0; const b = await r.blob(), src = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); });
+    useArt(id, src, by === 'fal-style' ? '학습한 그림체로 방금 그렸어요.' : by === 'gemini' ? 'Gemini로 방금 그렸어요.' : by === 'gpt' ? 'GPT로 방금 그렸어요.' : by === 'fal-same' ? '같은 얼굴로 방금 다시 그렸어요. (fal.ai)' : by === 'civitai' ? 'Civitai로 방금 그렸어요.' : by === 'pixai' ? 'PixAI로 방금 그렸어요.' : by ? 'fal.ai로 방금 그렸어요.' : '방금 새로 그린 그림이에요.');
+  } catch (e) { const n = list.find(x => x !== cur) || list[0]; if (n) useArt(id, n, '지금은 새로 그릴 수 없어 미리 만든 그림을 가져왔어요.'); else drawMsg = e > 0 ? `무료 그림 서비스라 ${e + 1}초 뒤에 다시 그릴 수 있어요.` : '지금은 그릴 수 없어요. 1분쯤 뒤에 다시 눌러주세요.'; }
+  drawing = ''; render();
+};
+const meet = () => {
+  const B = CAST[S.meet], P = B.people.find(p => p.img === S.person) || B.people[0], id = P.img, got = S.art[id], o = S.opt, list = art.ready(id, o), wh = S.meet === '폭풍의 언덕';
+  const fresh = !art.canDraw && (!list.length || list.length === 1 && got?.src === list[0]);
+  const label = got ? '다시 하기' : '등장인물 구현하기';
+  return `<div class="view world"><header class="pad" style="padding-top:22px"><button class="link" data-do="leave">‹ ${wh ? '책으로' : '다른 책'}</button><h1 style="font-size:27px">${S.meet}</h1></header><main class="fill scroll">
+  <article class="star ${got ? '' : 'blank'} ${drawing === id ? 'busy' : ''}">${got ? `<img src="${got.src}" alt="${P.name} 상상화">` : `<svg viewBox="0 0 200 240" aria-hidden="true"><circle cx="100" cy="88" r="42"/><path d="M22 240c4-62 36-92 78-92s74 30 78 92z"/></svg>`}<div><small>${P.role}</small><h2>${P.name}</h2><p>${drawing === id ? B.free ? '인물의 모습을 상상하며 그리는 중이에요…' : '원문 묘사를 떠올리며 그리는 중이에요…' : P.who}</p></div></article>
+  <div class="pad stack drawbox"><div class="row">${B.people.map(p => `<button data-person="${p.img}" aria-pressed="${p === P}">${p.name}</button>`).join('')}</div>
+  ${fresh ? `<a class="main" target="_blank" rel="noopener noreferrer" href="${art.url(id, o, S.seed)}">새 창에서 ${got ? '다시 ' : ''}그리기</a><p class="small">이 설정으로 미리 만든 그림이 없어서 그림 서비스(Pollinations.ai)에서 바로 그려요.</p>` : `<button class="main" data-draw="${id}" ${drawing ? 'disabled' : ''}>${drawing === id ? '그리는 중…' : label}</button>`}
+  ${drawMsg ? `<p class="small" role="status">${drawMsg}</p>` : got ? `<p class="small" role="status">${got.by}</p>` : ''}
+  ${wh && got ? '<button data-do="usebook">이 모습으로 함께 읽기</button>' : ''}${!wh ? `<button data-readbook="${esc(S.meet)}">다독이와 이 책 이야기하기</button>` : ''}
+  <h2 style="font-size:20px;margin-top:10px">나만의 그림체</h2>${optHtml()}
+  ${cite(P)}<p>${B.about}</p><p class="small">${B.note ? B.note + ' ' : ''}${wh ? '' : '지도와 장면은 『폭풍의 언덕』에서만 볼 수 있어요. '}${B.free ? '책 소개에 나온 나이와 직업만 참고했고 생김새는 모두 상상이에요.' : '생김새는 원문을 참고했고 나머지는 상상이에요.'} AI로 만든 그림이에요.</p></div></main></div>`;
+};
+const world = () => {
+  const body = { 인물: () => { const L = Object.entries(PEOPLE).filter(([, P]) => P.ch <= S.ch); return castCards(L.map(([k, P]) => ({ ...P, src: IMG[k], id: k, ...(P.ch2 <= S.ch ? { ko: P.ko2 } : {}) })), S.person) + `<p class="pad small">${L.length < Object.keys(PEOPLE).length ? '더 읽으면 새 인물이 나타나요. ' : ''}얼굴과 옷차림은 상상이에요. 그림은 Pollinations.ai로 만들었어요.</p>`; },
+    지도: map,
+    장면: roomView,
+    배경: sights,
+    관계도: () => graph() + `<div class="pad"><p>지금까지 나온 관계만 보여드려요. 읽은 쪽수를 적으면 더 열려요.</p></div>` }[S.tab]();
+  return `<div class="view world"><header class="pad stack" style="padding-top:26px"><div><h1 style="font-size:27px">폭풍의 언덕</h1>${pageBar()}</div><div class="tabs">${['지도', '장면', '배경', '인물', '관계도'].map(t => `<button data-tab="${t}" aria-pressed="${S.tab === t}">${t}</button>`).join('')}</div></header><main class="fill scroll">${body}</main><div class="pad"><button class="main" ${nav(S.sess ? 'read' : 'book')}>${S.sess ? '읽기로 돌아가기' : '이제 읽으러 가기'}</button></div></div>`;
+};
+
+const mins = s => s < 60 ? `${s}초` : `${Math.floor(s / 60)}분`;
+const shelf = () => {
+  const c = S.chat.filter(m => m.r), kinds = {}; c.forEach(m => { kinds[m.r.type] = (kinds[m.r.type] || 0) + 1; });
+  return `<div class="view shelf"><header class="pad" style="padding-top:30px"><h1 style="font-size:28px">${S.me.name ? esc(S.me.name) + '님의' : '내'} 책장</h1><p>한 달 목표 ${meText('goal')}, 하루 ${S.me.mins}분 <button class="link" style="min-height:32px;font-size:14px" data-do="meedit">내 정보 고치기</button></p><p>${S.shelf ? '책을 누르면 독후감을 쓸 수 있어요.' : '책을 읽으면 여기에 한 권씩 꽂혀요.'}</p></header>
+  <div class="fill scroll"><div class="board" style="height:250px">${S.shelf ? `<button class="spine first" ${nav('note')} aria-label="폭풍의 언덕 독후감 쓰기">폭풍의<br>언덕</button><div style="align-self:center"><b>${mins(S.shelf.sec)} 읽음</b><p style="color:var(--rose)">${S.saved ? '독후감을 남겼어요' : '독후감을 써볼까요?'}</p>${S.shelf.skipped ? '<p class="small">시연용으로 시간을 건너뛴 기록이에요</p>' : ''}</div>` : '<p style="align-self:center;margin:auto">첫 책을 기다리는 중이에요</p>'}</div>
+  ${S.shelf ? `<div class="pad">${pageBar()}</div>` : ''}<div class="board" style="height:140px"><div class="spine" style="width:86px;height:116px;background:#6b8296">제인 에어</div><div class="spine" style="width:86px;height:104px;background:#a98476">작은 아씨들</div><p class="small" style="padding-bottom:12px">이 칸은 예시예요</p></div>
+  <div class="pad stack"><h2 style="font-size:19px">내 독서 기록</h2>${c.length < 3 ? `<p>질문 ${c.length}개. 아직 기록이 적어요.</p>` : `<div class="stat">${Object.entries(kinds).map(([k, n]) => `<div><b>${n}개</b>${k} 질문</div>`).join('')}</div>`}${S.reviews.length ? `<h2 style="font-size:19px;margin-top:8px">내가 쓴 독후감</h2>${S.reviews.map(t => `<article class="thought"><small>${esc(t.book)} · ${t.day}</small>${t.items.map(x => `<p><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}</article>`).join('')}` : ''}${S.thoughts.length ? `<h2 style="font-size:19px;margin-top:8px">내가 남긴 생각</h2>${S.thoughts.map(t => `<article class="thought"><small>${esc(t.book)} · ${t.day}</small>${t.list.map(x => `<p>${esc(x)}</p>`).join('')}</article>`).join('')}` : ''}</div></div>
+  ${tabbar('shelf')}</div>`;
+};
+
+const pools = () => {
+  const mine = [...new Set(S.chat.filter(m => m.r?.note).map(m => m.r.note))].reverse(), c = S.ch;
+  const base = [mine.length ? mine : ['책을 펼치기 전에 상상한 분위기와 실제로 읽은 느낌은 어떻게 달랐나요?', '더 알고 싶은 인물은 누구이고, 무엇이 궁금한가요?'],
+    [c >= 3 ? '록우드가 폭풍 속에서 보낸 밤 가운데 어떤 장면이 가장 오래 남나요?' : '록우드를 대하는 히스클리프의 태도에서 어떤 마음이 느껴졌나요?', '지금까지 만난 인물 가운데 누구의 말이 가장 마음에 걸리나요?'],
+    ['누군가의 첫인상이 나중에 달라진 적이 있나요? 히스클리프를 보며 떠오른 사람이 있다면 적어보세요.', '나에게도 폭풍을 맞는 집처럼 거칠지만 마음이 가는 곳이 있나요?']];
+  return S.made ? base.map((p, i) => [S.made[i], ...p]) : base;
+};
+const note = () => `<div class="view note"><header><button class="link" ${nav('shelf')}>책장으로 돌아가기</button><h1>폭풍의 언덕 독후감</h1><div class="row"><button data-note="ask" aria-pressed="${S.noteTab === 'ask'}">질문 3개로 쓰기</button><button data-note="free" aria-pressed="${S.noteTab === 'free'}">자유롭게 쓰기</button></div></header>
+  <main class="fill scroll pad stack">${S.noteTab === 'ask' ? pools().map((p, i) => `<div><label for="a${i}">${esc(p[S.pick[i] % p.length])}</label><textarea id="a${i}" data-a="${i}" rows="2" placeholder="한 문장도 괜찮아요">${esc(S.a[i])}</textarea>${p.length > 1 ? `<button class="link" style="font-size:14px" data-swapq="${i}">다른 질문으로 바꾸기</button>` : ''}</div>`).join('') + `<p class="small">${S.made ? '읽는 동안 나눈 대화를 바탕으로 Claude가 만든 질문이에요.' : '시연용으로 준비한 질문 가운데, 읽는 동안 물어본 내용에 맞는 것을 골랐어요.'}</p>` : `<textarea id="free" aria-label="자유 독후감" rows="13" placeholder="떠오르는 대로 적어보세요">${esc(S.text)}</textarea>`}</main>
+  <div class="pad"><button class="main" data-do="savenote">책장에 저장하기</button></div></div>`;
+
+// 독서토론
+const doneOf = b => b === '폭풍의 언덕' ? S.ch >= 34 : !!S.done[b];
+const msgsOf = b => S.talks[b] || [{ t: talk.TOPICS[b] && !doneOf(b) ? talk.TOPICS[b][0] : deep.open(b, doneOf(b)), tag: '' }];
+const talkBooks = () => [...new Set([S.talkBook, S.dd.book, ...Object.keys(S.talks), '폭풍의 언덕'].filter(Boolean))].slice(0, 6);
+const mapHtml = () => { const m = S.deep[S.talkBook]?.map; return m ? `<details class="mind"><summary>내 생각의 흐름</summary>${m.first !== m.claim ? `<p><b>처음</b>${esc(m.first)}</p>` : ''}<p><b>지금</b>${esc(m.claim)}</p>${m.tension ? `<p><b>부딪히는 점</b>${esc(m.tension)}</p>` : ''}${m.open ? `<p><b>남은 물음</b>${esc(m.open)}</p>` : ''}<p class="small">다독이가 대화를 정리한 것이에요.</p></details>` : ''; };
+const talkHtml = () => msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹고 책의 장면을 떠올리는 중이에요…'}</div>` : '');
+const talkView = () => { const b = S.talkBook ||= S.dd.book || '폭풍의 언덕', wh = b === '폭풍의 언덕'; return `<div class="view talk"><header class="pad stack"><h1>독서토론</h1><div class="chips">${talkBooks().map(x => `<button data-talk="${esc(x)}" aria-pressed="${x === b}">${esc(x)}</button>`).join('')}</div>
+  ${wh ? pageBar() : ''}<div class="row">${wh ? '' : `<button data-read="${doneOf(b) ? '' : 1}" aria-pressed="${doneOf(b)}">다 읽었어요</button>`}<button data-side="${S.side === 'con' ? 'pro' : 'con'}" aria-pressed="${S.side === 'con'}">반대편에 서주기</button></div>${mapHtml()}</header>
+  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${tabbar('talk')}</div>`; };
+const drawTalk = () => { const c = $('#talk'); if (c) { c.innerHTML = talkHtml(); c.scrollTop = 1e6; } };
+const logStart = q => { $('#log').innerHTML = `<div class="q">“${esc(q)}”</div>`; };
+const logStep = s => $('#log').insertAdjacentHTML('beforeend', `<div><b>${esc(s.name)}</b>${esc(s.detail)}</div>`);
+async function sayTalk(q) {
+  q = q.trim(); if (!q || busy) return; const book = S.talkBook, wh = book === '폭풍의 언덕', pos = wh ? hearPage(q) : readPos(q); busy = 'talk';
+  if (!wh && pos === 34) S.done = { ...S.done, [book]: true };
+  S.talkBook = book; const list = [...msgsOf(book), { me: 1, t: q }]; S.talks = { ...S.talks, [book]: list }; save(); if (S.pageForm) render(); else drawTalk(); logStart(q);
+  const D = S.deep[book] || {}, info = S.dd.book === book ? S.dd.info : dadok.infoOf(book); let r = null;
+  try {
+    const sample = await live.getSample();
+    if (sample) try { r = await deep.discuss(sample, { book, info, ch: S.ch, done: doneOf(book), side: S.side, msgs: list, facts: D.facts, map: D.map }, logStep); } catch { logStep({ name: 'Claude 연결 안 됨', detail: '준비된 토론 질문으로 이어갈게요.' }); }
+    if (!r) { await wait(400); r = deep.offline(list); logStep({ name: '토론 질문 고르기', detail: '미리 준비한 질문을 꺼냈어요' }); }
+  } finally { busy = false; }
+  if (S.talks[book] === list) { const { facts, map, ...m } = r; if (facts && facts !== D.facts) m.src = facts.src; S.talks = { ...S.talks, [book]: [...list, m] }; S.deep = { ...S.deep, [book]: { facts: facts || D.facts, map: map || D.map } }; save(); }
+  if (S.view === 'talk') render();
+}
+// 책 추천: 장르 묻기 → 좋았던 책 묻기 → 그 책을 읽은 사람들이 함께 읽은 책
+const rcNew = () => ({ step: 'genre', genre: '', loved: [], seen: [], msgs: [{ t: '어떤 책이 잘 맞을지 같이 찾아봐요. 어떤 장르를 좋아하세요?' }] });
+const rcSay = (o, ...msgs) => { S.rc = { ...S.rc, ...o, msgs: [...S.rc.msgs, ...msgs] }; save(); if (S.view === 'pick') render(); };
+const recCard = b => `<article class="rec">${COVER[b.title] ? cover(b.title, 'mini') : plainCover(b.title, b.by, 'mini')}<div><h2>${esc(b.title)}</h2><small>${esc(b.by)}</small>${b.line ? `<p>${esc(b.line)}</p>` : ''}${b.why ? `<p class="why2">${esc(b.why)}</p>` : ''}${b.src ? `<div class="src"><a href="${esc(b.src.url)}" target="_blank" rel="noopener noreferrer">${esc(b.basis)} · ${esc(b.src.title)}</a></div>` : ''}<button data-readbook="${esc(b.title)}">이 책 읽을래요</button></div></article>`;
+const RCHIPS = r => ({ genre: [...(S.me.kinds.length || S.me.read.length ? [['mine', '알려준 취향으로 추천받기']] : []), ...dadok.GENRES.map(g => ['genre', g])], loved: [['skip', '잘 떠오르지 않아요']], recs: [['more', '다른 책 더 보기'], ['reset', '처음부터 다시']] })[r.step];
+const pickHtml = () => { const r = S.rc; return r.msgs.map(m => m.items ? `<div class="mate recs">${m.items.map(recCard).join('')}<div class="tag">${esc(m.tag)}</div></div>` : `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}</div>`).join('') + (busy === 'rec' ? '<div class="mate">그 책을 읽은 사람들이 또 무엇을 읽었는지 찾는 중이에요…</div>' : `<div class="quick">${RCHIPS(r).map(([k, t]) => `<button data-rc="${k}">${t}</button>`).join('')}</div>`); };
+const pickView = () => { S.rc ||= rcNew(); return `<div class="view dadok"><header><img src="${OWL}" alt="동그란 안경을 쓴 부엉이 다독이"><div><h1>책 추천</h1><p>비슷한 책을 좋아한 사람들이 읽은 책</p></div></header>
+  <div id="pick" class="fill scroll" aria-live="polite">${pickHtml()}</div><form class="send" data-form="rec"><input id="want" type="text" maxlength="200" aria-label="다독이에게 말하기" placeholder="${{ genre: '좋아하는 장르를 적어주세요', loved: '예: 데미안, 어린 왕자', recs: '다른 장르나 책 제목' }[S.rc.step]}" autocomplete="off"><button>보내기</button></form>${tabbar('pick')}</div>`; };
+const drawPick = () => { const c = $('#pick'), last = c?.lastElementChild?.previousElementSibling; if (!c) return; c.scrollTop = last?.classList.contains('recs') && busy !== 'rec' ? last.offsetTop - c.offsetTop - 8 : 1e6; };
+async function hearPick(key, text) {
+  text = text.trim(); if (!text || busy) return; const r = S.rc;
+  if (key === 'reset') return set({ rc: rcNew() });
+  if (key === 'mine') return findTogether({ genre: S.me.kinds.join(', '), loved: S.me.read }, text);
+  if (r.step === 'genre') return rcSay({ genre: text, step: 'loved' }, { me: 1, t: text }, { t: '그동안 읽은 책 가운데 좋았던 책은 무엇인가요? 한두 권만 적어도 돼요.' });
+  if (key === 'more') return findTogether({}, text);
+  if (r.step === 'loved') return findTogether({ loved: key === 'skip' ? [] : dadok.titlesOf(text) }, text);
+  const g = dadok.GENRES.find(x => x.split('·').some(w => text.includes(w))); // 추천을 본 뒤에는 장르인지 책인지 알아듣고 이어서 찾기
+  return findTogether(g ? { genre: text } : { loved: [...new Set([...r.loved, ...dadok.titlesOf(text)])].slice(-5) }, text);
+}
+async function findTogether(o, text) {
+  busy = 'rec'; rcSay({ ...o, step: 'recs' }, { me: 1, t: text }); logStart('책 추천'); const r = S.rc; let out = null, web = false;
+  logStep({ name: '취향 듣기', detail: [r.genre, r.loved.join(', ')].filter(Boolean).join(' · ') });
+  const q = [r.genre, ...r.loved].join(' '), skip = [...r.loved, ...r.seen];
+  try {
+    const sample = await live.getSample(); web = await dadok.canSearch(sample);
+    if (web) try { out = await dadok.together(sample, r, logStep); } catch { logStep({ name: '함께 읽은 책 찾기 실패', detail: '확인된 출처가 없었어요' }); }
+    if (!out && sample) try { out = await talk.recommend(sample, q, skip, logStep, S.me.kinds); out.label = 'Claude가 분위기를 보고 고른 책'; } catch {}
+    if (!out) { out = await talk.recommend(null, q, skip, logStep); out = { items: out.items, label: '분위기 낱말로 고른 준비된 추천' }; }
+  } finally { busy = false; }
+  if (S.rc !== r) { if (S.view === 'pick') render(); return; }
+  if (!out.items.length) return rcSay({}, { t: '아직 맞는 책을 찾지 못했어요. 다른 장르나 좋았던 책을 적어주시면 다시 찾아볼게요.' });
+  const found = !!out.items[0].src;
+  rcSay({ seen: [...r.seen, ...out.items.map(b => b.title)].slice(-30) }, { t: found ? (r.loved.length ? `『${r.loved.join('』, 『')}』${josa(r.loved.at(-1))} 읽은 분들이 함께 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.` : `${r.genre} 독자들이 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.`) : '함께 읽은 기록은 지금 확인하지 못해서, 말씀하신 취향과 분위기가 닮은 책으로 골랐어요.' }, { items: out.items, tag: out.label });
+}
+const josa = t => { const c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
+// 다독이: 시작 화면. 필요한 것만 하나씩 묻고, 그다음부터는 생각을 묻습니다
+const OWL = 'assets/dadok.jpg', HELLO = () => `${S.dd.book && S.me.name ? S.me.name + '님, ' : ''}답을 대신 드리기보다 생각이 넓어지는 질문을 드릴게요.${S.dd.book ? '' : ' 지금 어떤 책을 읽고 있나요?'}`;
+const CHIPS = d => ({ book: [['none', '아직 없어요, 추천해 주세요']], check: [['ok', '이 책이 맞아요'], ['wrong', '다른 책이에요']], kind: dadok.KINDS.map(k => ['kind:' + k, k]), pos: [['pos:start', '이제 시작해요'], ['pos:mid', '읽는 중이에요'], ['pos:done', '다 읽었어요']], angle: Object.entries(dadok.ANGLES).map(([k, t]) => ['angle:' + k, t]),
+  talk: [['say', '힌트 주세요'], ['again', '다른 질문'], ...(d.web && d.book !== '폭풍의 언덕' ? [['news', '요즘 소식 보기']] : []), ...(d.msgs.some(m => m.th) ? [['end', '오늘은 여기까지']] : [])], end: [['review', '독후감 쓰기'], ['more', '더 이야기하기'], ['new', '다른 책 이야기하기']] }[d.step]);
+const srcHtml = m => m.src?.length ? `<div class="src">${m.src.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>`).join('')}</div>` : '';
+const dadokHtml = () => { const d = S.dd; return `<div class="mate">${esc(HELLO())}</div>` + d.msgs.map(m => m.list ? `<article class="thought"><small>${esc(d.book)} · 직접 쓴 문장만 모았어요</small>${m.list.map(x => `<p>${esc(x)}</p>`).join('')}</article>` : `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${[m.kind, m.tag].filter(Boolean).map(esc).join(' · ')}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'dadok' ? `<div class="mate">${S.dd.wait || '질문을 고르는 중이에요…'}</div>` : `<div class="quick">${CHIPS(d).map(([k, t]) => `<button data-dd="${esc(k)}">${esc(t)}</button>`).join('')}${d.step === 'end' ? '<button data-go="shelf">내 책장에서 보기</button>' : ''}</div>`); };
+const dadokView = () => { const d = S.dd, wh = d.book === '폭풍의 언덕'; return `<div class="view dadok ${d.step === 'book' && !d.msgs.length ? 'first' : ''}"><header><img src="${OWL}" alt="동그란 안경을 쓴 부엉이 다독이"><div><h1>다독이</h1><p>${d.book ? esc(d.book) : '많이 읽도록, 곁에서 다독다독'}</p></div>${d.book ? '<button class="link" data-do="ddnew">새로 시작</button>' : ''}</header>
+  ${wh ? `<div class="pad ddtools">${pageBar()}${S.pageForm ? '' : '<div class="row"><button data-go="world">지도와 장면</button><button data-go="people">인물 만들기</button><button data-do="pickbook">집중 읽기</button></div>'}</div>` : ''}
+  ${!wh && d.book && d.kind && d.step !== 'check' ? `<div class="pad ddtools"><div class="row">${fiction() ? '<button data-go="people">등장인물 만들기</button>' : ''}<button data-deep="1">깊이 토론하기</button></div></div>` : ''}<div id="dadok" class="fill scroll" aria-live="polite">${dadokHtml()}</div><form class="send" data-form="dadok"><input id="say3" type="text" maxlength="500" aria-label="다독이에게 말하기" placeholder="${({ book: '책 제목을 적어주세요', pos: '예: 120쪽까지 읽었어요' })[d.step] || '내 생각을 편하게 적어보세요'}" autocomplete="off"><button>보내기</button></form>${tabbar('dadok')}</div>`; };
+const drawDadok = () => { const c = $('#dadok'); if (c) { c.innerHTML = dadokHtml(); c.scrollTop = S.dd.msgs.length ? 1e6 : 0; } };
+const ddSay = (o, ...msgs) => { S.dd = { ...S.dd, ...o, msgs: [...S.dd.msgs, ...msgs] }; save(); if (S.view === 'dadok') render(); };
+const bot = (t, more) => ({ t, ...more });
+const askPos = () => ddSay({ step: 'pos' }, bot(`『${S.dd.book}』, 어디까지 읽으셨어요? 읽은 만큼만 이야기할게요.`));
+const askAngle = t => ddSay({ step: 'angle' }, bot(`${t} 오늘은 어느 쪽으로 생각을 넓혀볼까요?`));
+const infoText = o => [`『${o.title}』`, o.by, o.pub].filter(Boolean).join('\n') + (o.about ? `\n\n${o.about}` : '') + (o.topics.length ? `\n다루는 주제: ${o.topics.join(', ')}` : '');
+const afterBook = () => S.dd.kind ? askPos() : ddSay({ step: 'kind' }, bot('어떤 종류의 책인가요?'));
+async function setBook(t) {
+  const info = dadok.infoOf(t); S.dd = { ...S.dd, book: info?.title || t, info, kind: info?.kind || dadok.guessKind(t), page: 0, pos: '' };
+  if (info) { if (info.topics.length) ddSay({}, bot(infoText(info), { tag: '미리 확인한 책 정보', src: info.src })); return afterBook(); }
+  busy = 'dadok'; S.dd.wait = '어떤 책인지 찾아보는 중이에요…'; render(); logStart(t); const mine = S.dd.msgs; let o = null, web = false;
+  try { const sample = await live.getSample(); web = await dadok.canSearch(sample); if (web) o = await dadok.lookup(sample, t, logStep); } catch { logStep({ name: '책 정보 찾기 실패', detail: '정보 없이 이어갈게요' }); } finally { busy = false; }
+  if (S.dd.msgs !== mine) { if (S.view === 'dadok') render(); return; } S.dd.wait = '';
+  if (o) return ddSay({ step: 'check', info: o, kind: o.kind || S.dd.kind, book: o.title }, bot(`이 책이 맞나요?\n\n${infoText(o)}`, { tag: 'Claude · 웹 검색', src: o.src }));
+  if (S.dd.kind) return askPos();
+  ddSay({ step: 'kind' }, bot(`『${t}』, ${web ? '찾아봤지만 확실한 정보가 없었어요' : '저는 아직 잘 모르는 책이에요'}. 어떤 종류인가요?`));
+}
+const setPos = (pos, q = '') => {
+  const wh = S.dd.book === '폭풍의 언덕', p = readPage(q); S.dd.pos = pos; S.dd.page = p;
+  if (wh) { if (pos === 'done') S.ch = 34; else if (pos === 'start') Object.assign(S, { ch: 1, page: 0, pageForm: false, scene: 0 }); else if (p) hearPage(q); else if (!S.page || !S.total) S.pageForm = true; }
+  askAngle(pos === 'done' ? '끝까지 읽으셨군요.' : pos === 'start' ? '설레는 때네요.' : wh && S.pageForm ? '위에 쪽수를 적어주시면 거기까지만 이야기할게요.' : '좋아요, 거기까지만 이야기할게요.');
+};
+async function askDadok(q, wantNews) {
+  const mine = S.dd; busy = 'dadok'; if (S.view === 'dadok') render(); let r = null; const d = S.dd; logStart(q || '첫 질문 고르기');
+  try {
+    const sample = await live.getSample();
+    const web = S.dd.web = await dadok.canSearch(sample);
+    if (web && wantNews && d.book !== '폭풍의 언덕') { S.dd.wait = '요즘 소식을 찾아보는 중이에요…'; drawDadok(); try { r = await dadok.news(sample, d, logStep); } catch { logStep({ name: '소식 찾기 실패', detail: '확인된 소식이 없어 질문만 드려요' }); } S.dd.wait = ''; }
+    if (sample && !r) try { r = await dadok.expand(sample, { ...d, me: S.me }, S.ch, logStep); } catch { logStep({ name: 'Claude 연결 안 됨', detail: '준비된 질문으로 이어갈게요.' }); }
+    if (!r) { await wait(500); r = dadok.offline(d, q, S.ch); logStep({ name: '질문 방향 정하기', detail: r.kind }); }
+  } finally { busy = false; }
+  if (S.dd.msgs === mine.msgs) { if (dadok.isThought(q || '?')) logStep({ name: '내 생각 저장', detail: '직접 쓴 문장만 기록해요' }); ddSay({}, bot(r.t, { kind: r.kind, tag: r.tag, src: r.src, talk: 1 })); } else if (S.view === 'dadok') render();
+}
+const goPick = () => set({ rc: rcNew(), view: 'pick' });
+function hearDadok(key, text) {
+  text = text.trim(); if (!text || busy) return; const [k, ...v] = key.split(':'), val = v.join(':'), d = S.dd;
+  if (key === 'new') return DO.ddnew();
+  if (key === 'end') { const list = d.msgs.filter(m => m.th).map(m => m.t); S.thoughts = [{ book: d.book, id: d.id, day: new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }), list }, ...S.thoughts.filter(t => t.id !== d.id)]; return ddSay({ step: 'end' }, { me: 1, t: text }, bot('오늘은 이만큼 생각했어요. 제가 고치거나 보탠 말은 없어요.'), { list }); }
+  if (key === 'review') return startReview();
+  if (key === 'more') return ddSay({ step: 'talk' }, { me: 1, t: text }, bot('좋아요. 방금 쓴 생각 가운데 가장 더 파고들고 싶은 문장은 어느 것인가요?', { talk: 1 }));
+  const inTalk = d.step === 'talk' || d.step === 'end';
+  ddSay({}, { me: 1, t: text, ...(inTalk ? { talk: 1, th: !key && dadok.isThought(text) } : {}) });
+  if (k === 'none') return goPick();
+  if (k === 'book') return setBook(val);
+  if (k === 'ok') return afterBook();
+  if (k === 'wrong') return ddSay({ step: 'book', book: '', info: null, kind: '' }, bot('제목과 작가를 함께 적어주시면 다시 찾아볼게요.'));
+  if (k === 'news') return askDadok('', true);
+  if (k === 'kind') { S.dd.kind = val; return askPos(); }
+  if (k === 'pos') return setPos(val);
+  if (k === 'angle') { S.dd = { ...S.dd, angle: val, step: 'talk', id: Date.now() }; return askDadok('', S.dd.angle === 'world'); }
+  if (k === 'again') { const a = Object.keys(dadok.ANGLES), n = a[(a.indexOf(d.angle) + 1) % 3]; S.dd = { ...S.dd, angle: n }; return askDadok(''); }
+  // 직접 적은 말
+  if (d.step === 'book') { if (/없|추천/.test(text)) return goPick(); const t = dadok.titleOf(text); return !t || dadok.isAsk(text) ? ddSay({}, bot('먼저 읽고 있는 책 제목을 알려주시면, 그 책에 맞춰 이야기할게요.')) : setBook(t); }
+  if (d.step === 'check') return /^(네|응|맞|예|그래)/.test(text) ? afterBook() : setBook(dadok.titleOf(text));
+  if (d.step === 'kind') { S.dd.kind = dadok.KINDS.find(x => x.split('·').some(w => text.includes(w))) || '인문·사회'; return askPos(); }
+  if (d.step === 'pos') return setPos(readPos(text) === 34 ? 'done' : /시작|아직|처음|안 읽/.test(text) ? 'start' : 'mid', text);
+  if (d.step === 'angle') { S.dd = { ...S.dd, angle: /세상|뉴스|사회|경제|요즘/.test(text) ? 'world' : /반대|뒤집/.test(text) ? 'flip' : 'life', step: 'talk', id: Date.now() }; return askDadok('', S.dd.angle === 'world'); }
+  if (d.book === '폭풍의 언덕') { hearPage(text); if (S.ch === 34) S.dd.pos = 'done'; } else if (readPos(text) === 34) S.dd.pos = 'done';
+  S.dd.step = 'talk'; askDadok(text);
+}
+async function startReview() {
+  const d = S.dd, R = { book: d.book, qs: null, a: ['', '', ''] }; busy = 'review'; set({ rev: R, view: 'review' }); logStart('독후감 질문 고르기'); let q = null;
+  try { const sample = await live.getSample(); if (sample) try { q = await dadok.pickQuestions(sample, d, S.ch, logStep); R.by = '다독이가 책과 내 생각을 보고 고른 질문이에요.'; } catch { logStep({ name: '질문 고르기 실패', detail: '준비된 질문을 꺼낼게요.' }); } if (!q) { q = dadok.reviewOffline(d); R.by = '책의 종류에 맞춰 준비된 질문이에요.'; } } finally { busy = false; }
+  R.qs = q; save(); if (S.view === 'review' && S.rev === R) render();
+}
+const reviewView = () => { const R = S.rev; return `<div class="view note"><header><button class="link" data-go="dadok">다독이에게 돌아가기</button><h1>${esc(R.book)}</h1><p>질문은 다독이가, 답은 내가 직접 써요.</p></header><main class="fill scroll pad stack">${!R.qs ? '<p role="status">내 생각을 다시 읽고 질문을 고르는 중이에요…</p>' : R.qs.map((x, i) => `<div><label for="r${i}">${esc(x.q)}</label>${x.why ? `<p class="small" style="margin-bottom:6px">${esc(x.why)}</p>` : ''}<textarea id="r${i}" data-r="${i}" rows="3" placeholder="한 문장도 괜찮아요">${esc(R.a[i])}</textarea></div>`).join('') + `<p class="small">${R.by}</p>`}</main><div class="pad"><button class="main" data-do="savereview" ${R.qs ? '' : 'disabled'}>책장에 저장하기</button></div></div>`; };
+// 지금 읽는 책의 인물 만들기
+const fiction = () => !['경제·투자', '자기계발', '과학·기술'].includes(S.dd.kind);
+const optHtml = () => `<div class="opt"><div>${Object.entries(art.OPT.style[1]).map(([x, [t]]) => `<button type="button" data-opt="style:${x}" aria-pressed="${S.opt.style === x}">${t}</button>`).join('')}</div></div>`;
+const peopleView = () => {
+  const b = S.dd.book, L = S.mine.filter(m => m.book === b), K = S.mk?.book === b ? S.mk : { name: '', desc: '' }, on = busy === 'make';
+  return `<div class="view people"><header class="pad"><button class="link" data-go="dadok">‹ 다독이에게</button><h1>누구를 만나볼까요?</h1><p>${esc(b)}</p></header><main class="fill scroll">
+  ${L.length ? `<div class="made">${L.map(m => `<article><img src="${m.src}" alt="${esc(m.name)} 상상화"><div><h2>${esc(m.name)}</h2><p>${esc(m.ko)}</p><small>${esc(m.by)}</small></div><button data-again="${m.id}" ${on ? 'disabled' : ''}>다시 하기</button></article>`).join('')}</div>` : ''}
+  <form class="pad stack mkform" data-form="make"><label for="mkname">인물 이름</label><input id="mkname" data-mk="name" type="text" maxlength="30" placeholder="읽다가 궁금해진 인물" value="${esc(K.name)}" autocomplete="off">
+  <label for="mkdesc">내가 떠올린 모습</label><input id="mkdesc" data-mk="desc" type="text" maxlength="100" placeholder="예: 긴 검은 머리의 차가운 여자" value="${esc(K.desc)}" autocomplete="off">
+  ${K.look && !on ? `<div class="ready"><p><b>${esc(K.name)}</b> ${esc(K.ko)}</p><a class="main" target="_blank" rel="noopener noreferrer" href="${art.free(K.look, S.opt, K.seed)}">새 창에서 그리기</a><p class="small">그림을 저장한 뒤 가져오면 이 책의 인물로 남아요.</p><label class="filebtn">저장한 그림 가져오기<input type="file" accept="image/*" data-file></label></div>` : ''}
+  <button class="main" ${on ? 'disabled' : ''}>${on ? '만드는 중이에요…' : K.look ? '다른 모습으로 만들기' : '지금 만들기'}</button><p class="small" role="status">${esc(K.msg || '')}</p></form>
+  <div class="pad stack"><h2 style="font-size:20px;margin-top:10px">나만의 그림체</h2>${optHtml()}<p class="small">생김새를 영어 문구로 바꿔 그림 서비스에 보내요. 이름과 책 제목은 보내지 않아요.</p></div></main></div>`;
+};
+const mkSay = msg => { if (S.mk) S.mk.msg = msg; if (S.view === 'people') render(); };
+const keepArt = (K, src) => { const old = S.mine, m = { id: K.id || Date.now(), book: K.book, name: K.name, ko: K.ko, by: K.by, look: K.look, src }; S.mine = [m, ...old.filter(x => x.id !== m.id)].slice(0, 12); S.mk = null; if (!save()) { S.mine = old; S.mk = K; save(); mkSay('저장 공간이 부족해서 그림을 남기지 못했어요.'); return; } if (S.view === 'people') { render(); phone.querySelector('.people .scroll').scrollTop = 0; } };
+async function paint(K) {
+  if (!art.canDraw) return mkSay('');
+  const left = art.local ? 0 : Math.ceil((LIMIT - (Date.now() - lastDraw)) / 1000); if (left > 0) return mkSay(`무료 그림 서비스라 ${left}초 뒤에 다시 그릴 수 있어요.`);
+  busy = 'make'; mkSay('그리는 중이에요. 30초쯤 걸려요.'); logStep({ name: '그림 그리기', detail: '생김새 문구를 그림 서비스에 보냈어요' });
+  let src = ''; try { lastDraw = Date.now(); localStorage.setItem('reading-mate-draw', lastDraw); const r = await fetch(art.sayUrl(K.look, S.opt, K.seed), { signal: AbortSignal.timeout(120000) }); if (!r.ok) throw r.status; src = await make.shrink(await r.blob()); } catch { logStep({ name: '그림 그리기 실패', detail: '그림 서비스가 바빠요' }); } finally { busy = false; }
+  if (src) keepArt(K, src); else mkSay('그림 서비스가 바빠요. 1분쯤 뒤에 다시 눌러주세요.');
+}
+async function makeOne() {
+  const K = S.mk = { ...S.mk, book: S.dd.book, name: (S.mk?.name || '').trim(), desc: (S.mk?.desc || '').trim(), look: '', id: 0, seed: Math.floor(Math.random() * 1e6) };
+  if (!K.name) { mkSay('인물 이름을 적어주세요.'); return $('#mkname').focus(); }
+  busy = 'make'; mkSay('어떤 모습인지 살펴보는 중이에요.'); logStart(K.name); let o = null;
+  try { const sample = await live.getSample(); if (sample) try { o = await make.design(sample, S.dd, K.name, K.desc, logStep); } catch { logStep({ name: '생김새 찾기 실패', detail: '적어준 모습으로 그려요' }); } } finally { busy = false; }
+  if (o?.no) return mkSay('이 책의 인물인지 확인하지 못했어요. 이름을 다시 확인해 주세요.');
+  o ||= make.offline(K.desc); if (!o) return mkSay('떠올린 모습에 남자인지 여자인지와 머리 모양을 함께 적어주세요.');
+  if (S.mk !== K) return; Object.assign(K, o, { msg: '' }); save(); return paint(K);
+}
+const FLOW = [['hello', '독서 취향 알려주기', '좋아하는 책, 독서 스타일, 읽었던 책을 알려줘요.'], ['book', '읽고 있는 책 고르기', '제목을 적으면 어떤 책인지 찾아줘요.'], ['dadok', '함께 이야기하기', '내 생각을 말하면 한 걸음 더 물어요.'], ['world', '눈으로 보기', '이동, 방 구조, 싸움 동작을 눈으로 따라가요.'], ['read', '함께 읽기', '모르는 배경지식을 바로 물어봐요.'], ['shelf', '책장에 꽂기', '시간이 끝나면 확인 없이 바로 꽂혀요.'], ['note', '독후감 쓰기', '다독이가 고른 질문에 내 생각을 직접 써요.']];
+const VIEWS = { people: peopleView, review: reviewView, hello: helloView, dadok: dadokView, talk: talkView, pick: pickView, meet, book, read, world, shelf, note };
+// 실제 책 표지(YES24). 내 컴퓨터의 서버로 열었을 때만 가져오고, 약관대로 출처와 상품 링크를 함께 보여줍니다
+const found24 = new Map();
+async function realCovers() {
+  if (!art.local) return;
+  for (const el of phone.querySelectorAll('[data-cover]:not([data-ok])')) {
+    const { cover: t, by } = el.dataset, id = t + '|' + by; el.dataset.ok = 1;
+    if (!found24.has(id)) found24.set(id, fetch('/cover?' + new URLSearchParams({ title: t, by })).then(r => r.ok ? r.json() : null).catch(() => null));
+    const o = await found24.get(id); if (!o || !el.isConnected) continue;
+    const img = new Image(); img.alt = t + ' 표지'; img.onload = () => {
+      if (!el.isConnected) return; el.append(img); el.classList.add('real');
+      const a = Object.assign(document.createElement('a'), { href: o.link, target: '_blank', rel: 'noopener noreferrer' }), list = el.closest('.covers');
+      if (list) { let p = list.nextElementSibling; if (!p?.classList.contains('by24')) { p = document.createElement('p'); p.className = 'by24 pad'; p.textContent = '표지 제공 YES24: '; list.after(p); } else p.append(' · '); a.textContent = t; p.append(a); }
+      else { a.className = 'by24'; a.textContent = '표지 제공 YES24'; el.nextElementSibling?.append(a); }
+    }; img.src = o.cover;
+  }
+}
+let shown;
+function render() {
+  if (!S.me.done) S.view = 'hello';
+  if (S.view === 'read' && !S.sess || S.view === 'meet' && !CAST[S.meet] || S.view === 'review' && !S.rev || S.view === 'people' && !S.dd.book) S.view = 'book';
+  const keep = shown === S.view && ['meet', 'people'].includes(shown) ? phone.querySelector('.scroll')?.scrollTop : 0;
+  phone.innerHTML = VIEWS[S.view](); if (keep) phone.querySelector('.scroll').scrollTop = keep;
+  $('#flow').innerHTML = FLOW.map(([v, t, d]) => `<li ${v === ({ meet: 'book', talk: 'dadok', pick: 'dadok', review: 'note', people: 'dadok' }[S.view] || S.view) ? 'aria-current="step"' : ''}>${t}<small>${d}</small></li>`).join('');
+  if (shown === S.view) phone.querySelectorAll('.spine').forEach(e => e.style.animation = 'none');
+  if (S.view === 'world' && S.tab === '지도' && !S.place) moveMap.play(S.ch, Math.min(S.scene, moveMap.open(S.ch).length - 1), t => { const e = $('#say'); if (e) e.textContent = t; }); else moveMap.stop();
+  if (S.view === 'world' && S.tab === '장면') room.go(S.step);
+  shown = S.view; if (S.view === 'read') drawChat(); if (S.view === 'talk') drawTalk(); if (S.view === 'pick') drawPick(); if (S.view === 'dadok') drawDadok(); if (S.view === 'hello') $('#dadok').scrollTop = 1e6; tick(); realCovers();
+}
+let online = false;
+const idleLog = () => $('#log').innerHTML = `<div><b>질문을 기다리는 중</b>${online ? 'Claude가 연결됐어요. 질문하면 원문을 직접 찾아보고 답해요.' : '질문하면 에이전트가 실행한 단계가 차례로 보여요. 지금은 준비된 답을 쓰는 오프라인 시연판이에요.'}</div>`;
+live.ready.then(s => { online = !!s; if (!busy && !S.chat.length) idleLog(); });
+
+const toggle = open => { slide = open; set({ open }); slide = false; if (open) $('#draft').focus(); };
+const goScene = d => set({ scene: Math.max(0, Math.min(S.scene, moveMap.open(S.ch).length - 1) + d) });
+const DO = { savereview: () => { const R = S.rev, items = R.qs.map((x, i) => ({ q: x.q, a: R.a[i].trim() })).filter(x => x.a); if (!items.length) return phone.querySelector('[data-r]').focus(); set({ rev: null, view: 'shelf', reviews: [{ book: R.book, day: new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }), items }, ...S.reviews] }); }, ddnew: () => set({ dd: { step: 'book', msgs: [] }, view: 'book', picked: false, find: null, q: '' }), choose: () => chooseBook(), meback: () => meStep(-1), menext: () => meStep(1), noread: () => { S.me.read = []; meStep(1); }, medone: () => set({ me: { ...S.me, done: true }, view: 'book', picked: false }), meedit: () => set({ me: { ...S.me, step: 0, done: false } }), pageform: () => { set({ pageForm: true, pageErr: '' }); $('#pg')?.focus(); }, prevstep: () => goStep(-1), nextstep: () => goStep(1), leave: () => S.meet === '폭풍의 언덕' ? set({ view: 'book', picked: true }) : DO.home(), usebook: () => set({ view: 'book', picked: true, who: S.person === 'cathy' ? 'cathy' : 'heath' }), prevscene: () => goScene(-1), nextscene: () => goScene(1), replay: () => render(), closeplace: () => set({ place: '' }), open: () => toggle(true), close: () => toggle(false), start, finish, pickbook: () => set({ view: 'book', picked: true }), home: () => set({ view: 'book', picked: false, q: '', find: null }), swap: () => set({ who: S.who === 'heath' ? 'cathy' : 'heath' }), confirm: () => set({ confirm: true }), keep: () => set({ confirm: false }),
+  unlock: () => { pause(); S.sess.mode = 'open'; set({ confirm: false, notice: '비상 해제했어요' }); }, savenote: () => set({ view: 'shelf', saved: S.a.some(x => x.trim()) || !!S.text.trim() }) };
+phone.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.me) pickMe(d.me); else if (d.rc) hearPick(d.rc, b.textContent); else if (d.dd !== undefined) hearDadok(d.dd, d.say || b.textContent); else if (d.talk) set({ talkBook: d.talk }); else if (d.read !== undefined) set({ done: { ...S.done, [S.talkBook]: !!d.read } }); else if (d.deep) { const b = S.dd.book; set({ view: 'talk', talkBook: b, done: { ...S.done, [b]: S.done[b] || S.dd.pos === 'done' } }); } else if (d.side) set({ side: d.side }); else if (d.draw) redraw(d.draw); else if (d.opt) { const [k, v] = d.opt.split(':'); drawMsg = ''; set({ opt: { ...S.opt, [k]: v }, seed: Math.floor(Math.random() * 1e6) }); } else if (d.readbook) { const info = dadok.infoOf(d.readbook); if (busy) return; if (info) { S.find = { q: d.readbook, info }; chooseBook(); } else { set({ view: 'book', picked: false, q: d.readbook }); findBook(d.readbook); } } else if (d.meet) { drawMsg = ''; set({ view: 'meet', meet: d.meet, person: '' }); } else if (d.again) { const m = S.mine.find(x => x.id === +d.again); if (m && !busy) { S.mk = { ...m, desc: '', seed: Math.floor(Math.random() * 1e6), msg: '' }; delete S.mk.src; save(); paint(S.mk); } } else if (d.do) DO[d.do](); else if (d.go) set({ view: d.go }); else if (d.min) set({ mins: +d.min }); else if (d.tab) set({ tab: d.tab }); else if (d.person) set({ person: d.person }); else if (d.note) set({ noteTab: d.note });
+  else if (d.swapq) { S.pick[d.swapq]++; set({}); }
+});
+const pickPlace = e => { const p = e.target.closest('[data-place]'); if (p) { set({ place: p.dataset.place }); $('.placecard')?.scrollIntoView({ block: 'nearest' }); } };
+phone.addEventListener('click', pickPlace);
+phone.addEventListener('keydown', e => { if (e.target.id === 'say2' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); e.target.form.requestSubmit(); } if (e.key === 'Enter') pickPlace(e); });
+phone.addEventListener('submit', e => { e.preventDefault(); if (busy) return; const f = e.target.dataset.form; if (f === 'page') return setPage(+$('#pg').value, +$('#tot').value); if (f === 'myread') { const v = dadok.titlesOf($('#myread').value); if (!v.length) return $('#myread').focus(); S.me.read = v; return meStep(1); } if (f === 'make') return makeOne(); if (f === 'find') return findBook($('#q').value); if (f === 'dadok') { const x = $('#say3'), v = x.value; x.value = ''; return hearDadok('', v); } if (f === 'rec') return hearPick('', $('#want').value); if (f === 'talk') { const x = $('#say2'), v = x.value; x.value = ''; return sayTalk(v); }
+  const i = $('#draft'); ask(i.value); i.value = ''; });
+phone.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; S.find = null; if (!e.isComposing) { const p = t.selectionStart; set({}); $('#q').focus(); $('#q').setSelectionRange(p, p); } }
+  else if (t.dataset.mk) { if (S.mk?.book !== S.dd.book) S.mk = { book: S.dd.book, name: '', desc: '' }; S.mk[t.dataset.mk] = t.value; save(); } else if (t.dataset.r) { S.rev.a[t.dataset.r] = t.value; save(); } else if (t.dataset.a) { S.a[t.dataset.a] = t.value; save(); } else if (t.id === 'free') { S.text = t.value; save(); }
+});
+phone.addEventListener('change', async e => { if (!e.target.matches('[data-file]') || !e.target.files[0]) return; const K = S.mk; try { keepArt(K, await make.shrink(e.target.files[0])); } catch { mkSay('그림 파일을 읽지 못했어요.'); } });
+phone.addEventListener('compositionend', e => { if (e.target.id === 'q') { set({ q: e.target.value, find: null }); $('#q').focus(); $('#q').setSelectionRange(99, 99); } });
+$('#skip').onclick = () => { S.sess.skip += (left() - 5) * 1000; save(); tick(); };
+$('#reset').onclick = () => { S = fresh(); IMG.heath = 'assets/cast/webtoon_heath.jpg'; IMG.cathy = 'assets/cast/webtoon_cathy.jpg'; idleLog(); set({}); goHome(true); };
+
+// 사이트 안의 안드로이드 폰: 홈 화면, 앱 열기, 뒤로
+function goHome(on) {
+  on = on && wide.matches; if (on === atHome) return; atHome = on; $('#home').hidden = !on;
+  if (!S.sess || S.sess.mode === 'open') return;
+  if (on) pause(); else { resume(); S.notice = '자리를 비운 동안 멈췄어요'; render(); }
+}
+$('#launch').onclick = () => goHome(false);
+$('#homekey').onclick = () => goHome(true);
+$('#back').onclick = () => {
+  if (atHome) return;
+  if (S.view === 'read') return S.confirm ? set({ confirm: false }) : S.open ? toggle(false) : goHome(true);
+  if (S.view === 'hello') return S.me.step ? meStep(-1) : goHome(true);
+  if (S.view === 'dadok') return DO.home();
+  if (S.view === 'book') return S.picked ? set({ picked: false }) : goHome(true);
+  if (S.view === 'meet') return DO.leave();
+  if (S.view === 'people') return set({ view: 'dadok' });
+  set({ view: S.view === 'note' ? 'shelf' : S.sess ? 'read' : S.view === 'world' ? 'book' : S.dd.book ? 'dadok' : 'book' });
+};
+wide.addEventListener('change', () => { if (!wide.matches) goHome(false); });
+const now = () => { const d = new Date(), t = clock(d.getHours() * 60 + d.getMinutes()); document.querySelectorAll('.now').forEach(e => e.textContent = t); $('#date').textContent = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }); };
+now(); setInterval(now, 5000);
+// 휴대폰 발표용: 타이머를 세 번 톡톡 치면 5초로, 첫 화면 제목을 세 번 치면 처음부터
+let taps = [];
+phone.addEventListener('pointerup', e => {
+  const t = e.target.closest('#big, .homev h1, .dadok h1'); if (!t) return;
+  taps = [...taps.filter(x => Date.now() - x < 900), Date.now()]; if (taps.length < 3) return; taps = [];
+  if (t.id !== 'big') $('#reset').click(); else if (S.sess?.mode === 'lock' && left() > 5) $('#skip').click();
+});
+const fit = () => { $('#device').style.zoom = wide.matches ? Math.min(1, (innerHeight - 52) / 844) : 1; };
+addEventListener('resize', fit); fit();
+if (S.sess && S.sess.mode !== 'open' && !document.hidden) resume();
+idleLog(); render();
+if (S.view === 'hello' && !S.me.step || S.view === 'book' && !S.picked) goHome(true);
+}

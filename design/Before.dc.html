@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>읽기 전</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+body{margin:0;word-break:keep-all}
+a{color:#7A1234}a:hover{color:#4E0A20}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #26101A; font-family: 'IBM Plex Sans KR', sans-serif; overflow: hidden">
+  <header style="flex: none; padding: 36px 20px 16px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: Hahmlet, serif; font-weight: 700; font-size: 28px; line-height: 1.3">운수 좋은 날</h1>
+      <span style="font-size: 14px; color: #6F5260">현진건 · 결말은 숨기고 보여드려요</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+        <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height: 44px; border: 1px solid #7A1234; border-radius: 10px; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 15px; font-weight: 600; cursor: pointer">{{ t.name }}</button>
+      </sc-for>
+    </div>
+  </header>
+  <main style="flex: 1 1 0; min-height: 0; overflow-y: auto">
+    <sc-if value="{{ isPeople }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column">
+        <div style="height: 270px; background: #7A1234; display: flex; justify-content: center; align-items: flex-end">
+          <sc-if value="{{ isKim }}" hint-placeholder-val="{{ true }}">
+            <svg role="img" aria-label="마른 얼굴에 턱수염이 뾰족한 김첨지" width="270" height="260" viewBox="0 0 270 260">
+              <circle cx="135" cy="116" r="104" fill="#FFC247"></circle>
+              <path d="M30 260c6-52 44-70 78-76h54c34 6 72 24 78 76z" fill="#F3ECE6"></path>
+              <path d="M108 184l27 44 27-44 M135 228v32" fill="none" stroke="#26101A" stroke-width="4"></path>
+              <path d="M116 158h38v32l-19 26-19-26z" fill="#B98645"></path>
+              <path d="M94 88c0-34 18-48 41-48s41 14 41 48c0 34-9 58-24 76-10 10-24 10-34 0-15-18-24-42-24-76z" fill="#D3A25C"></path>
+              <path d="M104 116c2 14 7 22 14 28 M166 116c-2 14-7 22-14 28 M118 66h34 M122 74h26" fill="none" stroke="#8D5E2A" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M88 82c-2-40 20-56 47-56s49 16 47 56l-10-20H98z" fill="#F3ECE6"></path>
+              <path d="M88 66h94v13H88z" fill="#DCCFC6"></path>
+              <path d="M106 94l19 4 M164 94l-19 4" stroke="#26101A" stroke-width="5" stroke-linecap="round"></path>
+              <circle cx="117" cy="107" r="4" fill="#26101A"></circle><circle cx="153" cy="107" r="4" fill="#26101A"></circle>
+              <path d="M135 106l-6 22h11 M124 143q11-5 22 0" fill="none" stroke="#6B4218" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M121 160l3 22 5-16 6 32 6-32 5 16 3-22z" fill="#26101A"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ isChi }}" hint-placeholder-val="{{ false }}">
+            <svg role="img" aria-label="살찐 붉은 얼굴에 구레나룻이 무성한 치삼이" width="270" height="260" viewBox="0 0 270 260">
+              <circle cx="135" cy="116" r="104" fill="#F9DCE1"></circle>
+              <path d="M14 260c4-54 44-74 84-78h74c40 4 80 24 84 78z" fill="#41526B"></path>
+              <path d="M100 180l35 46 35-46" fill="none" stroke="#F3ECE6" stroke-width="9"></path>
+              <path d="M70 104c0-42 26-64 65-64s65 22 65 64c0 54-24 92-65 92s-65-38-65-92z" fill="#26101A"></path>
+              <path d="M82 98c0-26 22-38 53-38s53 12 53 38c0 20-4 34-14 44-22-10-56-10-78 0-10-10-14-24-14-44z" fill="#E27A5C"></path>
+              <circle cx="100" cy="122" r="12" fill="#CB553F"></circle><circle cx="170" cy="122" r="12" fill="#CB553F"></circle>
+              <path d="M102 92q10-7 20 0 M148 92q10-7 20 0" fill="none" stroke="#26101A" stroke-width="5" stroke-linecap="round"></path>
+              <path d="M106 106q7-6 14 0 M150 106q7-6 14 0" fill="none" stroke="#26101A" stroke-width="4" stroke-linecap="round"></path>
+              <ellipse cx="135" cy="121" rx="12" ry="9" fill="#CB553F"></ellipse>
+              <path d="M116 152q19 18 38 0z" fill="#FFFFFF"></path>
+            </svg>
+          </sc-if>
+        </div>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button onClick="{{ pickKim }}" aria-pressed="{{ isKim }}" style="min-height: 46px; border: 0; border-radius: 10px; background: {{ kimBg }}; color: #26101A; font-size: 16px; font-weight: 600; cursor: pointer">김첨지</button>
+            <button onClick="{{ pickChi }}" aria-pressed="{{ isChi }}" style="min-height: 46px; border: 0; border-radius: 10px; background: {{ chiBg }}; color: #26101A; font-size: 16px; font-weight: 600; cursor: pointer">치삼이</button>
+          </div>
+          <p style="margin: 0; font-size: 16px; line-height: 1.6">{{ who }}</p>
+          <div style="background: #FBEFF1; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 14px; font-weight: 600; color: #7A1234">본문에서 찾은 생김새</span>
+            <span style="font-size: 15px; line-height: 1.55">{{ look }}</span>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isMap }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column">
+        <svg role="img" aria-label="동소문, 동광학교, 남대문 정거장, 인사동을 잇는 이동 지도" width="390" height="400" viewBox="0 0 390 400" font-family="IBM Plex Sans KR, sans-serif">
+          <rect width="390" height="400" fill="#F9DCE1"></rect>
+          <path d="M70 70Q190 5 318 62Q372 170 318 286Q230 352 112 318Q28 210 70 70z" fill="#FFFFFF" stroke="#C98D9B" stroke-width="8" stroke-dasharray="16 6"></path>
+          <path d="M66 176H338 M66 226H334" stroke="#EBDDE1" stroke-width="12"></path>
+          <path d="M50 262Q190 226 350 244" fill="none" stroke="#B5CDE0" stroke-width="7"></path>
+          <path d="M294 72L262 124Q240 230 128 340" fill="none" stroke="#7A1234" stroke-width="5" stroke-linejoin="round"></path>
+          <path d="M128 340Q128 240 182 176" fill="none" stroke="#7A1234" stroke-width="5" stroke-dasharray="4 9" stroke-linecap="round"></path>
+          <g fill="#FFC247" stroke="#26101A" stroke-width="3"><circle cx="294" cy="72" r="11"></circle><circle cx="262" cy="124" r="11"></circle><circle cx="128" cy="340" r="11"></circle><circle cx="182" cy="176" r="11"></circle></g>
+          <g font-size="15" font-weight="600" fill="#26101A"><text x="276" y="66" text-anchor="end">동소문 근처</text><text x="244" y="118" text-anchor="end">동광학교</text><text x="146" y="358">남대문 정거장</text><text x="166" y="164" text-anchor="end">인사동</text></g>
+          <text x="258" y="262" font-size="13" fill="#34566F">청계천</text>
+        </svg>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <p style="margin: 0; font-size: 16px; line-height: 1.6">비 오는 서울, 인력거꾼 김첨지가 손님을 태우고 지나는 길이에요.</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #6F5260">위치 관계를 보기 쉽게 줄인 그림이에요. 실제 거리와 달라요. 이후 동선은 읽은 만큼 열려요.</p>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isBg }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column">
+        <svg role="img" aria-label="비 오는 저녁, 기와집 사이 골목에 인력거가 서 있는 풍경" width="390" height="380" viewBox="0 0 390 380">
+          <rect width="390" height="380" fill="#41526B"></rect>
+          <path d="M0 150L70 96l56 40 74-62 80 66 50-34 60 44v230H0z" fill="#34435A"></path>
+          <path d="M130 380L178 214h40l64 166z" fill="#8493A8"></path>
+          <path d="M0 206h126v174H0z" fill="#D9C7B4"></path><path d="M266 196h124v184H266z" fill="#CDB9A5"></path>
+          <path d="M-10 208q70-6 104-52 12 34 54 50v14H-10z" fill="#26101A"></path><path d="M400 198q-66-6-98-50-14 34-58 50v14h156z" fill="#26101A"></path>
+          <path d="M0 232h126M0 380V220M60 380V220M122 380V220M270 380V210M330 380V210M388 380V210" stroke="#6B4A35" stroke-width="7"></path>
+          <path d="M14 252h34v54H14zM284 244h34v56h-34z" fill="#FFC247"></path>
+          <path d="M31 252v54M14 279h34M301 244v56M284 272h34" stroke="#6B4A35" stroke-width="3"></path>
+          <ellipse cx="208" cy="352" rx="66" ry="9" fill="#5E6D83"></ellipse>
+          <path d="M186 296q4-50 58-48l12 48z" fill="#7A1234"></path><path d="M190 296h68v18h-60z" fill="#26101A"></path>
+          <path d="M196 306L122 330" stroke="#26101A" stroke-width="6" stroke-linecap="round"></path>
+          <circle cx="230" cy="322" r="29" fill="none" stroke="#26101A" stroke-width="5"></circle><path d="M230 293v58M201 322h58M210 302l40 40M250 302l-40 40" stroke="#26101A" stroke-width="2"></path>
+          <path d="M30 30l-12 34M84 60l-12 34M140 22l-12 34M196 52l-12 34M252 18l-12 34M306 58l-12 34M362 26l-12 34M50 130l-12 34M170 130l-12 34M238 116l-12 34M350 120l-12 34M156 226l-12 34M214 220l-12 34M262 262l-12 34M96 250l-12 34M356 250l-12 34" stroke="#C9D6E4" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg>
+        <div style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <p style="margin: 0; font-size: 16px; line-height: 1.6">1920년대 서울, 종일 비가 내리는 골목이에요.</p>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #6F5260">비와 인력거는 본문에서, 집과 골목 모양은 상상으로 그렸어요.</p>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ isRel }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column">
+        <div style="position: relative; width: 390px; height: 390px; background: #FBEFF1">
+          <div style="position: absolute; left: 193px; top: 90px; width: 4px; height: 110px; background: #7A1234"></div>
+          <div style="position: absolute; left: 82px; top: 196px; width: 226px; height: 4px; background: #7A1234"></div>
+          <div style="position: absolute; left: 82px; top: 196px; width: 4px; height: 80px; background: #7A1234"></div>
+          <div style="position: absolute; left: 193px; top: 196px; width: 4px; height: 80px; background: #7A1234"></div>
+          <div style="position: absolute; left: 304px; top: 196px; width: 4px; height: 80px; background: #7A1234"></div>
+          <div style="position: absolute; left: 115px; top: 36px; width: 160px; height: 84px; border-radius: 14px; background: #7A1234; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><strong style="font-size: 20px">김첨지</strong><span style="font-size: 14px">인력거꾼</span></div>
+          <span style="position: absolute; left: 56px; top: 222px; width: 56px; box-sizing: border-box; background: #FFC247; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 600; padding: 3px 0">부부</span>
+          <span style="position: absolute; left: 167px; top: 222px; width: 56px; box-sizing: border-box; background: #FFC247; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 600; padding: 3px 0">아들</span>
+          <span style="position: absolute; left: 278px; top: 222px; width: 56px; box-sizing: border-box; background: #FFC247; border-radius: 6px; text-align: center; font-size: 14px; font-weight: 600; padding: 3px 0">친구</span>
+          <div style="position: absolute; left: 32px; top: 272px; width: 104px; height: 84px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><strong style="font-size: 17px">아내</strong><span style="font-size: 13px">앓아누움</span></div>
+          <div style="position: absolute; left: 143px; top: 272px; width: 104px; height: 84px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><strong style="font-size: 17px">개똥이</strong><span style="font-size: 13px">어린 아기</span></div>
+          <div style="position: absolute; left: 254px; top: 272px; width: 104px; height: 84px; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px"><strong style="font-size: 17px">치삼이</strong><span style="font-size: 13px">술친구</span></div>
+        </div>
+        <p style="margin: 0; padding: 18px 20px; font-size: 16px; line-height: 1.6">이야기 초반에 알 수 있는 관계만 담았어요. 마음의 변화는 직접 읽으며 만나보세요.</p>
+      </div>
+    </sc-if>
+  </main>
+  <div style="flex: none; padding: 10px 20px 12px">
+    <a href="MateBook.dc.html" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFC247; color: #26101A; font-size: 16px; font-weight: 600; text-decoration: none">이제 읽으러 가기</a>
+  </div>
+  <nav aria-label="하단 메뉴" style="flex: none; height: 78px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #EBDDE1; background: #FFFFFF">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 500; text-decoration: none; color: #6F5260"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>책추천</a>
+    <a href="Before.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 600; text-decoration: none; color: #7A1234"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#F9DCE1" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"></path></svg>읽기 전</a>
+    <a href="Reading.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 500; text-decoration: none; color: #6F5260"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z M12 6v14"></path></svg>읽는 중</a>
+    <a href="Community.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 12px; font-weight: 500; text-decoration: none; color: #6F5260"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16v12H11l-5 4v-4H4z"></path></svg>도서커뮤니티</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { tab: '인물', who: 'kim' }; }
+  renderVals() {
+    const s = this.state, kim = s.who === 'kim';
+    return {
+      tabs: ['인물', '지도', '배경', '관계도'].map((name) => ({ name, on: s.tab === name, bg: s.tab === name ? '#7A1234' : '#FFFFFF', fg: s.tab === name ? '#FFFFFF' : '#7A1234', pick: () => this.setState({ tab: name }) })),
+      isPeople: s.tab === '인물', isMap: s.tab === '지도', isRel: s.tab === '관계도', isBg: s.tab === '배경',
+      isKim: kim, isChi: !kim, kimBg: kim ? '#FFC247' : '#F6E9EC', chiBg: kim ? '#F6E9EC' : '#FFC247',
+      pickKim: () => this.setState({ who: 'kim' }), pickChi: () => this.setState({ who: 'chi' }),
+      who: kim ? '인력거를 끌어 하루하루 먹고사는 가장이에요. 말은 거칠지만 속마음은 조금 달라요.' : '김첨지가 길에서 마주치는 친구예요. 둘의 생김새는 정반대예요.',
+      look: kim ? '바짝 마른 누런 얼굴, 턱 밑에만 뾰족하게 난 수염' : '살집 있는 붉은 얼굴, 턱과 뺨을 덮은 검은 구레나룻'
+    };
+  }
+}
+</script>
+</body>
+</html>
