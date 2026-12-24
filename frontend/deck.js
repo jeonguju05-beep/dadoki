@@ -47,6 +47,24 @@ look(); mark();
     else { const embed = await window.claude?.use?.('embed').catch(() => null); if (!embed?.render) return; v.querySelector('img')?.remove(); v.append(i); fit(v); sizes.observe(v); embed.render(i, { server: 'Artifacts', tool: 'render_artifact', input: { slug: APP }, theme: 'light' }); return; }
     v.append(i); fit(v); sizes.observe(v);
   };
-  new IntersectionObserver((l, me) => { if (l.some(x => x.isIntersecting)) { me.disconnect(); views.filter(v => v.clientWidth).forEach(start); } }, { root: document.getElementById('deck'), rootMargin: '100% 0px' }).observe(demo);
+  new IntersectionObserver((l, me) => { if (l.some(x => x.isIntersecting)) { me.disconnect(); views.filter(v => v.clientWidth).forEach(start); } }, { root: matchMedia('(min-width:1000px)').matches ? document.getElementById('deck') : null, rootMargin: '100% 0px' }).observe(demo);
   document.getElementById('again').onclick = () => views.forEach(v => { try { v.querySelector('iframe').contentDocument.getElementById('reset').click(); } catch {} });
   const clock = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: false }); clock(); setInterval(clock, 20000); }
+
+// 마지막 장: 3D 다독이가 걸어 들어와 책을 읽고, 생각하고, 인사해요. 그 장이 보일 때만 움직입니다
+{ const box = document.getElementById('owl'), b = box.querySelector('button'), im = box.querySelector('.owlim'), say = box.querySelector('.owlsay'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ACT = { walk: [12, 70], read: [24, 115], think: [20, 115], idle: [20, 105], hop: [12, 60] }; // 장 수, 한 장의 시간(ms)
+  const PLAN = [['walk', .3], ['hop', 2, '다음 책에서 또 만나요!'], ['walk', .75], ['read', 2, '한 장만 더…'], ['walk', .1], ['think', 2, '오늘은 무슨 책을 읽지?'], ['walk', .5], ['idle', 1]];
+  let n = 0, f = 0, left = 0, x = 1.1, dir = -1, act = 'walk', timer = 0;
+  const draw = () => { const rows = Math.ceil(ACT[act][0] / 4), W = box.clientWidth, w = b.offsetWidth, px = x * (W - w);
+    im.style.cssText = `background-image:url(assets/dadok3d/${act}.webp);background-size:400% ${rows * 100}%;background-position:${f % 4 / 3 * 100}% ${Math.floor(f / 4) / (rows - 1) * 100}%${act === 'walk' && dir < 0 ? ';transform:scaleX(-1)' : ''}`;
+    b.style.transform = `translateX(${px}px)`; say.style.transform = `translateX(${Math.max(0, Math.min(W - say.offsetWidth - 16, px + w / 2 - say.offsetWidth / 2))}px)`; };
+  const go = (a, k, t = '') => { act = a; f = 0; left = k; say.textContent = t; say.hidden = !t; if (a === 'walk') dir = k < x ? -1 : 1; };
+  const step = () => { f = (f + 1) % ACT[act][0];
+    if (act === 'walk') { x += dir * b.offsetWidth * .02 / Math.max(80, box.clientWidth - b.offsetWidth); if ((left - x) * dir <= 0) { x = left; next(); } } else if (!f && --left <= 0) next();
+    draw(); timer = setTimeout(step, ACT[act][1]); };
+  const next = () => { n = (n + 1) % PLAN.length; go(...PLAN[n]); };
+  b.onclick = () => { if (act === 'walk') n = (n + PLAN.length - 1) % PLAN.length; go('hop', 2, '고마워요!'); draw(); };
+  for (const k in ACT) new Image().src = `assets/dadok3d/${k}.webp`;
+  if (still) { x = .5; go('idle', 1, PLAN[1][2]); draw(); addEventListener('resize', draw); }
+  else new IntersectionObserver(l => { clearTimeout(timer); if (l.at(-1).isIntersecting) { n = 0; x = innerWidth >= 1000 ? 1.6 : 1.1; go(...PLAN[0]); draw(); timer = setTimeout(step, 400); } }, { threshold: .3 }).observe(box); }
