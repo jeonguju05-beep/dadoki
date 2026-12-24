@@ -1,6 +1,7 @@
 // 웹사이트 첫 화면(index.html)을 만들고, 제출용 폴더와 안드로이드 앱에 담습니다
 // 실행: node tools/make-web.mjs
 import { readFileSync as read, writeFileSync as write, cpSync, mkdirSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url), at = p => new URL(p, root), html = read(at('frontend/deck.html'), 'utf8');
 const fonts = html.match(/<link rel="stylesheet" href="https:[^>]*>/)?.[0], scripts = ['book', 'agent', 'find', 'cast', 'map', 'room', 'live', 'talk', 'dadok', 'deep', 'make', 'persona', 'places', 'log', 'app'].map(s => `<script src="${s}.js"></script>`);
 if (!fonts) throw Error('deck.html에서 필요한 부분을 찾지 못했어요');
@@ -28,7 +29,9 @@ ${scripts.join('\n')}
 </body>
 </html>
 `;
-write(at('frontend/index.html'), page);
+// 내용이 바뀐 파일은 주소도 바뀌게 해서, 옛 파일과 새 파일이 섞이지 않아요
+const stamped = page.replace(/(href|src)="([\w-]+\.(?:css|js))"/g, (_, k, f) => `${k}="${f}?v=${createHash('sha1').update(read(at('frontend/' + f), 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 8)}"`);
+write(at('frontend/index.html'), stamped);
 const files = ['index.html', 'style.css', 'web.css', 'glass.css', 'books.js', ...scripts.map(s => s.match(/src="([^"]+)/)[1]), ...['art', 'cast', 'cover', 'wuthering', 'dadok.jpg', 'dadok3d', 'library'].map(a => 'assets/' + a)];
 for (const dir of ['submit/dadoki-web/', 'android/app/src/main/assets/www/']) { const out = at(dir); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); for (const f of files) cpSync(at('frontend/' + f), new URL(f, out), { recursive: true }); }
 write(at('submit/dadoki-web/읽어주세요.txt'), `다독이: 스스로 생각하는 독서를 돕는 AI 독서 에이전트
