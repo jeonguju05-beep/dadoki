@@ -75,7 +75,7 @@ def cat():
 def rug():
     for i, k in enumerate(('7fa98e', 'f3ead6', 'e2a77f', 'f3ead6', 'a4c6ae')): cyl(0, 0, i * .006, .98 - i * .17, .02, mat(k, 1), v=96, bev=.006)
     for i in range(72): a = rad(i * 5); box(1.02 * math.cos(a), 1.02 * math.sin(a), 0, .09, .018, .012, mat('f3ead6', 1), .003, (0, 0, i * 5))
-VIEW = {'window': (1.62, .66, 9), 'armchair': (1.3, .56, 12), 'table': (1.3, .6, 10), 'bookcase': (1.86, .86, 9), 'fireplace': (1.6, .64, 10), 'cat': (1.12, .22, 14), 'rug': (2.3, 0, 24)}.get(WHAT, (1.32, .58, 9))
+VIEW = {'window': (1.62, .66, 9), 'armchair': (1.3, .56, 12), 'table': (1.3, .6, 10), 'bookcase': (1.86, .86, 9), 'fireplace': (1.6, .64, 10), 'cat': (1.12, .22, 14), 'rug': (2.3, 0, 13)}.get(WHAT, (1.32, .58, 9))
 {'window': window, 'armchair': armchair, 'table': table, 'bookcase': bookcase, 'fireplace': fireplace, 'cat': cat, 'rug': rug, 'plant': plant, 'lamp': lamp, 'frame': frame, 'globe': globe, 'clock': clock, 'candle': candle}[WHAT]()
 c = Vector((0, 0, VIEW[1])); d = Vector((0, -math.cos(rad(VIEW[2])), math.sin(rad(VIEW[2])))); cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = VIEW[0]; co = bpy.data.objects.new('c', cam); S.collection.objects.link(co); co.location = c + d * 10; co.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); S.camera = co
 for loc, e, sz, col in (((-4, -5, 6), 480, 4, 'fff1dc'), ((5, -4, 3), 120, 5, 'dfeee6')):
