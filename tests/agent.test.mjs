@@ -165,3 +165,8 @@ test('책 추천: 더 들려준 답이 웹 검색 부탁에도 들어간다', as
   let m = ''; const s = Object.assign(async x => { m = x; return { text: '{"books":[]}', sources: [] }; }, { json: async () => ({ safe: true }) });
   await assert.rejects(dadok.together(s, { genre: '고전', loved: [], a: { mood: '유쾌한', avoid: '슬픈 이야기' } }, () => {})); assert.match(m, /유쾌한/); assert.match(m, /피하고 싶은 것/);
 });
+
+test('책 추천: 길이 답은 실제 쪽수로 맞춘다', () => {
+  const more = [['얇은 책', 150], ['보통 책', 300], ['두꺼운 책', 700]].map(([title, pages]) => ({ title, by: '가', line: '', g: '에세이', pages, tags: pages <= 220 ? ['짧은'] : [] })), top = size => talk.pick({ genre: '에세이', loved: [], a: { size } }, [], more)[0];
+  assert.equal(top('금방 읽는 짧은 책').title, '얇은 책'); assert.equal(top('보통 두께').title, '보통 책'); assert.equal(top('두꺼워도 좋아요').title, '두꺼운 책'); assert.match(top('보통 두께').why, /300쪽/);
+});

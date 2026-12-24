@@ -83,3 +83,12 @@ test('함께 빌린 책: 여러 권과 겹친 책이 먼저, 읽은 책은 빼�
   const n = calls.length; await borrowedTogether(['데미안'], { yes24: 'a', library: 'b' }, get); assert.equal(calls.length, n);
   assert.equal(await borrowedTogether(['데미안'], { yes24: 'a' }, get), null); await assert.rejects(borrowedTogether(['모순'], { yes24: 'a', library: 'x' }, async u => String(u).includes('yes24') ? Response.json({ data: { items: [{ title: '모순', isbn13: '9788998441012' }] } }) : Response.json({ response: { errCode: 'authErr', error: '틀림' } })));
 });
+
+test('장르별 책: 장르소설을 소개 글로 가르고, 세트와 예약 책, 뒤 권은 빼고, 쪽수를 남긴다', async () => {
+  const { genreBooks, sameAuthor } = await import('../lib/books.mjs'), x = (title, bookIntroduction, o = {}) => ({ title, author: '김작가 저/이역 역', publisher: '출판', publishDate: '20200101', adultYn: 'N', goodsSortNm: '국내도서-소설/시/희곡', cover: 'https://image.yes24.com/goods/1/L', link: 'https://www.yes24.com/Product/Goods/1', pages: 200, contentDetail: { bookIntroduction }, ...o });
+  const get = async () => Response.json({ data: { items: [x('[리커버] 밤의 탐정 (10만 부 기념판)', '탐정이 범인을 쫓는다.'), x('밤의 탐정', '탐정 이야기.'), x('별나라', '우주로 떠난다.'), x('살인 세트', '살인 사건.'), x('수사 2', '형사 이야기.'), x('내일 책', '형사 이야기.', { publishDate: '29990101' })] } });
+  assert.deepEqual((await genreBooks('추리·스릴러', { yes24: 'k' }, get)).map(b => [b.title, b.by, b.pages, b.tags]), [['밤의 탐정', '김작가', 200, ['짧은']]]);
+  assert.equal(await genreBooks('고전', {}), null); assert.deepEqual(await genreBooks('constructor', { yes24: 'k' }, get), []);
+  const find = async u => Response.json({ data: { items: new URL(u).searchParams.get('query') === '첫 책' ? [x('첫 책 해설', '', { author: '박해설 저' }), x('첫 책', '')] : [x('첫 책', ''), x('둘째 책', ''), x('남의 책', '', { author: '김작가팬 저' })] } });
+  assert.deepEqual((await sameAuthor(['첫 책'], { yes24: 'k' }, find)).map(b => [b.title, b.with]), [['둘째 책', '첫 책']]);
+});

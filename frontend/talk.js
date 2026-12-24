@@ -49,15 +49,17 @@ const asks = r => ASK.filter(x => !x.when || x.when(r)), nextAsk = (r, k) => { c
 const told = r => [r.genre && ['장르', r.genre], r.loved.length && ['좋았던 책', r.loved.join(', ')], ...ASK.filter(x => x.name && r.a?.[x.k]).map(x => [x.name, r.a[x.k]])].filter(Boolean);
 // AI 연결이 없을 때: 들은 답으로 점수를 매겨 고릅니다. 고른 까닭도 실제로 맞은 것만 적어요
 const G = { 로맨스: '로맨스', 추리: '추리', 스릴러: '추리', SF: 'SF', 판타지: 'SF', '한국 소설': '한국' }, tagsIn = s => Object.keys(WORDS).filter(k => new RegExp(WORDS[k]).test(s)), bare = s => String(s).replace(/[^0-9a-zA-Z가-힣]/g, '');
+const genresIn = g => [...dadok.GENRES, '자기계발', '과학·기술'].filter(k => k.split('·').some(w => g.includes(w))).concat(/(^|[,\s])소설/.test(g.replace('한국 소설', '')) ? ['소설'] : []);
 function pick(r, skip = [], more = [], max = 3) {
-  const a = r.a || {}, g = r.genre || '', gt = Object.keys(G).filter(k => g.includes(k)).map(k => G[k]), classic = g.includes('고전'), kinds = ['에세이', '인문·사회', '경제·투자', '자기계발', '과학·기술', '한국 소설', '추리·스릴러'].filter(k => k.split('·').some(w => g.includes(w))), novel = /(^|[,\s])소설/.test(g.replace('한국 소설', ''));
+  const a = r.a || {}, g = r.genre || '', gt = Object.keys(G).filter(k => g.includes(k)).map(k => G[k]), classic = g.includes('고전'), kinds = genresIn(g), novel = kinds.includes('소설');
   const inGenre = b => b.old ? gt.some(t => b.tags.includes(t)) || classic || novel : kinds.includes(b.kind) || kinds.includes(b.g) || novel && b.kind === '소설', known = gt.length || classic || kinds.length || novel;
   const like = LIST.filter(b => r.loved.some(t => bare(t) === bare(b[0]))).flatMap(b => b[3].split(' ')), short = /짧|금방|얇/.test(a.size || '') || /쉬운|오랜만/.test(a.level || ''), want = tagsIn([a.point, a.mood, a.mind, /어려운|도전/.test(a.level || '') ? '생각' : ''].join(' ')).concat(short ? ['짧은'] : []);
   const no = tagsIn(a.avoid || '').concat(/슬프|슬픈|어두|어둡/.test(a.avoid || '') ? ['어두운'] : [], /사랑|연애|로맨스/.test(a.avoid || '') ? ['사랑', '로맨스'] : []), noOld = /고전|오래된|옛/.test(a.avoid || ''), had = new Set([...skip, ...r.loved].map(bare)), seen = new Set();
-  const all = [...LIST.map(b => ({ title: b[0], by: b[1], line: b[2], tags: b[3].split(' '), old: true })), ...more.map(b => ({ ...b, tags: [] }))].filter(b => !had.has(bare(b.title)) && !seen.has(bare(b.title)) && seen.add(bare(b.title)) && !(noOld && b.old) && !b.tags.some(t => no.includes(t)));
-  return all.map((b, i) => { const m = want.filter(t => b.tags.includes(t)), l = like.filter(t => b.tags.includes(t) && !m.includes(t)), gm = known && inGenre(b); return { b, i, gm, m, l, n: m.length * 2 + l.length }; })
+  const mine = LIST.map(b => ({ title: b[0], by: b[1], line: b[2], tags: b[3].split(' '), old: true })), moods = new Map(mine.map(b => [bare(b.title), b.tags])), size = p => !p ? 0 : short ? (p > 400 ? -3 : 0) : /보통/.test(a.size || '') ? (p > 220 && p <= 400 ? 2 : -1) : /두꺼|긴 |길어/.test(a.size || '') ? (p > 400 ? 2 : 0) : 0;
+  const all = [...more.map(b => ({ ...b, tags: [...new Set([...(b.tags || []), ...(moods.get(bare(b.title)) || []).filter(t => t !== '짧은' || !b.pages)])] })), ...mine].filter(b => !had.has(bare(b.title)) && !seen.has(bare(b.title)) && seen.add(bare(b.title)) && !(noOld && (b.old || b.g === '고전' || moods.has(bare(b.title)))) && !b.tags.some(t => no.includes(t)));
+  return all.map((b, i) => { const m = want.filter(t => b.tags.includes(t)), l = like.filter(t => b.tags.includes(t) && !m.includes(t)), gm = known && inGenre(b); return { b, i, gm, m, l, n: m.length * 2 + l.length + size(b.pages) }; })
     .filter(x => known ? x.gm : x.n).sort((x, y) => y.n - x.n || x.i - y.i).slice(0, max)
-    .map(({ b, gm, m, l }) => ({ title: b.title, by: b.by, line: b.line, why: [gm && '고른 장르에 맞아요', m.length && `말씀하신 ${m.map(t => '#' + t).join(' ')} 쪽이에요`, l.length && '좋았던 책과 분위기가 닮았어요'].filter(Boolean).join(', ') + '.', ...(b.src ? { src: b.src, basis: b.basis } : {}) }));
+    .map(({ b, gm, m, l }) => ({ title: b.title, by: b.by, line: b.line, why: [gm && '고른 장르에 맞아요', m.length && `말씀하신 ${m.map(t => '#' + t).join(' ')} 쪽이에요`, a.size && b.pages && `${b.pages}쪽이에요`, l.length && '좋았던 책과 분위기가 닮았어요'].filter(Boolean).join(', ') + '.', ...(b.src ? { src: b.src, basis: b.basis } : {}) }));
 }
-globalThis.talk = { TOPICS, LIST, recommend, recommendOffline, ASK, asks, nextAsk, told, pick };
+globalThis.talk = { TOPICS, LIST, recommend, recommendOffline, ASK, asks, nextAsk, told, pick, genresIn };
 }
