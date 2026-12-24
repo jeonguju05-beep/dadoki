@@ -51,22 +51,26 @@ const tabbar = on => `<nav class="tabbar">${TABS.map(([v, t, svg]) => `<button $
 const tagCover = (t, by) => `data-cover="${esc(t)}" data-by="${esc(by || '')}"`; // 서버로 열면 여기에 실제 표지를 붙여요
 const TINT = ['#3d6f67', '#7a5a68', '#4d6485', '#8a6a45', '#5d6b4a', '#6a5b86', '#94604f'];
 const plainCover = (t, by, cls = '') => `<span class="bookcover ${cls}" ${tagCover(t, by)} style="background:${TINT[[...t].reduce((n, c) => n + c.charCodeAt(0), 0) % TINT.length]}"><b>${esc(t)}</b><small>${esc(by || '')}</small></span>`;
+const veil = (t, by) => `<span class="veil" aria-hidden="true" ${tagCover(t, by)}></span>`; // 유리판 뒤로 흐릿하게 비치는 표지
+const anyCover = (t, by, cls) => COVER[t] ? cover(t, cls) : plainCover(t, by, cls);
+const detailView = () => { const F = S.find, o = F.info; return `<div class="view detail"><div class="fill scroll"><div class="dhero">${veil(o.title, o.by)}<button class="round" data-do="home" aria-label="다른 책 보기"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round"/></svg></button>${anyCover(o.title, o.by)}</div>
+  <article class="dsheet"><h1>${esc(o.title)}</h1><p class="dby">${esc(o.by)}</p><ul class="facts">${[o.pub, o.kind].filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="bookintro"><h2>책 소개</h2><p>${F.wait ? '소개를 불러오는 중이에요…' : esc(o.about) || '아직 소개 글을 찾지 못했어요.'}</p>${srcHtml(o)}</div><div class="dgo"><button class="main" data-do="choose">이 책 읽고 있어요</button></div></article></div></div>`; };
 const findCard = () => {
   const F = S.find, o = F?.info; if (!F) return '';
   if (busy === 'find') return '<div class="pad"><p role="status">어떤 책인지 찾아보는 중이에요…</p></div>';
   if (!o && F.list?.length) return `<div class="foundlist"><p>${F.near ? '똑같은 제목은 없었어요. 혹시 이 책인가요?' : '어떤 책인가요?'}</p>${F.list.map((b, i) => `<button data-pickfound="${i}">${plainCover(b.title, b.by, 'mini')}<span><b>${esc(b.title)}</b>${[b.by, b.pub].filter(Boolean).map(esc).join('<br>')}<small>${esc(b.from)}</small></span></button>`).join('')}<button class="link" data-do="choose">모두 아니에요. 『${esc(F.q)}』 그대로 시작하기</button></div>`;
-  return o ? `<button class="link backlist" data-do="home">‹ 다른 책 보기</button><article class="found2">${COVER[o.title] ? cover(o.title) : plainCover(o.title, o.by)}<div><h2>${esc(o.title)}</h2><p class="small">${[o.by, o.pub].filter(Boolean).map(esc).join('<br>')}</p></div><div class="bookintro"><h3>책 소개</h3><p>${F.wait ? '소개를 불러오는 중이에요…' : esc(o.about) || '아직 소개 글을 찾지 못했어요.'}</p>${srcHtml(o)}</div><button class="main" data-do="choose">이 책 읽고 있어요</button></article>`
+  return o ? '' // 찾은 책은 detailView가 보여줘요
     : `<article class="found2 none"><p>${F.web ? '찾아봤지만 확실한 정보가 없었어요. 작가 이름도 함께 적어보세요.' : '책 목록에서 찾지 못했어요. 제목을 짧게 줄이거나 작가 이름으로 찾아보세요.'}</p><button data-do="choose">『${esc(F.q)}』 그대로 시작하기</button></article>`;
 };
 // 메인 화면 추천: 취향에 맞는 책과 신작
 const recRow = l => `<div class="covers recrow">${l.map(b => `<div class="bk"><button data-intro="${esc(b.title)}" data-by="${esc(b.by)}">${COVER[b.title] ? cover(b.title) : plainCover(b.title, b.by)}<b>${esc(b.title)}</b><small>${esc(b.by)}</small></button><p>${esc(b.why || b.about)}</p>${b.src ? srcHtml(b) : ''}</div>`).join('')}</div>`;
 const TILES = [['dadok', '다독이와 이야기', '읽은 만큼만 이야기하고, 생각이 넓어지는 질문을 받아요.'], ['talk', '독서토론', '내 의견을 말하면 다독이가 반대편에도 서줘요.'], ['pick', '책 추천', '취향을 들려주면 잘 맞는 책을 같이 찾아요.']];
 const tiles = () => `<div class="tiles">${TILES.map(([v, t, d]) => `<button data-go="${v}">${TABS.find(x => x[0] === v)[2]}<b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
-const homeRecs = () => { const L = bookdb.likes(S.me); return `${tiles()}<section class="recs2 like ${L.length && L.length < 4 ? 'few' : ''}"><div class="pad"><h2>${S.me.name ? esc(S.me.name) + '님이' : '내가'} 좋아할 책</h2></div>${L.length ? recRow(L) : '<div class="pad"><p>좋아하는 분야나 읽었던 책을 알려주시면 골라드릴게요.</p><button data-do="meedit">취향 알려주기</button></div>'}<div class="more"><p>어떤 책이 끌리는지 이야기해 주시면 더 잘 맞는 책을 찾아볼게요.</p><button data-go="pick">더 추천받기</button></div></section>
-  <section class="recs2"><div class="pad"><h2>다독이가 고른 신작</h2></div>${recRow(bookdb.fresh(S.me))}<p class="pad small" style="padding-top:0">2026년 12월 24일에 기사로 확인한 2026년 책이에요.</p></section><section class="recs2 best">${bestHtml()}</section>`; };
+const feat = () => `<section class="recs2"><div class="pad"><h2>다독이가 고른 신작</h2></div><div class="feat">${bookdb.fresh(S.me).map(b => `<button data-intro="${esc(b.title)}" data-by="${esc(b.by)}">${veil(b.title, b.by)}<span class="ft"><b>${esc(b.title)}</b><small>${esc(b.by)}</small><i>${esc(b.about)}</i></span>${anyCover(b.title, b.by)}</button>`).join('')}</div><p class="pad small" style="padding-top:0">2026년 12월 24일에 기사로 확인한 2026년 책이에요.</p></section>`;
+const homeRecs = () => { const L = bookdb.likes(S.me); return `${feat()}${tiles()}<section class="recs2 like ${L.length && L.length < 4 ? 'few' : ''}"><div class="pad"><h2>${S.me.name ? esc(S.me.name) + '님이' : '내가'} 좋아할 책</h2></div>${L.length ? recRow(L) : '<div class="pad"><p>좋아하는 분야나 읽었던 책을 알려주시면 골라드릴게요.</p><button data-do="meedit">취향 알려주기</button></div>'}<div class="more"><p>어떤 책이 끌리는지 이야기해 주시면 더 잘 맞는 책을 찾아볼게요.</p><button data-go="pick">더 추천받기</button></div></section><section class="recs2 best">${bestHtml()}</section>`; };
 // 지금 많이 읽는 책: YES24 종합 순위. 못 가져오면 자리를 비워 둬요
 let hits = [];
-const bestHtml = () => hits.length ? `<div class="pad"><h2>지금 베스트셀러</h2></div><div class="covers recrow">${hits.map((b, i) => `<div class="bk"><button data-best="${i}">${plainCover(b.title, b.by)}<b>${esc(b.title)}</b><small>${esc(b.by)}</small></button><p>종합 ${b.rank}위</p></div>`).join('')}</div><p class="pad small" style="padding-top:0">YES24 종합 순위에서 소설, 에세이, 인문처럼 이야기 나누기 좋은 책만 골랐어요.</p>` : '';
+const bestHtml = () => hits.length ? `<div class="pad"><h2>지금 베스트셀러</h2></div><div class="ranks">${hits.map((b, i) => `<button data-best="${i}"><em>${b.rank}</em>${plainCover(b.title, b.by, 'mini')}<span><b>${esc(b.title)}</b><small>${esc(b.by)}</small></span></button>`).join('')}</div><p class="pad small">YES24 종합 순위에서 소설, 에세이, 인문처럼 이야기 나누기 좋은 책만 골랐어요. 숫자는 종합 순위예요.</p>` : '';
 bookdb.best().then(l => { hits = l; for (const b of l) found24.set(b.title + '|' + b.by, Promise.resolve({ cover: b.pic, link: b.src[0].url, from: b.from })); const e = phone.querySelector('.best'); if (e && l.length) { e.innerHTML = bestHtml(); realCovers(); } if (S.view === 'pick') sideDraw(); });
 // 메인 화면의 다독이: 숨 쉬고 눈을 깜빡이고, 누르면 반응하고, 내가 들려준 생각을 먹고 조금씩 자랍니다
 const fed = () => [...Object.values(S.talks), ...Object.values(S.pchats)].flat().filter(m => m.me).length + S.thoughts.reduce((n, t) => n + t.list.length, 0) + S.reviews.length;
@@ -90,12 +94,12 @@ const petStep = () => { const p = phone.querySelector('.pet'); if (document.hidd
   petDraw(); setTimeout(petStep, PETDO[pet.act][1]); };
 const petPat = p => { petAct('hop', 2); for (let i = 0; i < 3; i++) { const h = document.createElement('i'); h.className = 'heart'; h.textContent = '♥'; h.style.cssText = `left:${32 + i * 16}%;animation-delay:${i * .15}s`; p.append(h); setTimeout(() => h.remove(), 1500); } };
 petStep();
+const contBar = () => { const t = S.dd.book; return t && !S.find && !S.q ? `<button class="cont" data-go="dadok">${plainCover(t, byOf(t), 'mini')}<span><small>이야기하던 책</small><b>${esc(t)}</b></span><em>이어서</em></button>` : ''; };
 const homeView = () => {
-  const now = S.dd.book;
-  return `<div class="view homev"><div class="fill scroll"><div class="top">${petHtml()}<div class="ask1"><header class="pad"><h1>${S.me.name ? esc(S.me.name) + '님, ' : ''}지금 어떤 책을 <br>읽고 있나요?</h1></header><form class="send" data-form="find"><input id="q" type="text" maxlength="60" aria-label="읽고 있는 책 제목" placeholder="책 제목을 적어주세요" value="${esc(S.q)}" autocomplete="off"><button>찾기</button></form>
-  ${now && !S.find && !S.q ? `<button class="nowbook" data-go="dadok"><small>이야기하던 책</small><b>${esc(now)}</b>다독이와 이어서 이야기하기</button>` : ''}</div></div>${findCard()}
+  if (S.find?.info && busy !== 'find') return detailView();
+  return `<div class="view homev float"><div class="fill scroll"><div class="top">${petHtml()}<div class="ask1"><header class="pad"><h1>${S.me.name ? esc(S.me.name) + '님, ' : ''}지금 어떤 책을 <br>읽고 있나요?</h1></header><form class="send" data-form="find"><input id="q" type="text" maxlength="60" aria-label="읽고 있는 책 제목" placeholder="책 제목을 적어주세요" value="${esc(S.q)}" autocomplete="off"><button>찾기</button></form></div></div>${findCard()}
   ${S.q || S.find ? '' : homeRecs()}
-  </div>${tabbar('home')}</div>`;
+  </div>${contBar()}${tabbar('home')}</div>`;
 };
 const slim = b => { const { pic, ...o } = b; return o; }; // 표지 그림은 저장하지 않고 그때그때 불러와요
 async function findBook(q) {
@@ -111,7 +115,7 @@ async function openBook(o) {
   if (b) F.info = { ...F.info, by: F.info.by || b.by, about: b.about, src: [...(F.info.src || []), ...b.src] };
   if (S.find !== F) return; save(); if (S.view === 'book') { render(); showFound(); }
 }
-const showFound = () => phone.querySelector('.backlist')?.scrollIntoView({ block: 'start' });
+const showFound = () => phone.querySelector('.detail .scroll')?.scrollTo(0, 0);
 function chooseBook() {
   const { q, info } = S.find, t = info?.title || q; Object.assign(S, { find: null, q: '', view: 'dadok' });
   S.dd = { step: 'pos', book: t, info: info || null, kind: info?.kind || dadok.guessKind(t), page: 0, pos: '', msgs: [{ me: 1, t: `『${t}』 읽고 있어요` }] }; afterBook();
@@ -248,9 +252,11 @@ const shelf = () => {
   const c = S.chat.filter(m => m.r), said = Object.values(S.talks).flat().filter(m => m.me).length + S.thoughts.reduce((n, t) => n + t.list.length, 0) + c.length;
   const books = [...new Set([S.dd.book, S.shelf && '폭풍의 언덕', ...Object.keys(S.talks), ...S.thoughts.map(t => t.book), ...S.reviews.map(t => t.book)].filter(Boolean))];
   const state = b => b === '폭풍의 언덕' && S.shelf ? `${mins(S.shelf.sec)} 읽음${S.shelf.skipped ? ' (시연)' : ''}` : S.reviews.some(r => r.book === b) ? '독후감 씀' : S.done[b] || S.dd.book === b && S.dd.pos === 'done' ? '다 읽음' : S.dd.book === b ? '읽는 중' : '이야기함';
-  return `<div class="view shelf"><div class="fill scroll"><header class="pad"><h1>${S.me.name ? esc(S.me.name) + '님의' : '내'} 책장</h1><button class="link" data-do="meedit">내 정보 고치기</button></header>
+  const isDone = b => /씀|읽음/.test(state(b)), lists = { all: ['전체', books], now: ['읽는 중', books.filter(b => !isDone(b))], done: ['다 읽음', books.filter(isDone)] }, tab = lists[S.shelfTab] ? S.shelfTab : 'all';
+  const row = b => { const o = { ...dadok.infoOf(b), ...S.infos?.[b] }; if (!(o.about?.length > 40)) learn(b, o.by || byOf(b)); const n = [...(S.talks[b] || []), ...(S.dd.book === b ? S.dd.msgs : [])].filter(m => m.me).length; return `<button ${b === '폭풍의 언덕' && S.shelf ? 'data-go="note" aria-label="폭풍의 언덕 독후감 쓰기"' : `data-shelf="${esc(b)}"`}>${anyCover(b, byOf(b))}<span><b>${esc(b)}</b><small>${esc(byOf(b))}</small>${o.about ? `<i>${esc(o.about)}</i>` : ''}<span class="tagsv">${[state(b), n && `나눈 말 ${n}개`].filter(Boolean).map(x => `<em>${esc(x)}</em>`).join('')}</span></span></button>`; };
+  return `<div class="view shelf float"><div class="fill scroll"><header class="pad"><h1>${S.me.name ? esc(S.me.name) + '님의' : '내'} 책장</h1><button class="link" data-do="meedit">내 정보 고치기</button></header>
   <div class="stats">${[['꽂힌 책', books.length + '권'], ['나눈 생각', said + '개'], ['독후감', S.reviews.length + '편'], ['한 달 목표', meText('goal')]].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-  ${books.length ? `<div class="rack">${books.map(b => `<button ${b === '폭풍의 언덕' && S.shelf ? 'data-go="note" aria-label="폭풍의 언덕 독후감 쓰기"' : `data-shelf="${esc(b)}"`}>${COVER[b] ? cover(b) : plainCover(b, byOf(b))}<b>${esc(b)}</b><small>${state(b)}</small></button>`).join('')}</div>${S.shelf ? `<div class="pad">${pageBar()}</div>` : ''}` : `<div class="empty"><img src="${OWL}" alt=""><div><h2>아직 꽂힌 책이 없어요</h2><p>읽고 있는 책을 골라 이야기를 나누면 여기에 표지가 한 권씩 꽂혀요.</p><button class="main" data-do="home">첫 책 고르기</button></div></div>`}
+  ${books.length ? `<div class="seg three" role="group" aria-label="책장 나눠 보기">${Object.entries(lists).map(([k, [t, l]]) => `<button type="button" data-shelftab="${k}" aria-pressed="${tab === k}">${t} ${l.length}</button>`).join('')}</div><div class="books">${lists[tab][1].map(row).join('') || '<p class="none">여기에는 아직 책이 없어요.</p>'}</div>${S.shelf ? `<div class="pad">${pageBar()}</div>` : ''}` : `<div class="empty"><img src="${OWL}" alt=""><div><h2>아직 꽂힌 책이 없어요</h2><p>읽고 있는 책을 골라 이야기를 나누면 여기에 표지가 한 권씩 꽂혀요.</p><button class="main" data-do="home">첫 책 고르기</button></div></div>`}
   <div class="records"><section><h2>내가 쓴 독후감</h2>${S.reviews.length ? S.reviews.map(t => `<article class="thought"><small>${esc(t.book)} · ${t.day}</small>${t.items.map(x => `<p><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}</article>`).join('') : '<p class="none">독서토론을 마치면 나눈 말을 모아 독후감을 쓸 수 있어요.</p>'}</section>
   <section><h2>내가 남긴 생각</h2>${S.thoughts.length ? S.thoughts.map(t => `<article class="thought"><small>${esc(t.book)} · ${t.day}</small>${t.list.map(x => `<p>${esc(x)}</p>`).join('')}</article>`).join('') : '<p class="none">다독이의 질문에 답한 내 문장이 여기에 모여요.</p>'}</section></div></div>
   ${tabbar('shelf')}</div>`;
@@ -258,11 +264,13 @@ const shelf = () => {
 // 넓은 화면의 왼쪽 판: 지금 이야기하는 책이나 내 취향을 곁에 보여줘요
 const side = $('#side'), asked = new Set();
 const sideBook = () => S.view === 'talk' || S.view === 'essay' ? S.talkBook : S.view === 'persona' ? S.ps.book : S.view === 'read' ? '폭풍의 언덕' : S.view === 'places' ? S.mapBook : S.dd.book;
+// 소개가 없는 책은 한 번만 찾아보고, 보고 있는 책장이나 왼쪽 판을 채워요
+const learn = (t, by) => { if (asked.has(t)) return; asked.add(t); bookdb.intro(t, by).then(b => { if (!b) return; S.infos = { ...S.infos, [t]: { by: by || b.by, pub: b.pub, about: b.about, src: b.src } }; save(); if (S.view === 'shelf') { const at = phone.querySelector('.scroll').scrollTop; render(); phone.querySelector('.scroll').scrollTop = at; } else sideDraw(); }).catch(() => {}); };
 const sideHtml = () => {
   if (S.view === 'pick') return `<section><h2>내 취향</h2>${S.me.kinds.length || S.me.read.length ? `<div class="tagsv">${[...S.me.kinds, ...S.me.read.map(t => `『${t}』`)].map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '<p>아직 알려주신 취향이 없어요.</p>'}<button data-do="meedit">취향 고치기</button></section>${hits.length ? `<section><h2>지금 베스트셀러</h2>${hits.slice(0, 3).map((b, i) => `<button class="mini3" data-best="${i}">${plainCover(b.title, b.by, 'mini')}<span><b>${esc(b.title)}</b>${esc(b.by)}</span></button>`).join('')}</section>` : ''}`;
   const t = sideBook(); if (!t) return `<section><h2>이야기할 책</h2><p>읽고 있는 책을 고르면 표지와 소개를 여기에 두고 이야기할 수 있어요.</p><button data-do="home">책 고르기</button></section>`;
   const o = S.dd.book === t && S.dd.info?.about?.length > 40 ? S.dd.info : { ...dadok.infoOf(t), ...S.infos?.[t] }, n = [...(S.talks[t] || []), ...(S.dd.book === t ? S.dd.msgs : [])].filter(m => m.me).length;
-  if (!(o.about?.length > 40) && !asked.has(t)) { asked.add(t); bookdb.intro(t, o.by).then(b => { if (b) { S.infos = { ...S.infos, [t]: { by: o.by || b.by, pub: b.pub, about: b.about, src: b.src } }; save(); sideDraw(); } }).catch(() => {}); }
+  if (!(o.about?.length > 40)) learn(t, o.by);
   return `<section class="sbook">${COVER[t] ? cover(t) : plainCover(t, o.by)}<h2>${esc(t)}</h2><p class="small">${esc([o.by, o.pub].filter(Boolean).join(' · '))}</p>${o.about ? `<p class="about">${esc(o.about)}</p>` : ''}${srcHtml(o)}${n ? `<p class="said">나눈 말 <b>${n}개</b></p>` : ''}</section>`;
 };
 const sideDraw = () => { if (side) { side.innerHTML = sideHtml(); realCovers(side); } };
@@ -503,7 +511,7 @@ async function mapFind() {
   try { const s = await live.getSample(); if (s) l = await places.suggest(s, { book, by: S.dd.book === book ? S.dd.info?.by : CAST[book]?.by, done: !!S.done[book] || S.dd.book === book && S.dd.pos === 'done' }); } catch {} finally { busy = false; }
   if (S.mapBook !== book) return render(); l.length ? mapAdd(l) : putMap({ msg: '확실한 장소를 찾지 못했어요. 기억나는 곳을 직접 적어보세요.' });
 }
-phone.addEventListener('click', e => { const g = e.target.closest('[data-map],[data-mapset],[data-spot],[data-bgview]'); if (!g || busy) return; const d = g.dataset; if (d.bgview) { const at = phone.querySelector('.scroll')?.scrollTop; S.view === 'places' ? putMap({ list: mapOf().list.map(p => p.id === mapOf().sel ? { ...p, view: d.bgview } : p), msg: '' }) : set({ bgView: d.bgview }); phone.querySelector('.scroll').scrollTop = at; phone.querySelector(`[data-bgview=${d.bgview}]`)?.focus({ preventScroll: true }); return; } if (d.map) set({ mapBook: d.map, mapFrom: S.view, view: 'places' }); else if (d.spot) putMap({ sel: +d.spot, msg: '' }); else { const [k, v] = d.mapset.split(':'); putMap({ [k]: v }); } });
+phone.addEventListener('click', e => { const g = e.target.closest('[data-map],[data-mapset],[data-spot],[data-bgview],[data-shelftab]'); if (!g || busy) return; const d = g.dataset; if (d.shelftab) return set({ shelfTab: d.shelftab }); if (d.bgview) { const at = phone.querySelector('.scroll')?.scrollTop; S.view === 'places' ? putMap({ list: mapOf().list.map(p => p.id === mapOf().sel ? { ...p, view: d.bgview } : p), msg: '' }) : set({ bgView: d.bgview }); phone.querySelector('.scroll').scrollTop = at; phone.querySelector(`[data-bgview=${d.bgview}]`)?.focus({ preventScroll: true }); return; } if (d.map) set({ mapBook: d.map, mapFrom: S.view, view: 'places' }); else if (d.spot) putMap({ sel: +d.spot, msg: '' }); else { const [k, v] = d.mapset.split(':'); putMap({ [k]: v }); } });
 const FLOW = [['hello', '독서 취향 알려주기', '좋아하는 책, 독서 스타일, 읽었던 책을 알려줘요.'], ['book', '읽고 있는 책 고르기', '제목을 적으면 어떤 책인지 찾아줘요.'], ['dadok', '함께 이야기하기', '내 생각을 말하면 한 걸음 더 물어요.'], ['world', '눈으로 보기', '이동, 방 구조, 싸움 동작을 눈으로 따라가요.'], ['read', '함께 읽기', '모르는 배경지식을 바로 물어봐요.'], ['shelf', '책장에 꽂기', '시간이 끝나면 확인 없이 바로 꽂혀요.'], ['note', '독후감 쓰기', '토론에서 한 말을 다독이가 글로 엮고, 내가 고쳐 완성해요.']];
 const VIEWS = { places: placesView, persona: personaView, essay: essayView, people: peopleView, review: reviewView, hello: helloView, dadok: dadokView, talk: talkView, pick: pickView, meet, book, read, world, shelf, note };
 // 실제 책 표지(YES24, 다음 책). 책 검색 API나 커넥터가 있을 때만 가져오고, 출처를 함께 보여줍니다

@@ -24,7 +24,7 @@ button:not(.link,.pet,.nowbook,.spine,.pageline,.peek,.backbtn,.ghost),.filebtn{
 button:not(.link,.pet,.spine):active{transform:scale(.98)}
 button.main,a.main,.send button,button[aria-pressed=true],.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--main)!important;color:var(--on)!important;border-color:#fff;box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px #ffffffd9,inset 0 -2px 5px var(--sh2),0 8px 18px var(--sh2)!important}
 a.main{border:1px solid #fff}button:disabled{opacity:.55}
-.covers button,.rack button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
+.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
 input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px var(--rim),inset 0 2px 5px var(--sh)}
 ::placeholder{color:var(--soft);opacity:1}
 .seg{border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}.seg button:not([aria-pressed=true]){background:none!important;box-shadow:none!important}.places .spot img.iso,.placecard img.iso{border:0;box-shadow:none}
@@ -46,6 +46,17 @@ input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px so
 .hero .acts button:not(.ghost){background:#ffffffe0}
 .hero.bare{background:none;color:var(--ink)}.hero.bare .acts .ghost{background:var(--glass);color:var(--rose);border-color:#fff;box-shadow:var(--edge)}.hero.bare .info>.by24{color:var(--soft);opacity:1}
 .peek{background:#ffffffe6;box-shadow:var(--edge),var(--drop)}
+/* 유리 단추: 위쪽엔 빛 한 줄, 아래쪽엔 안에서 번지는 색. 보통 단추는 살구색, 중요한 단추는 세이지 */
+button:not(.link,.pet,.peek,.ghost,.main,.cont,.round,[aria-pressed=true]),.filebtn{box-shadow:0 0 0 1px #ecc9ad80,inset 0 0 0 1px #ffffffcc,inset 0 2px 3px #fff,inset 0 -8px 12px -5px #f3d3b98c,0 6px 14px #b98a6424}
+button.main,a.main,.send button,button[aria-pressed=true]{background:linear-gradient(180deg,#a9cfb7 0%,#bcdac6 55%,#dcefe2 100%)!important;box-shadow:0 0 0 1px #8fbba099,inset 0 0 0 1px #ffffff99,inset 0 2px 3px #ffffffe6,inset 0 -8px 12px -5px #ffffffd9,0 10px 20px #3a6a5030!important}
+input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px #a8ccb5b3,inset 0 2px 4px #fff,inset 0 -8px 12px -6px #b3d6c066,0 6px 16px var(--sh)}
+/* 뒤가 비치는 판: 표지나 글이 뒤로 지나가는 자리에만 흐림을 써요 */
+.tabbar,.cont,.round,.dsheet,.feat .ft{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.float>.tabbar{background:linear-gradient(145deg,#ffffffd4,#ffffffb0)}
+.cont{border:1px solid #fff;background:linear-gradient(145deg,#ffffffd9,#ffffffb8)!important;box-shadow:var(--edge),var(--drop)}.cont em{background:var(--main);color:var(--on);box-shadow:var(--edge)}
+.round{border:1px solid #fff!important;background:#ffffffa6!important;color:var(--on);box-shadow:var(--edge),0 6px 16px #0002}
+.feat>button{border:1px solid #fff!important;background:var(--blush)!important;box-shadow:0 0 0 1px var(--rim),0 12px 28px #3a6a5026!important}.feat .ft{border:1px solid #ffffffe6;background:linear-gradient(150deg,#ffffffe0,#ffffffb8);box-shadow:inset 0 2px 3px #fff,0 6px 16px #0000001a}.feat .ft small{color:#44554b}
+.dsheet{border-top:1px solid #fff;background:linear-gradient(#ffffffd1,var(--paper) 150px);box-shadow:inset 0 2px 3px #fff}.dhero{height:360px;margin-bottom:-40px}.dhero .bookcover{bottom:10px;box-shadow:inset 6px 0 6px -4px #0005,0 18px 36px #0000004d}.dsheet{margin-top:0}.facts li,.books em{border:1px solid #fff;background:var(--glass);box-shadow:var(--edge)}
 @media(min-width:800px){
  #sitenav{background:linear-gradient(145deg,#ffffff99,#ffffff4d);border-bottom-color:#fff;box-shadow:0 1px 0 var(--rim),0 8px 22px var(--sh)}
  #sitenav nav{padding:4px;border-radius:26px;border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}#sitenav nav button:hover{background:#ffffffb3!important}#sitenav nav [aria-pressed=true],#sitenav nav [aria-pressed=true]:hover{background:var(--main)!important;color:var(--on)!important;box-shadow:inset 0 1px 2px #ffffffd9,0 4px 10px var(--sh2)!important}
