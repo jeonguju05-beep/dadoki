@@ -8,7 +8,7 @@ const ROOT = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(ROOT,
 const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 export const MODEL = 'blackforestlabs/flux-3/klein/text-to-image/lora', EDIT = 'fal-ai/nano-banana-2/edit', DAY_MAX = 30; // 하루 30장까지만(1K 한 장 약 $0.012)
 export function env(file = path.join(ROOT, '.env')) {
-  const o = {}; if (fs.existsSync(file)) for (const l of fs.readFileSync(file, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/); if (m && m[2]) o[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2'); } return o;
+  const o = {}; if (fs.existsSync(file)) for (const l of fs.readFileSync(file, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/); if (m && m[2]) o[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2'); } return o;
 }
 const loadArt = () => { const c = vm.createContext({ encodeURIComponent }); vm.runInContext(fs.readFileSync(path.join(WEB, 'cast.js'), 'utf8'), c); return c.art; };
 
