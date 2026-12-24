@@ -15,7 +15,7 @@ deck.addEventListener('scroll', look, { passive: true });
 $('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
 $('toc').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.to); };
 addEventListener('keydown', e => {
-  if (!wide.matches || e.target.closest?.('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!wide.matches || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
   const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); go(cur + d); }
 });
 if (wide.matches) {
@@ -30,3 +30,8 @@ look(); mark();
 // 표지: 한 바퀴 돌 때마다 다독이가 다른 말을 건넵니다
 { const hero = document.querySelector('#hero'), line = document.querySelector('#say span'), LINES = ['오늘은 어떤 책을<br>읽고 있나요?', '읽다가 막힌<br>장면이 있나요?', '주인공 마음,<br>이해가 되나요?']; let n = 0;
   hero?.addEventListener('animationiteration', e => { if (e.target === hero) line.innerHTML = LINES[++n % LINES.length]; }); }
+
+// 기획 의도: 사진을 누르면 크게 보여줍니다. 바깥이나 Esc를 누르면 닫혀요
+{ const z = document.getElementById('zoom'), open = f => { const i = f.querySelector('img'); Object.assign(z.querySelector('img'), { src: i.src, alt: i.alt }); z.querySelector('p').textContent = f.querySelector('figcaption').innerText.replace(/\n/g, ' '); z.showModal(); };
+  document.querySelectorAll('.why .ph').forEach(f => { f.onclick = () => open(f); f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } }; });
+  z.onclick = () => z.close(); }

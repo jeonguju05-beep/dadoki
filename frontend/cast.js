@@ -28,7 +28,7 @@ CAST['브람스를 좋아하세요...'] = { by: '프랑수아즈 사강', about:
   { img: 'simon', name: '시몽', role: '스물다섯 살 청년', who: '폴에게 첫눈에 반해 브람스를 좋아하느냐고 물어요.' },
   { img: 'roger', name: '로제', role: '폴의 오랜 연인', who: '구속을 싫어해 마음 내킬 때만 폴을 만나요.' }] };
 // 책표지 그림
-globalThis.COVER = { '브람스를 좋아하세요...': 'assets/cast/photo_simon.jpg', '폭풍의 언덕': 'assets/wuthering/ai_moor.jpg', '제인 에어': 'assets/cover/cover_jane.jpg', '작은 아씨들': 'assets/cover/cover_women.jpg', '오만과 편견': 'assets/cover/cover_pride.jpg', '프랑켄슈타인': 'assets/cover/cover_frank.jpg' };
+globalThis.COVER = { '폭풍의 언덕': 'assets/wuthering/ai_moor.jpg', '제인 에어': 'assets/cover/cover_jane.jpg', '작은 아씨들': 'assets/cover/cover_women.jpg', '오만과 편견': 'assets/cover/cover_pride.jpg', '프랑켄슈타인': 'assets/cover/cover_frank.jpg' };
 // 그림 만들기: 생김새(원문 묘사를 참고)와 고를 수 있는 그림체. 고른 값만 영어 문구로 바뀌어 전송됩니다.
 {
 const LOOK = {
@@ -50,23 +50,24 @@ const OPT = {
   style: ['그림체', {
     webtoon: ['한국 웹툰', 'Korean webtoon style, full color, clean line art, soft cel shading', 'korean-style', 'slim face, almond eyes with long lashes, high narrow nose, soft coral lips, loose layered hair with thin flyaway strands, sleek modern black outfit, head tilted, relaxed gaze at viewer'],
     manga: ['일본 만화(흑백)', 'Japanese manga style, black and white, screentone shading', '', 'sharp narrow eyes, pointed nose, thin mouth, spiky messy hair, dark high collar coat, looking back over the shoulder, hair and coat blowing in strong wind, dynamic angle'],
-    anime: ['일본 애니', 'Japanese TV anime style, anime screencap, clean sharp lineart, cel shading, clear bright colors', '', 'very large round sparkling eyes, detailed shining iris with big highlights, thick long eyelashes, tiny nose, small soft smile, fluffy airy hair with fine strands, simple shirt and soft cardigan, face close to the camera, head slightly tilted, looking at viewer'],
+    anime: ['일본 애니', 'Japanese TV anime style, anime screencap, clean sharp lineart, cel shading, clear bright colors', '', 'very large round sparkling eyes, detailed shining iris with big highlights, thick long eyelashes, tiny nose, small soft smile, fluffy airy hair with fine strands, simple shirt and soft cardigan, head slightly tilted, looking at viewer'],
     photo: ['실사', 'photorealistic, realistic photo, natural lighting, detailed skin texture', '', 'natural eyes, realistic nose and lips, neatly combed hair, simple period clothes, sitting by a window, body turned sideways, looking at viewer'],
     semi: ['반실사', 'semi-realistic digital illustration, detailed face, painterly shading', '', 'deep set eyes, softly painted nose and full lips, wavy tousled hair, white shirt and dark coat, profile view, looking down at an open book'],
     film3d: ['3D 애니메이션', '3D animated movie style, soft lighting, rounded features', '', 'very big round eyes, small round nose, friendly smile, chunky swept hair, cozy knit sweater, full upper body, hugging a big book, cheerful lean'] }],
 };
-const DRAWN = {'heath':['webtoon','manga','anime','photo','semi','film3d'],'cathy':['webtoon','manga','anime','photo','semi','film3d'],'paule':['webtoon','manga','anime','photo','semi','film3d'],'simon':['webtoon','manga','anime','photo','semi','film3d'],'roger':['webtoon','manga','anime','photo','semi'],'lockwood':['semi']}; // 미리 만들어 둔 그림
+const DRAWN = {'heath':['webtoon','manga','anime','photo','semi','film3d'],'cathy':['manga','anime','photo','semi','film3d'],'paule':['manga','anime','photo','semi','film3d'],'simon':['webtoon','manga','anime','photo','semi','film3d'],'roger':['webtoon','manga','anime','photo','semi'],'lockwood':['semi']}; // 미리 만들어 둔 그림
 const READY = Object.fromEntries(Object.entries(DRAWN).map(([k, l]) => [k, Object.fromEntries(l.map(x => [x, [`assets/cast/${x}_${k}.jpg`]]))]));
 const KEEP = 'same person, same hair color, same eye color, same age'; // 머리색·눈색·나이대는 그대로, 눈·코·입 표현과 머리 모양, 옷은 그림체마다 다릅니다
 globalThis.art = {
   OPT, LOOK,
   has: src => !src?.startsWith('assets/cast/') || Object.values(READY).some(v => Object.values(v).flat().includes(src)),
-  canDraw: ['file:', 'http:'].includes(globalThis.location?.protocol),
+  canDraw: ['file:', 'http:'].includes(globalThis.location?.protocol) || !!globalThis.location?.hostname?.endsWith('.vercel.app'),
   ready: (id, o) => READY[id]?.[o.style] || [],
   local: ['127.0.0.1', 'localhost'].includes(globalThis.location?.hostname), // server.mjs로 열었을 때
   prompt: (id, o) => art.say(LOOK[id], o),
   // 고른 그림체 문구가 맨 앞, 그다음 인물, 그다음 그림체마다 다른 눈·코·입과 머리 모양, 옷, 포즈
-  say: (look, o) => [OPT.style[1][o.style][1], look, KEEP, OPT.style[1][o.style][3]].filter(Boolean).join(', '),
+  // 얼굴만 크게 나오지 않게 언제나 허리 위까지
+  say: (look, o) => [OPT.style[1][o.style][1], look.replace(/^close-up of/i, 'waist-up medium shot of'), 'upper body with shoulders, chest and arms visible, small head in frame, space above the head', KEEP, OPT.style[1][o.style][3]].filter(Boolean).join(', '),
   drawUrl: (id, o, seed) => art.local ? '/draw?' + new URLSearchParams({ who: id, style: o.style, seed }) : art.url(id, o, seed),
   sayUrl: (look, o, seed) => art.local ? '/draw?' + new URLSearchParams({ look, style: o.style, seed }) : art.free(look, o, seed),
   url: (id, o, seed) => art.free(LOOK[id], o, seed),

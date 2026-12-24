@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>다독이 발표</title>
+<meta name="claude:search" content="다독이 발표 자료. 표지, 목차, 기획 의도, 이용 흐름, 작동 방식, 시연, 차별점, 트러블슈팅을 스크롤로 내려가며 보는 발표 화면입니다. 시연 장에는 직접 눌러 쓰는 안드로이드 폰 화면이 있고, 책을 골라 타이머를 켜고 독서 친구에게 질문할 수 있습니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Jua&family=Gothic+A1:wght@500;700;900&family=Gowun+Batang:wght@700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="loop" viewBox="0 0 220 80"><path d="M4 62c30 8 52-6 58-30 4-18-14-24-18-6-5 24 18 42 42 28 18-10 24-34 14-40-12-6-20 22-4 34 18 14 42 0 48-20 5-16-12-22-15-6-5 24 24 38 82 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="burst" viewBox="0 0 200 200"><path d="M100 0l14 58 42-42-18 56 62-8-54 32 54 34-62-8 20 56-44-42-14 64-16-62-42 44 18-58-60 8 52-34L0 64l62 8-20-56 44 42z" fill="currentColor"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path d="M20 2l5 12 13 1-10 9 4 14-12-8-12 8 4-14L2 15l13-1z" fill="currentColor"/></symbol>
+<symbol id="arrow" viewBox="0 0 160 90"><path d="M6 74c34 14 62 2 66-24 3-18-16-20-18-4-2 24 40 26 92-22M122 18l26 4-4 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="point" viewBox="0 0 90 60"><path d="M84 8C60 6 34 16 12 46M10 24l1 24 23-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ring" viewBox="0 0 300 110" ><path d="M40 28C110-4 270 2 288 46c14 42-110 62-190 54C20 92-10 58 26 34 80 2 230 0 282 40" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></symbol>
+</defs></svg>
+<div class="deck" id="deck" tabindex="-1">
+<section class="s cover" aria-label="표지">
+  <p class="hand h1a">안녕하세요, 제 이름은</p>
+  <h1>다독이</h1>
+  <div class="hero-cut" id="hero"><img src="assets/scrap/dadok_body.webp" alt="동그란 안경을 쓴 부엉이 다독이"><svg viewBox="0 0 496 551" aria-hidden="true">
+    <clipPath id="lensL"><circle cx="153" cy="191" r="64"/></clipPath><clipPath id="lensR"><circle cx="347" cy="191" r="64"/></clipPath>
+    <g clip-path="url(#lensL)"><path class="lid" d="M80 60h146v134q-73 26-146 0z"/></g><g clip-path="url(#lensR)"><path class="lid" d="M274 60h146v134q-73 26-146 0z"/></g>
+    <g class="book"><path fill="#fffaf0" stroke="#5a4334" stroke-width="3" stroke-linejoin="round" d="M248 316q-52-28-112-14v120h224V302q-60-14-112 14z"/>
+      <path class="leaf" fill="#fffdf7" stroke="#5a4334" stroke-width="2.5" stroke-linejoin="round" d="M248 318q48-34 106-20v116H248z"/><path class="leaf two" fill="#fffdf7" stroke="#5a4334" stroke-width="2.5" stroke-linejoin="round" d="M248 318q48-34 106-20v116H248z"/>
+      <path fill="#3d7a6e" stroke="#33251c" stroke-width="4" stroke-linejoin="round" d="M240 330q-54-24-116-12v126q62-10 116 10h16q54-20 116-10V318q-62-12-116 12z"/><path fill="none" stroke="#2c5b52" stroke-width="3" d="M240 330v124M256 330v124"/><path fill="#f7c3d9" d="M314 408c-34-20-24-44-9-41 5 1 8 5 9 9 1-4 4-8 9-9 15-3 25 21-9 41z"/></g></svg><img class="wing" src="assets/scrap/dadok_wing_l.webp" alt=""><img class="wing r" src="assets/scrap/dadok_wing_r.webp" alt=""></div>
+  <p class="say" id="say" aria-hidden="true"><i></i><i></i><i></i><span>오늘은 어떤 책을<br>읽고 있나요?</span></p><p class="tag2 t1"><span>책 읽는 부엉이<br>다독이</span><svg aria-hidden="true"><use href="#point"/></svg></p>
+  <p class="big2" aria-hidden="true">Dadogi</p>
+  <p class="lb">막힘없이 즐거운 독서를 위한<br>AI 독서 도우미</p><p class="rb">정우주<br>2026년 12월</p>
+</section>
+<section class="s toc" aria-label="목차"><svg class="dd b1" aria-hidden="true"><use href="#burst"/></svg><svg class="dd l1" aria-hidden="true"><use href="#loop"/></svg><h2 class="ransom" aria-label="Contents"><i class="c0">C</i><i class="c1">o</i><i class="c2">n</i><i class="c3">t</i><i class="c4">e</i><i class="c0">n</i><i class="c1">t</i><i class="c2">s</i></h2><ol id="toc"></ol></section>
+<section class="s why" aria-label="기획 의도">
+  <h2 class="tight"><small>책을 읽다가</small>자꾸 멈추는 이유.</h2>
+  <ol><li><b>모르는 용어와 배경지식</b>궁금한 점을 읽는 자리에서 바로 풀어요</li><li><b>그려지지 않는 공간과 인물</b>글만으로 이해가 되지 않을 때 이미지로 보여줘요</li><li><b>덮고 나면 끝나는 독서</b>독서 후 남은 여운, 함께 책에 대해 이야기해보아요</li></ol>
+  <div class="wall"><figure class="ph p1" role="button" tabindex="0" title="크게 보기"><img src="assets/scrap/app_ask.jpg" alt="모르는 말을 물어보는 앱 화면"><figcaption>모르는 말은<br>바로 물어보기</figcaption></figure><figure class="ph p2" role="button" tabindex="0" title="크게 보기"><img src="assets/scrap/app_room.jpg" alt="방 안 장면을 3D로 보여주는 앱 화면"><figcaption>공간과 인물을<br>눈앞에 그리기</figcaption></figure><figure class="ph p3" role="button" tabindex="0" title="크게 보기"><img src="assets/scrap/app_talk.jpg" alt="독서토론 앱 화면"><figcaption>다 읽고<br>깊이 토론하기</figcaption></figure></div>
+</section>
+<section class="s need" aria-label="왜 필요한가">
+  <p class="q">독서 에이전트, 왜 필요한가?</p>
+  <h2 class="tight"><small>이해 안 되고 답답한 독서,</small>이제 안녕.</h2>
+  <b class="fat" aria-hidden="true">Why?</b>
+  <ul><li><b>지금 시대와 잇기</b><span class="hand">“삼성 주가가 내리면<br>왜 코스피도 내릴까?”</span>책과 이어지는 경제 소식을 찾아줘요</li><li><b>역사적 배경과 모르는 단어</b><span class="hand">“『죽음의 수용소에서』 책의<br>시대적 배경이 뭐야?”</span>묻는 자리에서 바로 찾아 설명해요</li><li><b>너무 비유적인 문장</b><span class="hand">“‘박제가 되어 버린 천재’가<br>무슨 뜻이야?”</span>이상 『날개』 속 비유도 쉽게 풀어줘요</li></ul>
+  <p class="last">책에서 모르는 게 있으면 바로 알려주는 에이전트. <mark>내 옆에 다독이와 함께.</mark></p>
+</section>
+<section class="s dadoki" aria-label="다독이">
+  <div class="panel"><img src="assets/dadok.jpg" alt="동그란 안경을 쓴 부엉이 다독이"><b class="fat" aria-hidden="true"><i>Da</i><i>do</i><i>gi</i></b></div>
+  <div class="txt"><p class="oval">답 대신 질문을 주는 독서 친구</p><h2>스스로 생각하는 독서를 돕는<br>AI 독서 에이전트.</h2>
+  <div class="born"><div class="from"><p class="step">우리는 대화만 했는데</p><div class="chatty" role="group" aria-label="대화 예시"><p>주인공인 폴은 왜 결국 로제를 선택했을까요?</p><p class="mine">외로워도 익숙한 쪽이 덜 무서웠을 것 같아.</p><p>폴에게는 설렘보다 익숙함이 더 소중했을까요? 그 마음, 어디까지 이해되나요?</p><p class="mine">나도 낯선 게 겁날 때가 있어서 조금은 이해돼.</p></div></div>
+  <svg class="to" aria-hidden="true"><use href="#point"/></svg>
+  <div class="note"><p class="step">독후감이 태어났어요!</p><article class="paper"><small>『브람스를 좋아하세요...』를 읽고</small><h3>익숙함을 고른 마음</h3><p>폴은 왜 로제를 선택했을까. <mark>외로워도 익숙한 쪽이 덜 무서웠을 것 같다.</mark> <mark>나도 낯선 게 겁날 때가 있어서</mark> 그 마음이 조금은 이해된다.</p></article><p class="hand">전부 내가 한 말이에요</p></div></div></div>
+</section>
+<section class="s flow" aria-label="이용 흐름">
+  <h2 class="tight"><small>읽기 전부터 덮은 뒤까지,</small>다독이가 말을 걸어요.</h2>
+  <svg class="thread" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250C90 120 190 90 250 190s-60 160-80 60 160-190 270-60 60 180 150 90 90-220 190-120-20 200-50 90 170-170 260-40 120 120 210 20" fill="none" stroke="#33302f" stroke-width="2.500" vector-effect="non-scaling-stroke"/></svg>
+  <ol><li><img src="assets/scrap/app_hello.jpg" alt=""><b>취향 알기</b><span>“어떤 책을 좋아하나요?”<br>취향과 읽었던 책을 물어요</span></li><li><img src="assets/scrap/app_pick.jpg" alt=""><b>책 고르기</b><span>“이런 책은 어때요?”<br>취향이 비슷한 독자들의 책을 권해요</span></li><li><img src="assets/scrap/app_ask.jpg" alt=""><b>함께 읽기</b><span>“1801년은 이런 때예요.”<br>막히는 말을 그 자리에서 풀어요</span></li><li><img src="assets/scrap/app_map.jpg" alt=""><b>눈으로 보기</b><span>“여기서 저기로 갔어요.”<br>헷갈리는 장면을 그려서 보여줘요</span></li><li><img src="assets/scrap/app_think.jpg" alt=""><b>함께 이야기하기</b><span>“왜 그렇게 느꼈나요?”<br>내 생각을 듣고 한 걸음 더 물어요</span></li></ol>
+</section>
+<section class="s styles" aria-label="그림체">
+  <h2 class="tight"><small>같은 히스클리프도,</small>내가 좋아하는 그림체로.</h2>
+  <ol><li><img src="assets/cast/webtoon_heath.jpg" alt="한국 웹툰 그림체로 그린 히스클리프 상상화"><b>한국 웹툰</b></li><li><img src="assets/cast/manga_heath.jpg" alt="일본 만화 그림체로 그린 히스클리프 상상화"><b>일본 만화</b></li><li><img src="assets/cast/anime_heath.jpg" alt="일본 애니 그림체로 그린 히스클리프 상상화"><b>일본 애니</b></li><li><img src="assets/cast/photo_heath.jpg" alt="실사 그림체로 그린 히스클리프 상상화"><b>실사</b></li><li><img src="assets/cast/semi_heath.jpg" alt="반실사 그림체로 그린 히스클리프 상상화"><b>반실사</b></li><li><img src="assets/cast/film3d_heath.jpg" alt="3D 애니메이션 그림체로 그린 히스클리프 상상화"><b>3D 애니메이션</b></li></ol>
+</section>
+<section class="s how" aria-label="작동 방식"><svg class="dd b2" aria-hidden="true"><use href="#burst"/></svg><svg class="dd l2" aria-hidden="true"><use href="#loop"/></svg>
+  <div><h2 class="tight"><small>모르는 말은 바로 답하고,</small>생각은 되물어요.</h2>
+  <div class="bar"><span id="barOn"></span><span id="barOff"></span></div>
+  <p class="cap">줄거리를 물을 때 검색하는 문단. 400쪽짜리 책을 50쪽까지 읽은 경우</p></div>
+  <ol><li><svg class="dd st" aria-hidden="true"><use href="#star"/></svg><b>말뜻 알아듣기</b>모르는 말인지, 줄거리인지, 내 생각인지 나눠요</li><li><svg class="dd st" aria-hidden="true"><use href="#star"/></svg><b>모르는 말이면</b>낱말과 배경을 바로 쉽게 풀어줘요</li><li><svg class="dd st" aria-hidden="true"><use href="#star"/></svg><b>줄거리면</b>읽은 쪽까지만 찾아 스포일러를 막아요</li><li><svg class="dd st" aria-hidden="true"><use href="#star"/></svg><b>내 생각이면</b>근거와 반대편을 묻는 질문을 돌려줘요</li></ol>
+</section>
+<section class="s demo" id="demo" aria-label="시연">
+  <div class="head"><b class="fat" aria-hidden="true">Try it</b><h2>직접 써볼게요</h2><a class="go" href="https://dadoki-ashen.vercel.app/" target="_blank" rel="noopener noreferrer">다독이 사이트 열기</a></div>
+  <div class="shots"><figure class="site"><a href="https://dadoki-ashen.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="다독이 사이트 열기"><span class="bar" aria-hidden="true"><i></i><i></i><i></i><em>dadoki-ashen.vercel.app</em></span><img src="assets/scrap/site.jpg" alt="책 찾기와 추천이 보이는 다독이 웹사이트 첫 화면"></a><figcaption>웹사이트</figcaption></figure>
+  <figure class="and"><span class="ph2"><img src="assets/scrap/mobile.jpg" alt="다독이 모바일 앱 첫 화면"></span><figcaption>모바일 앱 (Android Studio)</figcaption></figure></div>
+</section>
+<section class="s diff" aria-label="차별점"><h2 class="tight"><small>답을 주고 끝내지 않고,</small>내 생각을 끌어냅니다.</h2><table><thead><tr><th>서비스</th><th>이미 하는 것</th><th>소개에서 확인하지 못한 것</th></tr></thead><tbody>
+  <tr><td>북꿈이</td><td>독서 타이머, 음성으로 묻는 AI 친구</td><td>스포일러 방지, 완독 후 질문</td></tr>
+  <tr><td>밀리의서재 AI 독파밍</td><td>본문 검색과 대화, 독서 기록 자동 생성</td><td>종이책 지원</td></tr>
+  <tr><td>소북클럽</td><td>문장 촬영, AI와 1:1 토론</td><td>읽은 위치에 맞춘 답변</td></tr>
+  <tr class="us"><td>다독이</td><td colspan="2">생각을 넓히는 질문, 읽은 쪽까지만 답변, 장면을 보여주는 지도와 방, 취향을 묻고 권하는 책, 등장인물과의 대화, 토론에서 한 말로 엮는 독후감</td></tr></tbody></table><p class="cap">각 서비스의 소개 페이지만 보고 정리했습니다.</p><svg class="dd l3" aria-hidden="true"><use href="#loop"/></svg></section>
+<section class="s trouble" aria-label="트러블슈팅"><svg class="dd b3" aria-hidden="true"><use href="#burst"/></svg><h2 class="ransom en" aria-label="Troubleshooting"><i class="c0">T</i><i class="c1">r</i><i class="c2">o</i><i class="c3">u</i><i class="c4">b</i><i class="c0">l</i><i class="c1">e</i><i class="c2">s</i><i class="c3">h</i><i class="c4">o</i><i class="c0">o</i><i class="c1">t</i><i class="c2">i</i><i class="c3">n</i><i class="c4">g</i></h2><table><thead><tr><th>문제</th><th>원인</th><th>해결</th></tr></thead><tbody>
+  <tr><td>정해진 질문에만 답함</td><td>답을 미리 적어둔 시연판이었음</td><td>Claude를 연결하고 원문 검색을 도구로 제공</td></tr>
+  <tr><td>검색하지 않고 “찾지 못했어요”라고 답함</td><td>검색을 건너뛴 경우에도 같은 문구를 사용</td><td>실제로 한 일만 말하도록 문구를 나눔</td></tr>
+  <tr><td>검색을 막아도 결말이 샐 수 있음</td><td>유명한 책은 AI가 이미 줄거리를 앎</td><td>검색 제한에 답변 검사를 더해 두 번 막음</td></tr>
+  <tr><td>인물의 눈과 손이 어색함</td><td>정면 얼굴과 손은 이미지 AI가 자주 틀림</td><td>옆모습과 내리깐 눈으로 바꾸고, 한 장씩 확인</td></tr>
+  </tbody></table></section>
+<section class="s end" aria-label="마무리"><h2><span>오늘은 어떤</span><span>책을 읽을까요?</span></h2><div class="env" aria-hidden="true"><i class="flap"></i><div class="note2"><p>들어주셔서 감사합니다.</p><p>막히던 장면이 그려지고,</p><p>내 생각이 한 줄이라도 남는</p><p>독서가 되면 좋겠습니다.</p><p class="sig">정우주 드림</p></div><i class="front"></i></div><img class="end-cut" src="assets/scrap/simon.webp" alt="시몽 상상화"><p class="tag2 t4"><span>“브람스를 좋아하세요...”<br>시몽</span><svg aria-hidden="true"><use href="#point"/></svg></p><p class="credit">인물은 모두 AI로 그린 상상화 · 그림 ChatGPT, AI Horde, Pollinations.ai · 방 Blender</p></section>
+</div>
+<dialog id="zoom" aria-label="크게 보기"><button type="button" aria-label="닫기">×</button><img alt=""><p></p></dialog>
+<nav class="pager" aria-label="장면 이동"><button id="prev" type="button" aria-label="이전">↑</button><span id="page"></span><button id="next" type="button" aria-label="다음">↓</button></nav>
+<script src="book.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

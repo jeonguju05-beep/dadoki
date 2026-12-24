@@ -1,0 +1,34 @@
+/* 다독이 웹사이트. 폭이 넓으면 위쪽 메뉴가 있는 사이트로, 좁으면(휴대폰, 안드로이드 앱) 아래쪽 탭이 있는 화면으로 보입니다 */
+#sitenav,.site>.log{display:none}.site,.web{height:100dvh}
+@media(min-width:800px){
+ .web{--w:1120px;display:flex;flex-direction:column;background:var(--paper)}
+ #sitenav{flex:none;display:flex;align-items:center;gap:28px;padding:10px max(28px,calc((100vw - var(--w))/2));border-bottom:1px solid var(--line);background:#fff}
+ #sitenav button{border:0;background:none;color:var(--ink);border-radius:20px;padding:0 16px;min-height:44px;font-size:16px;font-weight:500}#sitenav nav{display:flex;gap:4px}#sitenav nav button:hover{background:var(--blush)}#sitenav nav [aria-pressed=true]{background:var(--blush);color:var(--rose);font-weight:700}
+ #sitenav .logo{display:flex;align-items:center;gap:10px;padding:0;font:900 24px/1 var(--title);letter-spacing:-.04em}#sitenav .logo img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 25%}
+ .web[data-view=hello] #sitenav nav{visibility:hidden}
+ .site{flex:1 1 0;min-height:0;height:auto;display:flex;justify-content:center}.web .phone{flex:1 1 0;min-width:0;max-width:none;margin:0;height:100%}.web .tabbar{display:none}
+ /* 대화 화면: 가운데 대화, 오른쪽에 다독이가 한 일 */
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people]) .phone{flex:0 1 760px;border-inline:1px solid var(--line);background:#fff}
+ .web .mate,.web .me{max-width:78%}.web .mate.recs{max-width:100%}.web .view>.send,.web .answers{padding-bottom:24px}
+ /* 첫 화면 */
+ .web .homev .scroll>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}
+ .web .homev .petbox{width:min(100% - 40px,560px);margin-top:34px;background:none;justify-content:center;gap:18px}.web .pet{width:190px;height:212px}.web .petsay p{font-size:18px;background:var(--blush)}
+ .web .homev .scroll>header{padding-top:14px;text-align:center}.web .homev h1{font-size:46px;line-height:1.25;letter-spacing:-.05em}.web .homev h1 br{display:none}.web .homev .scroll>.send{width:min(100%,720px);padding-bottom:34px}.web .homev input{height:60px;font-size:18px;border-radius:30px;padding:0 26px}.web .homev .send button{min-height:60px;border-radius:30px;padding:0 32px}
+ .web .homev h2{font-size:26px;letter-spacing:-.03em}.web .homev .found2,.web .homev .foundlist,.web .homev .nowbook{width:min(100% - 40px,720px);margin-inline:auto}
+ .web .recrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;overflow:visible}.web .recrow .bk{width:auto}.web .recrow .bookcover{width:100%;height:auto;aspect-ratio:7/10}
+ /* 첫인사 */
+ .web .dadok.first header img{height:min(320px,38vh);object-fit:contain;background:#f6d3dd}.web .hello .answers{display:grid;grid-template-columns:repeat(4,1fr)}.web .hello .answers .main{grid-column:1/-1}
+ /* 인물, 지도: 그림은 왼쪽, 설명은 오른쪽 */
+ .web .world>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}.web .world .tabs{max-width:560px}.web .world>.pad:last-child{max-width:420px}
+ .web .world>main:has(>.drawbox),.web .world>main:has(>.castrow){display:grid;grid-template-columns:430px minmax(0,1fr);gap:0 28px;align-content:start}.web .world>main .star.blank svg{height:min(560px,62vh)}.web .world>main .star{width:min(100% - 40px,390px)}.web .world>main:has(>.castrow) .star{grid-row:1/span 6}.web .world main>svg{max-height:66vh}.web #room{width:auto;max-width:100%;height:min(560px,60vh)}
+ .web .castrow{flex-wrap:wrap;overflow:visible;padding-top:0}
+ .web .sights{display:grid;grid-template-columns:1fr 1fr;gap:28px}.web .sights img{width:100%;margin:0 0 12px;border-radius:18px}.web .sights>p{grid-column:1/-1}
+ /* 폭풍의 언덕 시작, 책장 */
+ .web .home.found{flex-direction:row;width:min(100%,var(--w));margin:auto;padding:28px;gap:36px}.web .home.found .pic{flex:0 0 380px;border-radius:24px;overflow:hidden;background:var(--blush)}.web .home.found .backbtn{color:#fff}.web .home.found .sheet{flex:1;align-self:center;max-width:520px;font-size:18px}
+ .web .shelf{align-items:stretch}.web .shelf>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}.web .shelf .scroll>*{max-width:none}
+ .web .made{grid-template-columns:1fr 1fr}.web .reading .hero{height:300px;background-size:cover}.web .reading:not(.open) .hero{height:100%}
+}
+@media(min-width:1180px){
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay]) .site>.log{display:block;flex:0 0 300px;max-width:none;padding:28px 0 28px 32px;overflow:auto;font-size:15px}
+ .web .log h2{font-size:18px;margin-bottom:12px}.web #log>div{border-top:1px solid var(--line);padding:10px 0;line-height:1.5}.web #log b{display:block;color:var(--rose)}.web #log .q{border:0;font-weight:700}
+}

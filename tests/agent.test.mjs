@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../frontend/book.js');
 await import('../frontend/agent.js');
+await import('../frontend/find.js');
 
 test('읽은 장 뒤의 문단은 나오지 않는다', () => {
   for (let c = 0; c <= 34; c++) for (const q of ['Heathcliff', 'Catherine Linton', 'death grave', ''])

@@ -3,5 +3,12 @@
   "cleanUrls": true,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "frontend"
+  "outputDirectory": "frontend",
+  "redirects": [
+    {
+      "source": "/app",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }

@@ -21,7 +21,7 @@ const thing = (id, img, k) => `<g class="tk" data-id="${id}"><g class="turn"><g 
 const tag = (x, y, z, t) => { const [a, b] = P(x, y, z); return `<text x="${a}" y="${b}" text-anchor="middle" font-size="14" font-weight="700" fill="#2a3835" stroke="#fffaf0" stroke-width="4" paint-order="stroke">${t}</text>`; };
 const svg = () => `<svg id="room" viewBox="0 0 400 440" role="img" aria-label="정육면체 안에 만든 워더링 하이츠 거실 3D 그림" font-family="Noto Sans KR,sans-serif"><defs><clipPath id="rk"><circle r="19"/></clipPath></defs><image href="${DIR}cube_heights.webp" width="400" height="440"/>
   <g id="hint">${tag(200, 60, 1.95, '벽난로')}${tag(350, 130, 2.7, '찬장')}${tag(62, 40, 2.35, '지하실 문')}${tag(384, 290, 2.45, '부엌 문')}${tag(128, 190, .1, '초록 의자')}</g><g id="tks">
-  ${thing('탁', 'cube_table.webp', .8)}${thing('d1', 'cube_dog1.webp', 1)}${DOGS.slice(1).map(d => thing(d, 'cube_dog2.webp', .78)).join('')}${who('부', '부엌 여자', null, '#a0685c')}${who('히', '히스클리프', ['assets/cast/face_heath.jpg', -20, -20, 40], '#26332f')}${who('록', '록우드', ['assets/cast/face_lockwood.jpg', -20, -20, 40], '#8a6b38')}</g><g id="hit"></g></svg>`;
+  ${thing('탁', 'cube_table.webp', .8)}${thing('d1', 'cube_dog1.webp', 1)}${DOGS.slice(1).map(d => thing(d, 'cube_dog2.webp', .78)).join('')}${who('부', '부엌 여자', null, '#a0685c')}${who('히', '히스클리프', null, '#26332f')}${who('록', '록우드', null, '#8a6b38')}</g><g id="hit"></g></svg>`;
 const REST = { 탁: [200, 224], ...HOME, 부: [372, 290, 0], 히: OUT, 록: [196, 336, 0] };
 function go(n) {
   const el = document.getElementById('room'), s = STEPS[n]; if (!el) return; const box = el.querySelector('#tks'), at = g => s.at[g.dataset.id] || REST[g.dataset.id], L = [...box.children];

@@ -16,8 +16,8 @@ export const PIXAI = 'https://api.pixai.art/v2/', PIXAI_MODEL = '202438337955606
 export const CIVITAI = 'https://orchestration.civitai.com/v2/consumer/workflows', CIVITAI_MODEL = 'urn:air:sdxl:checkpoint:civitai:926443@1166878'; // 웹툰 그림에 맞는 NTR MIX(Illustrious)
 export const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/interactions', GEMINI_MODEL = 'gemini-nano-banana-3'; // 1K 한 장 약 $0.034
 export const GPT = 'https://api.openai.com/v1/images/', GPT_MODEL = 'gpt-image-2.6-flare'; // medium 한 장 약 $0.034
-export const YES24 = 'https://apis.yes24.com/v1/goods/itemList'; // 책 표지: 예스24 공식 Open API(하루 5,000회). 화면에 출처와 상품 링크를 함께 보여줘야 해요
-export function makeServer({ yes24, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
+import { searchBooks } from './lib/books.mjs'; // 책 정보와 표지: YES24, 카카오. 화면에 출처와 상세 링크를 함께 보여줘야 해요
+export function makeServer({ yes24, kakao, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
   const art = loadArt(); let count = 0, day = '';
   async function draw(q, res) {
     const id = q.get('who'), free = q.get('look'), o = { style: q.get('style') }, seed = Number(q.get('seed'));
@@ -78,18 +78,9 @@ export function makeServer({ yes24, gemini, openai, civitai, pixai, wait = 2000,
     const link = t.status === 'completed' && t.outputs?.mediaUrls?.find(Boolean); if (!link) return end(res, 502, '그림을 완성하지 못했어요.');
     return await send(link, /(^|\.)pixai\.art$/, 'pixai', res);
   }
-  // 제목과 작가가 모두 맞는 책의 표지만 돌려줍니다. 약관에 따라 파일로 저장하지 않고 잠깐(1시간) 기억만 해요.
-  const covers = new Map(), flat = s => String(s || '').replace(/<[^>]*>|[^0-9a-zA-Z가-힣]/g, '').toLowerCase();
-  async function findCover(q, res) {
-    const title = (q.get('title') || '').trim().slice(0, 60), by = (q.get('by') || '').trim().slice(0, 60); if (!title) return end(res, 400, '책 제목이 없어요.');
-    if (!yes24) return end(res, 404, 'YES24 키가 없어요.');
-    const json = o => { res.writeHead(o ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o || {})); };
-    const id = flat(title) + '|' + flat(by), old = covers.get(id); if (old && Date.now() - old.t < 36e5) return json(old.o);
-    const r = await get(YES24 + '?' + new URLSearchParams({ query: title, category: 'BOOK', pageSize: 20 }), { headers: { 'X-Api-Key': yes24 }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok && r.status !== 404) { console.error('YES24 오류', r.status); return end(res, 502, [401, 403].includes(r.status) ? 'YES24 키를 확인해 주세요.' : 'YES24가 응답하지 않아요.'); }
-    const items = r.ok ? (await r.json()).data?.items : [], name = flat(by.split(/[,\s]+/).filter(Boolean).at(-1)), at = (u, h) => { try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === h; } catch { return false; } };
-    const b = (Array.isArray(items) ? items : []).filter(x => x.adultYn !== 'Y' && (name ? flat(x.title).startsWith(flat(title)) && flat(x.author).includes(name) : flat(x.title) === flat(title)) && at(x.cover, 'image.yes24.com') && at(x.link, 'www.yes24.com')).sort((x, y) => flat(x.title).length - flat(y.title).length)[0];
-    const o = b ? { title: b.title, cover: b.cover, link: b.link } : null; if (covers.size > 200) covers.clear(); covers.set(id, { t: Date.now(), o }); return json(o);
+  async function findBook(q, res) {
+    const send = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
+    try { const items = await searchBooks(q, { yes24, kakao }, get); return items ? send(200, { items }) : send(503, { off: true, items: [] }); } catch { return send(502, { items: [], error: '책 검색이 응답하지 않아요.' }); }
   }
   const end = (res, code, text) => { res.writeHead(code, { 'content-type': 'text/plain; charset=utf-8' }); res.end(text); };
   return http.createServer(async (req, res) => {
@@ -97,7 +88,7 @@ export function makeServer({ yes24, gemini, openai, civitai, pixai, wait = 2000,
       const port = req.socket.localPort; if (![`127.0.0.1:${port}`, `localhost:${port}`].includes(req.headers.host)) return end(res, 403, '이 컴퓨터에서만 열 수 있어요.');
       const u = new URL(req.url, 'http://localhost'); if (req.method !== 'GET') return end(res, 405, 'GET만 돼요.');
       if (u.pathname === '/draw') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 그릴 수 있어요.'); return await draw(u.searchParams, res); }
-      if (u.pathname === '/cover') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 찾을 수 있어요.'); return await findCover(u.searchParams, res); }
+      if (u.pathname === '/api/book') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 찾을 수 있어요.'); return await findBook(u.searchParams.get('q'), res); }
       const file = path.join(WEB, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
       if (!file.startsWith(WEB + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return end(res, 404, '없는 파일이에요.');
       res.writeHead(200, { 'content-type': TYPE[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(file).pipe(res);
@@ -106,5 +97,5 @@ export function makeServer({ yes24, gemini, openai, civitai, pixai, wait = 2000,
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const e = env(), port = Number(e.PORT) || 4180;
-  makeServer({ yes24: e.YES24_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
+  makeServer({ yes24: e.YES24_API_KEY, kakao: e.KAKAO_REST_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
 }
