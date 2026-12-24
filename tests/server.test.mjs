@@ -74,3 +74,12 @@ test('책 소개: YES24에 소개가 없으면 제목과 작가가 같은 다음
   const [a] = await searchBooks('빈 소개 책', { yes24: 'k', kakao: 'k' }, get([d(['남작가'], '다른 책이다.', '가나'), d(['김작가'], '다른 판이다.', '다라'), d(['김작가'], '맞는 소개다.', '가나')]));
   assert.deepEqual([a.about, a.from, a.aboutFrom], ['맞는 소개다.', 'YES24', '다음 책']);
   const [b] = await searchBooks('빈 소개', { yes24: 'k', kakao: 'k' }, get([d(['남작가'], '다른 책이다.', '가나')])); assert.deepEqual([b.about, b.aboutFrom], ['', undefined]); });
+
+test('함께 빌린 책: 여러 권과 겹친 책이 먼저, 읽은 책은 빼고, 키가 없거나 틀리면 지어내지 않는다', async () => {
+  const { borrowedTogether } = await import('../lib/books.mjs'); const calls = [], isbn = { 데미안: '9788937460449', '어린 왕자': '9788932917245' }, B = (bookname, authors) => ({ book: { bookname, authors, publisher: '출판', publication_year: '2020' } });
+  const get = async u => { u = new URL(u); calls.push(u.host); if (u.host === 'apis.yes24.com') { const t = u.searchParams.get('query'); return Response.json({ data: { items: [{ title: t + ' 해설', isbn13: '9780000000000' }, { title: t, isbn13: isbn[t] }] } }); }
+    return Response.json({ response: { coLoanBooks: u.searchParams.get('isbn13') === isbn.데미안 ? [B('싯다르타 :장편소설', '지은이: 헤르만 헤세 ;옮긴이: 가'), B('이방인', '알베르 카뮈 지음')] : [B('데미안', '헤세'), B('이방인', '카뮈')] } }); };
+  const l = await borrowedTogether(['데미안', '어린 왕자'], { yes24: 'a', library: 'b' }, get); assert.deepEqual(l.map(b => [b.title, b.by, b.with]), [['이방인', '알베르 카뮈', ['데미안', '어린 왕자']], ['싯다르타', '헤르만 헤세', ['데미안']]]);
+  const n = calls.length; await borrowedTogether(['데미안'], { yes24: 'a', library: 'b' }, get); assert.equal(calls.length, n);
+  assert.equal(await borrowedTogether(['데미안'], { yes24: 'a' }, get), null); await assert.rejects(borrowedTogether(['모순'], { yes24: 'a', library: 'x' }, async u => String(u).includes('yes24') ? Response.json({ data: { items: [{ title: '모순', isbn13: '9788998441012' }] } }) : Response.json({ response: { errCode: 'authErr', error: '틀림' } })));
+});

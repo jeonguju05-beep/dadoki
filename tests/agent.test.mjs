@@ -151,3 +151,17 @@ test('책등 사진은 YES24 표지일 때만, 같은 책 번호로', () => {
   assert.equal(spineOf('https://image.yes24.com/goods/176787/L'), 'https://image.yes24.com/goods/176787/SIDE/XL');
   for (const u of ['', undefined, 'https://t1.daumcdn.net/lbook/image/1', 'https://image.yes24.com.evil.com/goods/1/L']) assert.equal(spineOf(u), '');
 });
+
+test('책 추천 질문: 좋았던 책이 있을 때만 까닭을 묻고, 답이 추천에 쓰인다', () => {
+  const r = { genre: '추리·스릴러', loved: [], a: {} }, more = [{ title: '어떤 경제책', by: '가', line: '', kind: '경제·투자' }];
+  assert.ok(!talk.asks(r).some(x => x.k === 'point')); assert.equal(talk.nextAsk(r, 'loved').k, 'mood'); assert.equal(talk.nextAsk({ ...r, loved: ['데미안'] }, 'loved').k, 'point'); assert.equal(talk.nextAsk(r, 'mind'), null);
+  const T = (o, skip) => talk.pick({ ...r, ...o }, skip, more).map(b => b.title), tag = t => talk.LIST.find(b => b[0] === t)[3];
+  assert.ok(T({}).length && T({}).every(t => /추리/.test(tag(t)))); assert.equal(T({ a: { size: '금방 읽는 짧은 책' } })[0], '셜록 홈즈의 모험');
+  assert.ok(T({ a: { avoid: '무서운 장면' } }).every(t => !/무서운/.test(tag(t)))); assert.ok(!T({}, ['레베카']).includes('레베카'));
+  assert.deepEqual(T({ genre: '경제·투자' }), ['어떤 경제책']); assert.deepEqual(T({ genre: '경제·투자', a: { mood: '따뜻하고 위로가 되는' } }), ['어떤 경제책']);
+  assert.deepEqual(T({ genre: '고전', a: { avoid: '오래된 고전' } }), []);
+});
+test('책 추천: 더 들려준 답이 웹 검색 부탁에도 들어간다', async () => {
+  let m = ''; const s = Object.assign(async x => { m = x; return { text: '{"books":[]}', sources: [] }; }, { json: async () => ({ safe: true }) });
+  await assert.rejects(dadok.together(s, { genre: '고전', loved: [], a: { mood: '유쾌한', avoid: '슬픈 이야기' } }, () => {})); assert.match(m, /유쾌한/); assert.match(m, /피하고 싶은 것/);
+});

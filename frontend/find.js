@@ -63,5 +63,7 @@ function likes(me, hits = []) {
 }
 // YES24 표지 주소에서 같은 책의 책등 사진 주소
 const spineOf = u => { const m = /^https:\/\/image\.yes24\.com\/goods\/(\d+)\//.exec(u || ''); return m ? `https://image.yes24.com/goods/${m[1]}/SIDE/XL` : ''; };
-globalThis.bookdb = { spineOf, search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
+// 함께 빌린 책(도서관 정보나루). 연결되지 않았거나 응답이 없으면 null
+const together = titles => !SITE ? Promise.resolve(null) : fetch('/api/book?' + new URLSearchParams(titles.map(t => ['with', t])), { signal: AbortSignal.timeout(25000) }).then(r => r.ok ? r.json() : null).then(j => j && j.items).catch(() => null);
+globalThis.bookdb = { together, spineOf, search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
 }

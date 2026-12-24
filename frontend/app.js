@@ -409,39 +409,67 @@ async function sayTalk(q) {
   if (S.talks[book] === list) { const { facts, map, ...m } = r; if (facts && facts !== D.facts) m.src = facts.src; S.talks = { ...S.talks, [book]: [...list, m] }; S.deep = { ...S.deep, [book]: { facts: facts || D.facts, map: map || D.map } }; save(); }
   if (S.view === 'talk') render();
 }
-// 책 추천: 장르 묻기 → 좋았던 책 묻기 → 그 책을 읽은 사람들이 함께 읽은 책
-const rcNew = () => ({ step: 'genre', genre: '', loved: [], seen: [], msgs: [{ t: '어떤 책이 잘 맞을지 같이 찾아봐요. 어떤 장르를 좋아하세요?' }] });
+// 책 추천: 취향을 하나씩 자세히 묻기(talk.ASK) → 그 답에 맞는 책
+const rcNew = () => ({ step: 'genre', genre: '', loved: [], a: {}, past: [], seen: [], msgs: [{ t: talk.ASK[0].q() }] });
 const rcSay = (o, ...msgs) => { S.rc = { ...S.rc, ...o, msgs: [...S.rc.msgs, ...msgs] }; save(); if (S.view === 'pick') render(); };
 const recCard = b => `<article class="rec">${COVER[b.title] ? cover(b.title, 'mini') : plainCover(b.title, b.by, 'mini')}<div><h2>${esc(b.title)}</h2><small>${esc(b.by)}</small>${b.line ? `<p>${esc(b.line)}</p>` : ''}${b.why ? `<p class="why2">${esc(b.why)}</p>` : ''}${b.src ? `<div class="src"><a href="${esc(b.src.url)}" target="_blank" rel="noopener noreferrer">${esc(b.basis)} · ${esc(b.src.title)}</a></div>` : ''}<button data-readbook="${esc(b.title)}">이 책 읽을래요</button></div></article>`;
-const RCHIPS = r => ({ genre: [...(S.me.kinds.length || S.me.read.length ? [['mine', '알려준 취향으로 추천받기']] : []), ...dadok.GENRES.map(g => ['genre', g])], loved: [['skip', '잘 떠오르지 않아요']], recs: [['more', '다른 책 더 보기'], ['reset', '처음부터 다시']] })[r.step];
-const pickHtml = () => { const r = S.rc; return (r.msgs.length < 2 ? hi('재밌게 읽은 책 이야기를 들려주세요.<br>닮은 책을 같이 찾아볼게요.') : '') + r.msgs.map(m => m.items ? `<div class="mate recs">${m.items.map(recCard).join('')}<div class="tag">${esc(m.tag)}</div></div>` : `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}</div>`).join('') + (busy === 'rec' ? '<div class="mate">그 책을 읽은 사람들이 또 무엇을 읽었는지 찾는 중이에요…</div>' : `<div class="quick">${RCHIPS(r).map(([k, t]) => `<button data-rc="${k}">${t}</button>`).join('')}</div>`); };
-const pickView = () => { S.rc ||= rcNew(); return `<div class="view dadok"><header><img src="${OWL}" alt="동그란 안경을 쓴 부엉이 다독이"><div><h1>책 추천</h1><p>비슷한 책을 좋아한 사람들이 읽은 책</p></div></header>
-  <div id="pick" class="fill scroll" aria-live="polite">${pickHtml()}</div><form class="send" data-form="rec"><input id="want" type="text" maxlength="200" aria-label="다독이에게 말하기" placeholder="${{ genre: '좋아하는 장르를 적어주세요', loved: '예: 데미안, 어린 왕자', recs: '다른 장르나 책 제목' }[S.rc.step]}" autocomplete="off"><button>보내기</button></form>${tabbar('pick')}</div>`; };
+const askOf = r => talk.ASK.find(x => x.k === r.step);
+const readChip = () => readBooks().length ? [['read', '읽은 책으로 추천받기']] : [];
+const RCHIPS = r => { const A = askOf(r); return A ? [...(A.k === 'genre' ? readChip() : []), ...(A.k === 'genre' && (S.me.kinds.length || S.me.read.length) ? [['mine', '알려준 취향으로 시작하기']] : []), ...(A.chips?.() || []).map(t => ['ans', t]), ...(A.skip ? [['skip', A.skip]] : [])] : [['more', '다른 책 더 보기'], ['light', '더 가벼운 책으로'], ['deep', '더 깊은 책으로'], ...readChip(), ['reset', '처음부터 다시']]; };
+const rcBar = r => { const L = talk.asks(r), i = L.findIndex(x => x.k === r.step); return i < 0 ? '' : `<div class="rcbar"><span>질문 ${i + 1} / ${L.length}</span><i role="presentation"><b style="width:${(i + 1) / L.length * 100}%"></b></i></div>`; };
+const rcMore = r => { const A = askOf(r); return !A || !r.past.length ? '' : `<div class="rcmore">${A.note ? `<p class="small">${A.note}</p>` : ''}<button type="button" class="link" data-rc="back">앞 질문으로</button>${r.past.length > 1 ? '<button type="button" class="link" data-rc="enough">여기까지만 듣고 찾아주세요</button>' : ''}</div>`; };
+const pickHtml = () => { const r = S.rc; return (r.msgs.length < 2 ? hi('재밌게 읽은 책 이야기를 들려주세요.<br>닮은 책을 같이 찾아볼게요.') : '') + r.msgs.map(m => m.items ? `<div class="mate recs">${m.items.map(recCard).join('')}<div class="tag">${esc(m.tag)}</div></div>` : `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}</div>`).join('') + (busy === 'rec' ? '<div class="mate">들려주신 이야기에 맞는 책을 찾는 중이에요…</div>' : `<div class="quick">${RCHIPS(r).map(([k, t]) => `<button data-rc="${k}">${t}</button>`).join('')}</div>${rcMore(r)}`); };
+const pickView = () => { S.rc ||= rcNew(); S.rc.a ||= {}; S.rc.past ||= []; return `<div class="view dadok"><header><img src="${OWL}" alt="동그란 안경을 쓴 부엉이 다독이"><div><h1>책 추천</h1><p>취향을 자세히 듣고 고르는 책</p></div></header>${rcBar(S.rc)}
+  <div id="pick" class="fill scroll" aria-live="polite">${pickHtml()}</div><form class="send" data-form="rec"><input id="want" type="text" maxlength="200" aria-label="다독이에게 말하기" placeholder="${askOf(S.rc)?.hint || '바라는 점이나 다른 장르, 책 제목'}" autocomplete="off"><button>보내기</button></form>${tabbar('pick')}</div>`; };
 const drawPick = () => { const c = $('#pick'), last = c?.lastElementChild?.previousElementSibling; if (!c) return; c.scrollTop = last?.classList.contains('recs') && busy !== 'rec' ? last.offsetTop - c.offsetTop - 8 : 1e6; };
 async function hearPick(key, text) {
   text = text.trim(); if (!text || busy) return; const r = S.rc;
   if (key === 'reset') return set({ rc: rcNew() });
-  if (key === 'mine') return findTogether({ genre: S.me.kinds.join(', '), loved: S.me.read }, text);
-  if (r.step === 'genre') return rcSay({ genre: text, step: 'loved' }, { me: 1, t: text }, { t: '그동안 읽은 책 가운데 좋았던 책은 무엇인가요? 한두 권만 적어도 돼요.' });
+  if (key === 'read') return fromRead(text);
+  const { step, genre, loved, a } = r, next = o => { const n = { ...r, ...o }, A = talk.nextAsk(n, o.at || step), past = [...r.past, { step, genre, loved, a, len: r.msgs.length }]; return A ? rcSay({ genre: n.genre, loved: n.loved, a: n.a, step: A.k, past }, { me: 1, t: text }, { t: A.q(n) }) : findTogether({ genre: n.genre, loved: n.loved, a: n.a, past }, text); };
+  if (key === 'back') { const p = r.past.at(-1); if (!p) return; const { len, ...o } = p; S.rc = { ...r, ...o, past: r.past.slice(0, -1), msgs: r.msgs.slice(0, len) }; save(); return render(); }
+  if (key === 'enough') return findTogether({}, text);
+  if (key === 'mine') return next({ genre: S.me.kinds.join(', '), loved: S.me.read.slice(0, 5), at: S.me.read.length ? 'loved' : 'genre' });
+  if (step === 'genre') return next({ genre: text });
+  if (step === 'loved') return next({ loved: key === 'skip' ? [] : dadok.titlesOf(text) });
+  if (step !== 'recs') return next({ a: { ...a, [step]: key === 'skip' ? '' : text.slice(0, 200) } });
   if (key === 'more') return findTogether({}, text);
-  if (r.step === 'loved') return findTogether({ loved: key === 'skip' ? [] : dadok.titlesOf(text) }, text);
+  if (key === 'light') return findTogether({ a: { ...a, mood: '가볍고 유쾌한', level: '쉬운 책이 좋아요' } }, text);
+  if (key === 'deep') return findTogether({ a: { ...a, mood: '생각할 거리가 많은', level: '어려운 책에 도전하고 싶어요' } }, text);
   const g = dadok.GENRES.find(x => x.split('·').some(w => text.includes(w))); // 추천을 본 뒤에는 장르인지 책인지 알아듣고 이어서 찾기
+  if (!g && /말고|빼고|싫/.test(text)) return findTogether({ a: { ...a, avoid: [a.avoid, text].filter(Boolean).join(', ').slice(-200) } }, text);
+  if (!g && /싶|느낌|분위기|(^|\s)(더|덜|좀)\s/.test(text)) return findTogether({ a: { ...a, mood: text.slice(0, 200) } }, text);
   return findTogether(g ? { genre: text } : { loved: [...new Set([...r.loved, ...dadok.titlesOf(text)])].slice(-5) }, text);
 }
 async function findTogether(o, text) {
   busy = 'rec'; rcSay({ ...o, step: 'recs' }, { me: 1, t: text }); logStart('책 추천'); const r = S.rc; let out = null, web = false;
-  logStep({ name: '취향 듣기', detail: [r.genre, r.loved.join(', ')].filter(Boolean).join(' · ') });
-  const q = [r.genre, ...r.loved].join(' '), skip = [...r.loved, ...r.seen];
+  const heard = talk.told(r); logStep({ name: '취향 듣기', detail: `답 ${heard.length}가지: ${heard.map(([k]) => k).join(', ') || '없음'}` });
+  const q = heard.map(x => x.join(': ')).join(' / '), skip = [...new Set([...r.loved, ...r.seen, ...readBooks()])];
   try {
     const sample = await live.getSample(); web = await dadok.canSearch(sample);
-    if (web) try { out = await dadok.together(sample, r, logStep); } catch { logStep({ name: '함께 읽은 책 찾기 실패', detail: '확인된 출처가 없었어요' }); }
+    if (web) try { out = await dadok.together(sample, { ...r, seen: skip.filter(t => !r.loved.includes(t)) }, logStep); out.web = true; } catch { logStep({ name: '함께 읽은 책 찾기 실패', detail: '확인된 출처가 없었어요' }); }
     if (!out && sample) try { out = await talk.recommend(sample, q, skip, logStep, S.me.kinds); out.label = 'Claude가 분위기를 보고 고른 책'; } catch {}
-    if (!out) { out = await talk.recommend(null, q, skip, logStep); out = { items: out.items, label: '분위기 낱말로 고른 준비된 추천' }; }
+    if (!out) { const src = b => b.src?.[0]; const more = [...bookdb.NEW.map(b => ({ ...b, basis: '신작' })), ...(await bookdb.best()).map(b => ({ ...b, basis: '베스트셀러' }))].map(b => ({ title: b.title, by: b.by, line: b.about.length > 80 ? b.about.slice(0, 78) + '…' : b.about, g: b.g, kind: b.kind, basis: b.basis, src: src(b) })); out = { items: talk.pick(r, skip, more), label: 'AI 없이 답과 맞춰 고른 책', plain: true }; logStep({ name: '답과 맞춰 보기', detail: `준비된 책과 신작, 베스트셀러 가운데 ${out.items.length}권` }); }
   } finally { busy = false; }
   if (S.rc !== r) { if (S.view === 'pick') render(); return; }
-  if (!out.items.length) return rcSay({}, { t: '아직 맞는 책을 찾지 못했어요. 다른 장르나 좋았던 책을 적어주시면 다시 찾아볼게요.' });
-  const found = !!out.items[0].src;
-  rcSay({ seen: [...r.seen, ...out.items.map(b => b.title)].slice(-30) }, { t: found ? (r.loved.length ? `『${r.loved.join('』, 『')}』${josa(r.loved.at(-1))} 읽은 분들이 함께 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.` : `${r.genre} 독자들이 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.`) : '함께 읽은 기록은 지금 확인하지 못해서, 말씀하신 취향과 분위기가 닮은 책으로 골랐어요.' }, { items: out.items, tag: out.label });
+  if (!out.items.length) return rcSay({}, { t: '들려주신 답에 모두 맞는 책을 찾지 못했어요. 다른 장르를 적거나 처음부터 다시 골라주세요.' });
+  const found = !!out.web;
+  rcSay({ seen: [...r.seen, ...out.items.map(b => b.title)].slice(-30) }, { t: found ? (r.loved.length ? `『${r.loved.join('』, 『')}』${josa(r.loved.at(-1))} 읽은 분들이 함께 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.` : `${r.genre} 독자들이 많이 찾은 책이에요. 어디서 확인했는지도 적어둘게요.`) : `들려주신 답에 맞춰 골랐어요.\n${heard.map(([k, v]) => `· ${k}: ${v}`).join('\n')}${out.plain && (r.a.size || r.a.level) ? '\n두께와 난이도는 정확히 확인하지 못했으니 책 소개를 한번 봐주세요.' : ''}` }, { items: out.items, tag: out.label });
+}
+// 읽은 책으로 추천: ① 서점에서 함께 산 책(Claude 웹 검색) ② 도서관에서 함께 빌린 책(정보나루) ③ 분위기가 닮은 책. 무엇으로 골랐는지 그대로 밝혀요
+async function fromRead(text) {
+  const all = readBooks(), mine = all.slice(-5), skip = [...new Set([...all, ...S.rc.seen])], had = new Set(skip.map(bookdb.flat)); busy = 'rec'; rcSay({ step: 'recs', loved: mine, past: [] }, { me: 1, t: text }); logStart('읽은 책으로 추천');
+  const r = S.rc; let out = null, say = ''; logStep({ name: '읽은 책 보기', detail: mine.join(', ') });
+  try {
+    const sample = await live.getSample().catch(() => null);
+    if (sample && await dadok.canSearch(sample)) try { out = await dadok.together(sample, { genre: r.genre, loved: mine, seen: skip.filter(t => !mine.includes(t)), a: r.a }, logStep); say = '읽은 책과 함께 많이 찾은 책을 조사했어요. 어디서 확인했는지도 적어둘게요.'; } catch { logStep({ name: '함께 산 책 찾기 실패', detail: '확인된 출처가 없었어요' }); }
+    if (!out) { const l = await bookdb.together(mine), items = (l || []).filter(b => !had.has(bookdb.flat(b.title))).slice(0, 5); logStep({ name: '함께 빌린 책 찾기', detail: l ? `도서관 정보나루 · ${l.length}권` : '아직 연결되지 않았어요' });
+      if (items.length) { out = { items: items.map(b => ({ title: b.title, by: b.by, line: b.pub, why: `『${b.with.join('』, 『')}』${josa(b.with.at(-1))} 빌린 사람들이 함께 빌렸어요.`, basis: '함께 빌린 책', src: { url: 'https://www.data4library.kr/', title: '도서관 정보나루' } })), label: '도서관 정보나루 · 최근 36개월 대출' }; say = '전국 도서관에서 읽은 책과 함께 많이 빌린 책이에요.'; } }
+    if (!out) { out = { items: talk.pick({ genre: '', loved: mine, a: {} }, skip), label: 'AI 없이 분위기로 고른 책' }; say = '함께 사거나 빌린 기록은 지금 확인하지 못했어요. 대신 읽은 책과 분위기가 닮은 책을 골랐어요.'; }
+  } finally { busy = false; }
+  if (S.rc !== r) { if (S.view === 'pick') render(); return; }
+  if (!out.items.length) return rcSay({}, { t: '함께 사거나 빌린 기록을 지금 확인하지 못했고, 읽은 책과 닮은 책도 찾지 못했어요. 질문에 답해 주시면 취향에 맞춰 찾아볼게요. "처음부터 다시"를 눌러주세요.' });
+  rcSay({ seen: [...r.seen, ...out.items.map(b => b.title)].slice(-30) }, { t: say }, { items: out.items, tag: out.label });
 }
 const josa = t => { const c = t.charCodeAt(t.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 // 다독이: 시작 화면. 필요한 것만 하나씩 묻고, 그다음부터는 생각을 묻습니다

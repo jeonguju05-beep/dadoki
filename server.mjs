@@ -17,8 +17,8 @@ export const CIVITAI = 'https://orchestration.civitai.com/v2/consumer/workflows'
 export const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/interactions', GEMINI_MODEL = 'gemini-nano-banana-3'; // 1K 한 장 약 $0.034
 export const GPT = 'https://api.openai.com/v1/images/', GPT_MODEL = 'gpt-image-2.6-flare'; // medium 한 장 약 $0.034
 import { makeClaude, MODEL as CLAUDE } from './lib/claude.mjs';
-import { searchBooks, bestBooks } from './lib/books.mjs'; // 책 정보와 표지: YES24, 카카오. 화면에 출처와 상세 링크를 함께 보여줘야 해요
-export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kakao, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
+import { searchBooks, bestBooks, borrowedTogether } from './lib/books.mjs'; // 책 정보와 표지: YES24, 카카오. 화면에 출처와 상세 링크를 함께 보여줘야 해요
+export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kakao, library, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
   const art = loadArt(); let count = 0, day = '';
   async function draw(q, res) {
     const id = q.get('who'), free = q.get('look'), o = { style: q.get('style') }, seed = Number(q.get('seed'));
@@ -79,9 +79,9 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
     const link = t.status === 'completed' && t.outputs?.mediaUrls?.find(Boolean); if (!link) return end(res, 502, '그림을 완성하지 못했어요.');
     return await send(link, /(^|\.)pixai\.art$/, 'pixai', res);
   }
-  async function findBook(q, res, best) {
+  async function findBook(q, res, best, both) {
     const send = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-    try { const items = best ? await bestBooks({ yes24, kakao }, get) : await searchBooks(q, { yes24, kakao }, get); return items ? send(200, { items }) : send(503, { off: true, items: [] }); } catch { return send(502, { items: [], error: '책 검색이 응답하지 않아요.' }); }
+    try { const items = both.length ? await borrowedTogether(both, { yes24, kakao, library }, get) : best ? await bestBooks({ yes24, kakao }, get) : await searchBooks(q, { yes24, kakao }, get); return items ? send(200, { items }) : send(503, { off: true, items: [] }); } catch { return send(502, { items: [], error: '책 검색이 응답하지 않아요.' }); }
   }
   const end = (res, code, text) => { res.writeHead(code, { 'content-type': 'text/plain; charset=utf-8' }); res.end(text); };
   return http.createServer(async (req, res) => {
@@ -95,7 +95,7 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
       }
       if (req.method !== 'GET') return end(res, 405, 'GET만 돼요.');
       if (u.pathname === '/draw') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 그릴 수 있어요.'); return await draw(u.searchParams, res); }
-      if (u.pathname === '/api/book') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 찾을 수 있어요.'); return await findBook(u.searchParams.get('q'), res, u.searchParams.has('best')); }
+      if (u.pathname === '/api/book') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 찾을 수 있어요.'); return await findBook(u.searchParams.get('q'), res, u.searchParams.has('best'), u.searchParams.getAll('with')); }
       const file = path.join(WEB, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
       if (!file.startsWith(WEB + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return end(res, 404, '없는 파일이에요.');
       res.writeHead(200, { 'content-type': TYPE[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(file).pipe(res);
@@ -104,5 +104,5 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const e = env(), port = Number(e.PORT) || 4180;
-  makeServer({ claude: makeClaude({ key: e.ANTHROPIC_API_KEY, model: e.CLAUDE_MODEL || CLAUDE }), claudeOn: !!e.ANTHROPIC_API_KEY, yes24: e.YES24_API_KEY, kakao: e.KAKAO_REST_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
+  makeServer({ claude: makeClaude({ key: e.ANTHROPIC_API_KEY, model: e.CLAUDE_MODEL || CLAUDE }), claudeOn: !!e.ANTHROPIC_API_KEY, yes24: e.YES24_API_KEY, kakao: e.KAKAO_REST_API_KEY, library: e.LIBRARY_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
 }

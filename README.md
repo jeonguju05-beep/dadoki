@@ -17,6 +17,8 @@
 
 **책 정보와 표지:** `YES24_API_KEY`(developers.yes24.com)나 `KAKAO_REST_API_KEY`(developers.kakao.com)를 Vercel 환경 변수나 `.env`에 적으면 책 검색 API와 MCP 서버가 책 정보와 표지를 가져옵니다. 키가 없으면 위키데이터 책 목록 4,154권과, Open Library에서 확인한 실제 표지 21권을 씁니다. 둘 다 실제 키로 확인했습니다. YES24에 책 소개가 없으면 다음 책의 소개로 채우고 출처를 함께 보여줍니다.
 
+**읽은 책으로 추천:** 서점의 "함께 산 책"과 "함께 담은 책"은 Claude 웹 검색으로 출처를 확인해 찾습니다. `LIBRARY_API_KEY`(도서관 정보나루)를 적으면 전국 도서관에서 최근 36개월 동안 함께 빌린 책도 가져옵니다. 도서관 자료는 아직 실제 키로 확인하지 못했습니다. 둘 다 없으면 분위기가 닮은 책을 고르고, 그렇게 골랐다고 밝힙니다.
+
 **베스트셀러:** 메인 화면 맨 아래에 YES24 종합 순위(`/api/book?best=1`)를 보여줍니다. 수험서, 어린이책, 만화는 빼고 순위 숫자는 그대로 씁니다. YES24 키가 없으면 나오지 않습니다.
 
 **Claude 대화:** `ANTHROPIC_API_KEY`(platform.claude.com)를 Vercel 환경 변수나 `.env`에 적으면 웹사이트와 앱에서도 `/api/claude`를 거쳐 Claude(claude-opus-5-6)가 답합니다. 키가 없으면 미리 준비한 답으로 동작합니다. 쓴 만큼 요금이 나오니 Claude Console에서 월 사용 한도를 꼭 정하세요. 처음 받은 뒤에는 `npm install`을 한 번 실행하세요.
