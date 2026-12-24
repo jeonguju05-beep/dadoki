@@ -27,7 +27,7 @@ ${scripts.join('\n')}
 </html>
 `;
 write(at('frontend/index.html'), page);
-const files = ['index.html', 'style.css', 'web.css', 'books.js', ...scripts.map(s => s.match(/src="([^"]+)/)[1]), ...['art', 'cast', 'cover', 'wuthering', 'dadok.jpg', 'scrap/dadok_body.webp', 'scrap/dadok_wing_l.webp', 'scrap/dadok_wing_r.webp'].map(a => 'assets/' + a)];
+const files = ['index.html', 'style.css', 'web.css', 'books.js', ...scripts.map(s => s.match(/src="([^"]+)/)[1]), ...['art', 'cast', 'cover', 'wuthering', 'dadok.jpg', 'dadok3d'].map(a => 'assets/' + a)];
 for (const dir of ['submit/dadoki-web/', 'android/app/src/main/assets/www/']) { const out = at(dir); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); for (const f of files) cpSync(at('frontend/' + f), new URL(f, out), { recursive: true }); }
 write(at('submit/dadoki-web/읽어주세요.txt'), `다독이: 스스로 생각하는 독서를 돕는 AI 독서 에이전트
 

@@ -1,7 +1,7 @@
 // 발표 화면: 스크롤로 내려가고, 장면이 차례로 나타납니다
 {
 const deck = document.getElementById('deck'), all = [...deck.children], $ = id => document.getElementById(id), wide = matchMedia('(min-width:1000px)');
-$('toc').innerHTML = all.slice(2, -1).map((s, i) => `<li><button type="button" data-to="${i + 2}">${s.getAttribute('aria-label')}</button></li>`).join('');
+$('toc').innerHTML = all.map((s, i) => [s.getAttribute('aria-label'), i]).slice(2, -1).filter(([t], n, l) => !n || l[n - 1][0] !== t).map(([t, i]) => `<li><button type="button" data-to="${i}">${t}</button></li>`).join('');
 const on = BOOK.filter(r => r[0] <= 3).length, off = BOOK.length - on;
 $('barOn').textContent = `${on}개`; $('barOn').style.flexGrow = on; $('barOff').textContent = `제외 ${off.toLocaleString()}개`; $('barOff').style.flexGrow = off;
 let cur = 0;

@@ -19,6 +19,7 @@ function search(q) {
 // 표지만 필요할 때: 제목이 맞고 작가도 어긋나지 않는 책
 // 실제로 출간된 책의 표지(Open Library). 검색 API 키가 없을 때 씁니다. 눈으로 확인한 것만 적었어요
 const OL = { '폭풍의 언덕': 14840566, '오만과 편견': 14552693, '데미안': 13613996, '호밀밭의 파수꾼': 12809446, '노인과 바다': 12849385, '어린 왕자': 15278555, '위대한 개츠비': 7256502, '빨강 머리 앤': 14640170, '브람스를 좋아하세요...': 15145479, '제인 에어': 15133277, '작은 아씨들': 8775559, '프랑켄슈타인': 12356249, '레베카': 15204749, '이상한 나라의 앨리스': 10527843, '변신': 12820198, '이방인': 13151269, '드라큘라': 12216503, '셜록 홈즈의 모험': 6717853, '그리고 아무도 없었다': 12855114, '비밀의 화원': 12622062, '멋진 신세계': 8231823 };
+const KO = ['폭풍의 언덕', '오만과 편견', '데미안', '호밀밭의 파수꾼', '노인과 바다', '어린 왕자', '위대한 개츠비', '빨강 머리 앤']; // 이 가운데 한국어판 표지
 const cover = async (t, by) => await shop(t, by).catch(() => null) || (OL[t] ? { cover: `https://covers.openlibrary.org/b/id/${OL[t]}-L.jpg`, link: `https://covers.openlibrary.org/b/id/${OL[t]}-L.jpg`, from: 'Open Library' } : null);
 async function shop(title, by) { const l = await search(title), last = flat(String(by || '').split(/[,\s]+/).filter(Boolean).at(-1)); const b = l?.find(x => x.pic && flat(x.title).startsWith(flat(title)) && (last ? flat(x.by).includes(last) : flat(x.title) === flat(title))); return b ? { cover: b.pic, link: b.src[0]?.url, from: b.from } : null; }
 // 위키데이터(CC0)에서 모은 책 목록. 처음 찾을 때 한 번만 불러옵니다
@@ -50,7 +51,7 @@ const fresh = me => [...NEW].sort((a, b) => fits(b.g, me.kinds) - fits(a.g, me.k
 function likes(me) {
   const pools = [...me.read.map(t => [talk.recommendOffline(t, me.read), `『${t}』와 분위기가 닮았어요`]), ...me.kinds.map(k => [[...talk.recommendOffline(k, me.read), ...NEW.filter(b => b.g === k)], `${k}, 좋아한다고 했어요`])].filter(p => p[0].length), out = [];
   for (let i = 0; i < 8 && out.length < 6; i++) for (const [l, why] of pools) { const b = l[i]; if (b && out.length < 6 && !out.some(x => x.title === b.title) && !me.read.includes(b.title)) out.push({ title: b.title, by: b.by, why }); }
-  return out;
+  return out.sort((a, b) => KO.includes(b.title) - KO.includes(a.title));
 }
 globalThis.bookdb = { search, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
 }
