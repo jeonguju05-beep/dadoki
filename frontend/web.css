@@ -1,5 +1,5 @@
 /* 다독이 웹사이트. 폭이 넓으면 위쪽 메뉴가 있는 사이트로, 좁으면(휴대폰, 안드로이드 앱) 아래쪽 탭이 있는 화면으로 보입니다 */
-#sitenav,.site>.log{display:none}.site,.web{height:100dvh}
+#sitenav,.rail{display:none}.site,.web{height:100dvh}
 @media(min-width:800px){
  .web{--w:1120px;display:flex;flex-direction:column;background:var(--paper)}
  #sitenav{flex:none;display:flex;align-items:center;gap:28px;padding:10px max(28px,calc((100vw - var(--w))/2));border-bottom:1px solid var(--line);background:#fff}
@@ -28,7 +28,28 @@
  .web .shelf{align-items:stretch}.web .shelf>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}.web .shelf .scroll>*{max-width:none}
  .web .made{grid-template-columns:1fr 1fr}.web .reading .hero{height:300px;background-size:cover}.web .reading:not(.open) .hero{height:100%}
 }
-@media(min-width:1180px){
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay]) .site>.log{display:block;flex:0 0 300px;max-width:none;padding:28px 0 28px 32px;overflow:auto;font-size:15px}
- .web .log h2{font-size:18px;margin-bottom:12px}.web #log>div{border-top:1px solid var(--line);padding:10px 0;line-height:1.5}.web #log b{display:block;color:var(--rose)}.web #log .q{border:0;font-weight:700}
+@media(min-width:800px){
+ /* 위쪽 메뉴는 가운데 */
+ #sitenav{display:grid;grid-template-columns:1fr auto 1fr;padding-block:12px}#sitenav nav button{padding:0 20px}
+ /* 첫 화면: 왼쪽에서 책을 찾고 오른쪽에서 다독이를 만나요 */
+ .web .homev .scroll>*{width:min(100% - 56px,var(--w))}.web .homev .pad{padding-inline:0}
+ .web .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;padding:30px 0 26px}.web .top .ask1{order:-1}
+ .web .homev h1{font-size:clamp(36px,3.6vw,52px);text-align:left;margin:0 0 22px}.web .homev h1 br{display:inline}.web .homev header.pad{padding:0}.web .homev .ask1>.send{width:100%;padding:0}.web .homev .nowbook{width:100%;margin:16px 0 0}
+ .web .homev .petbox{width:100%;margin:0;padding:22px 22px 18px;border-radius:32px}.web .ground{height:268px}
+ .web .homev .found2,.web .homev .foundlist{width:min(100% - 56px,900px)}.web .homev .found2{grid-template-columns:200px 1fr;padding:26px;gap:18px 28px}.web .homev .found2>.bookcover{width:200px;height:300px;grid-row:1/span 3}.web .homev .found2 .bookintro{grid-column:2}.web .homev .found2 .main{grid-column:2;max-width:320px}.web .homev .found2 h2{font-size:30px}.web .homev .backlist{width:auto;margin-inline:auto}
+ .web .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:4px auto 30px}.web .tiles button{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:20px 22px;border-radius:26px;text-align:left;font-weight:400}.tiles svg{grid-row:1/span 2;width:30px;height:30px;fill:currentColor}.tiles b{font-size:18px}.tiles span{font-size:15px;line-height:1.45;color:var(--soft)}
+ .web .homev .covers{padding-inline:0}.web .homev .like.few{display:grid;grid-template-columns:3fr 2fr;column-gap:28px}.web .like.few>.pad{grid-column:1/-1}.web .like.few .recrow{grid-template-columns:repeat(3,minmax(0,1fr))}.web .like .more{margin:0 0 20px}.web .like.few .more{flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;padding:32px;border-radius:30px;margin-bottom:62px}.web .like.few .more p{flex:none;font-size:21px;font-weight:700;line-height:1.55}
+ /* 내 책장 */
+ .web .shelf .scroll>*{width:min(100% - 56px,var(--w));margin-inline:auto;padding-inline:0}.web .shelf h1{font-size:38px}.web .stats{gap:16px;padding-bottom:28px}.web .stats div{padding:20px}.web .stats b{font-size:28px}
+ .web .rack{grid-template-columns:repeat(6,1fr);gap:26px 22px}.web .shelf .empty{grid-template-columns:200px 1fr;justify-items:start;align-items:center;gap:34px;padding:34px 40px;margin-bottom:30px;text-align:left}.web .empty img{width:200px;height:200px}.web .empty h2{font-size:28px}.web .empty .main{width:auto;padding:0 32px}.web .records{grid-template-columns:1fr 1fr;gap:28px}
+}
+@media(min-width:1080px){
+ /* 대화 화면: 왼쪽에 책과 다독이가 한 일, 오른쪽에 넓은 대화 */
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .site{gap:24px;padding:0 28px}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .rail{display:flex;flex-direction:column;gap:18px;order:-1;flex:0 0 320px;padding:20px 0;overflow:auto;scrollbar-width:none}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .phone{flex:0 1 800px}
+ .rail section,.rail .log{display:block;max-width:none;padding:20px;border-radius:28px}.rail #side{display:grid;gap:18px}.rail h2{font-size:19px;margin-bottom:8px}.rail section p{font-size:15px;line-height:1.6}.rail section>button:not(.mini3){margin-top:14px;width:100%}
+ .rail .sbook>.bookcover{width:150px;height:225px;margin:0 auto 16px}.rail .sbook h2{margin-bottom:2px}.rail .about{margin-top:10px;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.rail .said{margin-top:12px}.rail .said b{color:var(--rose)}
+ .tagsv{display:flex;flex-wrap:wrap;gap:8px}.tagsv span{padding:4px 14px;border-radius:16px;background:var(--blush);font-size:15px}.mini3{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;padding:8px;border-radius:18px;text-align:left;font-weight:400;font-size:14px;line-height:1.45}.mini3 .mini{width:52px;height:76px;padding:7px 4px}.mini3 .mini b{font-size:10px}.mini3 span>b{display:block;font-size:15px}
+ .web .hi img{width:168px;height:168px}.web .hi p{font-size:21px}.rail #log>div{padding:0;margin:0;background:none;border-radius:0;line-height:1.55;font-size:15px}.rail #log>div+div{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.rail #log b{display:block;color:var(--rose)}.rail #log .q{font-weight:700}
 }

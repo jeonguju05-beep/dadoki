@@ -1,9 +1,8 @@
-/* 다독이 웹사이트와 앱의 색과 질감: 맑은 바탕 위에 민트와 연분홍이 살짝 비치는 투명한 유리.
+/* 다독이 웹사이트와 앱의 색과 질감: 맑은 바탕 위에 세이지와 살구색이 살짝 비치는 투명한 유리.
    배치는 style.css와 web.css가 맡고, 여기서는 색, 테두리, 그림자만 바꿉니다. 발표자료(deck.html)에는 쓰지 않아요 */
-:root{--ink:#24403d;--soft:#566c69;--rose:#2b6f69;--acc:#9fd3cc;--blush:#e3f2ef;--paper:#faf7f3;--line:#cfe5e1;--peach:#bfe3dd;--mint:linear-gradient(135deg,#8fcfc7,#b4e0da);--blossom:linear-gradient(135deg,#f3b6bc,#fad6d6)}
-/* 메뉴마다 번갈아 쓰는 두 테마. 민트: 다독이, 책 추천 / 분홍: 책 찾기, 독서토론, 내 책장 */
-body{--main:var(--mint);--on:#143b37;--rim:#9fd0ca8c;--rimin:#a9dcd547;--sh:#5f948d1f;--sh2:#5fa79e3d;--tint:#9ad8cfb8;--tint0:#9ad8cf00;--tintb:#f6bcbeb0;--tintb0:#f6bcbe00}
-body:is([data-view=book],[data-view=meet],[data-view=world],[data-view=read],[data-view=talk],[data-view=essay],[data-view=shelf],[data-view=note],[data-view=review]){--main:var(--blossom);--on:#54212b;--rose:#97434f;--soft:#6b5c5e;--ink:#3b2c2f;--line:#f0d6d6;--blush:#fbeceb;--peach:#f7d3d4;--acc:#efb9be;--rim:#ecb9bd99;--rimin:#f6c6c847;--sh:#b06a7224;--sh2:#d07f8a3d;--tint:#f6bcbeb0;--tint0:#f6bcbe00;--tintb:#9ad8cf99;--tintb0:#9ad8cf00}
+/* 세이지와 크림. 한 가지 초록을 모든 화면에 쓰고, 살구색은 카드에 살짝만 비쳐요 */
+:root{--ink:#2a3a31;--soft:#58695f;--rose:#3a6a50;--acc:#a8ccb5;--blush:#e6f0e8;--paper:#faf8f1;--line:#cfe0d3;--peach:#d3e6d6;--on:#1d3a2a;
+ --main:linear-gradient(135deg,#a8ccb5,#d3e6d6);--rim:#a8ccb599;--rimin:#b3d6c047;--sh:#3a6a5020;--sh2:#3a6a5033;--tint:#b3d6c0b8;--tint0:#b3d6c000;--tintb:#f4dcbcb0;--tintb0:#f4dcbc00}
 body{color:var(--ink);--edge:0 0 0 1px var(--rim),inset 0 0 0 1px #ffffffb3,inset 0 2px 3px #fff,inset 0 -2px 4px var(--rimin);
  --glass:linear-gradient(145deg,#ffffffc7,#ffffff4d);--glow:radial-gradient(90% 80% at 88% 92%,var(--tint),var(--tint0) 72%);--pink:radial-gradient(90% 80% at 90% 80%,var(--tintb),var(--tintb0) 72%);
  --drop:0 10px 26px var(--sh),0 2px 5px var(--sh)}
@@ -16,30 +15,29 @@ body{background:var(--paper)}
 .found2,.foundlist,.nowbook,.today,.mind,.quote,.thought,.ready,.pickcard,.star.blank,.made article:not(:has(img)),.pagebar input,.bookmap{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}
 .found2,.foundlist,.today,.ready{background:var(--glow),var(--glass)}
 .nowbook,.pickcard,.star.blank{background:var(--pink),var(--glass);color:var(--ink)}
-.mind,.quote,.thought{background:var(--glass)}
+.mind,.quote,.thought,.stats div,.like .more,.empty,.tagsv span{background:var(--glass)}.stats div,.like .more,.empty,.tagsv span{border:1px solid #fff;box-shadow:var(--edge)}.like .more,.empty{background:var(--glow),var(--glass)}.records .none{border-color:var(--rim)}
 .found2,.foundlist,.nowbook,.today,.star{border-radius:28px}
 .nowbook small,.today small,.pickcard small{color:var(--soft)}.today .row button+button{background:var(--glass);color:var(--rose)}
 .foundlist button:not(.link){background:#ffffffb3;box-shadow:var(--edge)}
-/* 단추: 투명한 유리, 고른 것과 중요한 것은 민트 */
+/* 단추: 투명한 유리, 고른 것과 중요한 것은 세이지 */
 button:not(.link,.pet,.nowbook,.spine,.pageline,.peek,.backbtn,.ghost),.filebtn{border-color:#fff;background:var(--glass);box-shadow:var(--edge),0 4px 12px var(--sh);transition:transform .15s,box-shadow .15s}
 button:not(.link,.pet,.spine):active{transform:scale(.98)}
 button.main,a.main,.send button,button[aria-pressed=true],.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--main)!important;color:var(--on)!important;border-color:#fff;box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px #ffffffd9,inset 0 -2px 5px var(--sh2),0 8px 18px var(--sh2)!important}
 a.main{border:1px solid #fff}button:disabled{opacity:.55}
-.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
+.covers button,.rack button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
 input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px var(--rim),inset 0 2px 5px var(--sh)}
 ::placeholder{color:var(--soft);opacity:1}
-/* 말풍선 */
-.me{background:var(--main);color:var(--on);border:1px solid #fff;box-shadow:0 0 0 1px var(--rim),0 5px 14px var(--sh2)}
-.mate,.mate.owl{background:var(--glass);border:1px solid #fff;box-shadow:var(--edge),0 5px 14px var(--sh)}
-.persona .value{background:#ffffffb3}
-.petsay{background:var(--main);color:var(--on);box-shadow:inset 0 1px 1px #fff,0 5px 14px var(--sh2)}.petsay.dream{background:#ffffffe6}.petsay.dream::after{background:#ffffffe6;box-shadow:-9px 9px 0 -1.500px #ffffffe6}
+/* 말풍선: 뒤가 비치는 유리. 위쪽 가장자리에 빛이 맺히고 아래로 갈수록 투명해져요 */
+.mate,.mate.owl,.me,.petsay,.petsay.dream{border:1px solid #ffffffe6;-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);color:var(--ink);font-weight:500}
+.mate,.mate.owl{background:linear-gradient(160deg,#ffffffb8 0%,#ffffff40 48%,#e6f0e880 100%);box-shadow:0 0 0 1px var(--rim),inset 0 1.500px 2px #fff,inset 0 -6px 12px #b3d6c02e,0 8px 20px var(--sh)}
+.me{background:linear-gradient(160deg,#d3e6d6b8 0%,#a8ccb566 50%,#a8ccb58c 100%);color:var(--on);box-shadow:0 0 0 1px #8fbba08c,inset 0 1.500px 2px #ffffffe6,inset 0 -6px 12px #ffffff66,0 8px 20px var(--sh2)}
+.petsay{background:linear-gradient(160deg,#d3e6d6c7,#a8ccb580);color:var(--on);font-weight:700;box-shadow:0 0 0 1px #8fbba08c,inset 0 1.500px 2px #ffffffe6,0 8px 18px var(--sh)}.petsay.dream{background:linear-gradient(160deg,#ffffffd9,#ffffff66);color:var(--ink);box-shadow:0 0 0 1px var(--rim),inset 0 1.500px 2px #fff,0 8px 18px var(--sh)}.petsay.dream::after{background:#ffffffd9;box-shadow:-9px 9px 0 -1.500px #ffffffd9}
+.persona .value{background:#ffffff99}
 /* 떠 있는 아래쪽 탭 */
 .tabbar{margin:0 12px 12px;padding:5px;border:1px solid #fff;border-radius:28px;background:linear-gradient(145deg,#ffffffe6,#ffffffa6);box-shadow:var(--edge),var(--drop)}
 .tabbar button{min-height:54px;border-radius:22px}.tabbar button[aria-pressed=true]{background:var(--main)!important;color:var(--on)!important;box-shadow:inset 0 1px 2px #ffffffd9,0 4px 10px var(--sh2)!important}
 /* 나머지 화면 */
 .dadok header{border-bottom-color:#ffffffcc}.chatbox,.sheet{background:linear-gradient(#fffdfb,var(--paper))}.prog{background:#ffffffb3}.prog i{background:var(--main)}
-.shelf{background:none}.board{border-bottom:12px solid #ffffffb3;box-shadow:0 1px 0 var(--rim),0 10px 18px -8px var(--sh)}
-.board .spine:not(.first){border:1px solid #fff;color:var(--ink);box-shadow:var(--edge)}.board .spine:nth-child(1):not(.first){background:var(--mint)!important}.board .spine:nth-child(2){background:linear-gradient(135deg,#f3bfc0,#fadedc)!important}
 .note header{background:var(--glass);color:var(--ink);box-shadow:var(--drop)}.note header .link{color:var(--rose)}
 .noface{background:var(--pink),#ffffffb3}.rec{border-bottom-color:#ffffffcc}.bookcover{box-shadow:inset 6px 0 6px -4px #0005,0 10px 22px #4f7f7938}
 .star:not(.blank),.made article,.placecard img,.places .spot img{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}
@@ -51,8 +49,8 @@ input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px so
  #sitenav{background:linear-gradient(145deg,#ffffff99,#ffffff4d);border-bottom-color:#fff;box-shadow:0 1px 0 var(--rim),0 8px 22px var(--sh)}
  #sitenav nav{padding:4px;border-radius:26px;border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}#sitenav nav button:hover{background:#ffffffb3!important}#sitenav nav [aria-pressed=true],#sitenav nav [aria-pressed=true]:hover{background:var(--main)!important;color:var(--on)!important;box-shadow:inset 0 1px 2px #ffffffd9,0 4px 10px var(--sh2)!important}
  .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places]) .phone{margin:20px 0;height:calc(100% - 40px);border:1px solid #fff;border-radius:32px;background:linear-gradient(145deg,#ffffffa6,#ffffff40)!important;box-shadow:var(--edge),var(--drop)}
- .web .home.found .sheet{padding:28px;border:1px solid #fff;border-radius:28px;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}.web .home.found .pic{background:var(--pink),var(--glass);border:1px solid #fff;box-shadow:var(--edge),var(--drop)}.web .dadok.first header{padding-top:0}.web .dadok.first header img{background:#f6d3dd}.web #log>div,.web #log .hold{margin-bottom:8px;padding:10px 16px;border:1px solid #fff;border-radius:18px;background:var(--glass);color:var(--ink);box-shadow:var(--edge)}.web #log .hold b{color:var(--rose)}.web #log .q{padding:0 0 4px;border:0;background:none;box-shadow:none}
+ .web .home.found .sheet{padding:28px;border:1px solid #fff;border-radius:28px;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}.web .home.found .pic{background:var(--pink),var(--glass);border:1px solid #fff;box-shadow:var(--edge),var(--drop)}.web .dadok.first header{padding-top:0}.web .dadok.first header img{background:#f6d3dd}.rail section,.rail .log{border:1px solid #fff;background:var(--glass);box-shadow:var(--edge),var(--drop)}.rail .sbook{background:var(--glow),var(--glass)}#log .hold{background:none;color:var(--ink)}.web .petbox{border:1px solid #fff;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 /* 투명도를 줄인 기기에서는 불투명한 판으로 */
-@media(prefers-reduced-transparency:reduce){:root{--glass:linear-gradient(#fff,#fff)}.tabbar,#sitenav,.web .phone{background-color:#fff!important}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:linear-gradient(#fff,#fff)}.tabbar,#sitenav,.web .phone,.mate,.me,.petsay{background-color:#fff!important}}

@@ -170,3 +170,15 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 .ainote{padding:0 20px 8px;font-size:12px;line-height:1.4;color:var(--soft);text-align:center}
 
 .backlist{display:block;margin:6px 20px 10px;scroll-margin-top:12px}.found2 .bookintro{grid-column:1/-1}.found2 .bookintro h3{font-size:16px;margin:0}.found2 .bookintro .src{margin-top:8px}
+
+/* 첫 화면 안내 카드는 넓은 화면에서만(폰은 아래 메뉴가 있어요) */
+.tiles{display:none}.like .more{display:flex;align-items:center;gap:14px;margin:4px 20px 18px;padding:14px 16px;border-radius:22px;background:var(--blush)}.like .more p{flex:1;font-size:14px;line-height:1.5}.like .more button{flex:none}
+/* 내 책장 */
+.shelf{background:none}.shelf header{display:flex;align-items:center;justify-content:space-between;padding-top:26px}.shelf h1{font-size:28px}.shelf header .link{font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 20px 20px}.stats div{padding:12px 4px;border-radius:18px;background:var(--blush);text-align:center}.stats span{display:block;font-size:13px;color:var(--soft)}.stats b{font-size:19px;color:var(--rose)}
+.rack{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 14px;padding:4px 20px 20px}.rack button{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;color:inherit;text-align:left;font-weight:400}.rack .bookcover{width:100%;height:auto;aspect-ratio:2/3}.rack button>b{display:block;margin-top:10px;font-size:15px;line-height:1.35}.rack button>small{font-size:13px;color:var(--soft)}
+.empty{display:grid;justify-items:center;gap:14px;margin:0 20px 22px;padding:24px 20px;border-radius:28px;background:var(--blush);text-align:center}.empty img{width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:50% 25%}.empty h2{font-size:21px}.empty p{margin:6px 0 16px}
+.records{display:grid;gap:22px;padding:4px 20px 24px}.records section{display:grid;gap:10px;align-content:start}.records h2{font-size:19px}.records .none{padding:16px;border:1px dashed var(--line);border-radius:18px;color:var(--soft);font-size:15px}
+/* 대화는 입력창 가까이에서 시작해요 */
+:is(#dadok,#pick,#talk)>:first-child{margin-top:auto}.hello #dadok>:first-child{margin-top:0}
+.hi{margin:auto;padding:12px;text-align:center}.hi img{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 25%}.hi p{margin-top:12px;font-size:17px;font-weight:700;line-height:1.55}.ddtools .row button{padding:0 6px;font-size:13.500px;white-space:nowrap;letter-spacing:-.02em}
