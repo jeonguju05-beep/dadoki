@@ -81,7 +81,7 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
   }
   async function findBook(q, res, best) {
     const send = (code, o) => { res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-    try { const items = best ? await bestBooks({ yes24 }, get) : await searchBooks(q, { yes24, kakao }, get); return items ? send(200, { items }) : send(503, { off: true, items: [] }); } catch { return send(502, { items: [], error: '책 검색이 응답하지 않아요.' }); }
+    try { const items = best ? await bestBooks({ yes24, kakao }, get) : await searchBooks(q, { yes24, kakao }, get); return items ? send(200, { items }) : send(503, { off: true, items: [] }); } catch { return send(502, { items: [], error: '책 검색이 응답하지 않아요.' }); }
   }
   const end = (res, code, text) => { res.writeHead(code, { 'content-type': 'text/plain; charset=utf-8' }); res.end(text); };
   return http.createServer(async (req, res) => {

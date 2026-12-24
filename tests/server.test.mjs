@@ -68,3 +68,9 @@ test('Claude: 키가 없으면 꺼지고, 책 밖의 입력은 막고, 검색 �
   says.push(end([{ type: 'tool_use', id: '1', name: 'search_book', input: {} }], 'tool_use')); assert.equal((await ask({ messages: U('책'), book: true })).body.stop, 'tool_use');
   for (const s of ['refusal', 'max_tokens']) { says.push(end([], s)); assert.equal((await ask({ messages: U('책') })).status, 502); }
   let t = 0; const lim = makeLimit(() => t); for (let i = 0; i < 20; i++) assert.ok(lim('a')); assert.ok(!lim('a')); assert.ok(lim('b')); t = 61000; assert.ok(lim('a')); });
+test('책 소개: YES24에 소개가 없으면 제목과 작가가 같은 다음 책 소개로 채우고 출처를 남긴다', async () => { const { searchBooks } = await import('../lib/books.mjs');
+  const y = { data: { items: [{ title: '빈 소개 책', author: '김작가 저', publisher: '가나', adultYn: 'N', link: 'https://www.yes24.com/product/goods/9' }] } }, d = (authors, contents, publisher) => ({ title: '빈 소개 책', authors, contents, publisher, url: 'https://search.daum.net/x' });
+  const get = docs => async u => Response.json(String(u).includes('yes24') ? y : { documents: docs });
+  const [a] = await searchBooks('빈 소개 책', { yes24: 'k', kakao: 'k' }, get([d(['남작가'], '다른 책이다.', '가나'), d(['김작가'], '다른 판이다.', '다라'), d(['김작가'], '맞는 소개다.', '가나')]));
+  assert.deepEqual([a.about, a.from, a.aboutFrom], ['맞는 소개다.', 'YES24', '다음 책']);
+  const [b] = await searchBooks('빈 소개', { yes24: 'k', kakao: 'k' }, get([d(['남작가'], '다른 책이다.', '가나')])); assert.deepEqual([b.about, b.aboutFrom], ['', undefined]); });

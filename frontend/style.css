@@ -168,3 +168,5 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 .bookmap{display:block;width:100%;max-width:640px;margin:0 auto;background:#c5d6c0}.bookmap [data-spot]{cursor:pointer}.places .spot h2{font-size:22px}.places .spot img{display:block;width:100%;border-radius:18px}
 
 .ainote{padding:0 20px 8px;font-size:12px;line-height:1.4;color:var(--soft);text-align:center}
+
+.backlist{display:block;margin:6px 20px 10px;scroll-margin-top:12px}.found2 .bookintro{grid-column:1/-1}.found2 .bookintro h3{font-size:16px;margin:0}.found2 .bookintro .src{margin-top:8px}

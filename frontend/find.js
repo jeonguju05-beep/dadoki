@@ -10,14 +10,18 @@ const viaMcp = async q => {
   const m = await late(mcp, 5000).catch(() => null); if (!m) { off = true; return null; }
   try { const r = await late(m.callTool(SERVER, 'search_books', { query: q, cover: true }), 25000), p = r?.payload; return (typeof p === 'string' ? JSON.parse(p) : p)?.items || []; } catch (e) { off = true; return null; } // 커넥터를 연결하지 않았으면 다음 방법으로
 };
+// 출처: 책 정보를 준 곳, 소개만 다른 곳에서 왔으면 그곳도
+const srcOf = b => [[b.link, `${b.from} 책 정보`], [b.aboutLink, `소개 출처: ${b.aboutFrom}`]].filter(([u]) => /^https:\/\//.test(u || '')).map(([url, title]) => ({ url, title }));
 // 책 검색을 쓸 수 없으면 null, 쓸 수 있으면 찾은 책 목록
 function search(q) {
   if (off || !SITE && !globalThis.window?.claude?.use) return Promise.resolve(null);
-  const id = flat(q); if (!seen.has(id)) seen.set(id, (SITE ? viaApi(q) : viaMcp(q)).then(l => l && l.filter(b => b?.title).slice(0, 5).map(b => ({ title: String(b.title).slice(0, 80), by: String(b.by || ''), pub: String(b.pub || ''), kind: '', about: String(b.about || ''), topics: [], from: String(b.from || ''), pic: /^data:image\/(jpeg|png|webp|gif);base64,/.test(b.cover_data) ? b.cover_data : SITE && /^https:/.test(b.cover) ? b.cover : '', src: /^https:\/\//.test(b.link) ? [{ url: b.link, title: `${b.from} 책 정보` }] : [] }))).catch(() => { seen.delete(id); return null; }));
+  const id = flat(q); if (!seen.has(id)) seen.set(id, (SITE ? viaApi(q) : viaMcp(q)).then(l => l && l.filter(b => b?.title).slice(0, 5).map(b => ({ title: String(b.title).slice(0, 80), by: String(b.by || ''), pub: String(b.pub || ''), kind: '', about: String(b.about || ''), topics: [], from: String(b.from || ''), pic: /^data:image\/(jpeg|png|webp|gif);base64,/.test(b.cover_data) ? b.cover_data : SITE && /^https:/.test(b.cover) ? b.cover : '', src: srcOf(b) }))).catch(() => { seen.delete(id); return null; }));
   return seen.get(id);
 }
 // 베스트셀러(YES24 종합 순위). 배포 사이트와 내 컴퓨터 서버에서만 가져올 수 있고, 못 가져오면 빈 목록
-let hot; const best = () => hot ||= !SITE ? Promise.resolve([]) : fetch('/api/book?best=1', { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : { items: [] }).then(j => j.items.map(b => ({ title: b.title, by: b.by, pub: b.pub, about: b.about, kind: b.kind, rank: b.rank, topics: [], from: b.from, pic: /^https:/.test(b.cover) ? b.cover : '', src: [{ url: b.link, title: 'YES24 책 정보' }] }))).catch(() => { hot = null; return []; });
+let hot; const best = () => hot ||= !SITE ? Promise.resolve([]) : fetch('/api/book?best=1', { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : { items: [] }).then(j => j.items.map(b => ({ title: b.title, by: b.by, pub: b.pub, about: b.about, kind: b.kind, rank: b.rank, topics: [], from: b.from, pic: /^https:/.test(b.cover) ? b.cover : '', src: srcOf(b) }))).catch(() => { hot = null; return []; });
+// 책 소개가 필요할 때: 제목과 작가가 맞는 책의 소개와 출처. 없으면 null
+async function intro(title, by) { const last = flat(String(by || '').split(/[,\s]+/).filter(x => x && x !== '외').at(-1)); return (await search(title))?.find(x => x.about && flat(x.title).startsWith(flat(title)) && (last ? flat(x.by).includes(last) : flat(x.title) === flat(title))) || null; }
 // 표지만 필요할 때: 제목이 맞고 작가도 어긋나지 않는 책
 // 실제로 출간된 책의 표지(Open Library). 검색 API 키가 없을 때 씁니다. 눈으로 확인한 것만 적었어요
 const OL = { '폭풍의 언덕': 14840566, '오만과 편견': 14552693, '데미안': 13613996, '호밀밭의 파수꾼': 12809446, '노인과 바다': 12849385, '어린 왕자': 15278555, '위대한 개츠비': 7256502, '빨강 머리 앤': 14640170, '브람스를 좋아하세요...': 15145479, '제인 에어': 15133277, '작은 아씨들': 8775559, '프랑켄슈타인': 12356249, '레베카': 15204749, '이상한 나라의 앨리스': 10527843, '변신': 12820198, '이방인': 13151269, '드라큘라': 12216503, '셜록 홈즈의 모험': 6717853, '그리고 아무도 없었다': 12855114, '비밀의 화원': 12622062, '멋진 신세계': 8231823 };
@@ -55,5 +59,5 @@ function likes(me) {
   for (let i = 0; i < 8 && out.length < 6; i++) for (const [l, why] of pools) { const b = l[i]; if (b && out.length < 6 && !out.some(x => x.title === b.title) && !me.read.includes(b.title)) out.push({ title: b.title, by: b.by, why }); }
   return out.sort((a, b) => KO.includes(b.title) - KO.includes(a.title));
 }
-globalThis.bookdb = { search, best, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
+globalThis.bookdb = { search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
 }

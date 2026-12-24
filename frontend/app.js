@@ -55,11 +55,11 @@ const findCard = () => {
   const F = S.find, o = F?.info; if (!F) return '';
   if (busy === 'find') return '<div class="pad"><p role="status">어떤 책인지 찾아보는 중이에요…</p></div>';
   if (!o && F.list?.length) return `<div class="foundlist"><p>${F.near ? '똑같은 제목은 없었어요. 혹시 이 책인가요?' : '어떤 책인가요?'}</p>${F.list.map((b, i) => `<button data-pickfound="${i}">${plainCover(b.title, b.by, 'mini')}<span><b>${esc(b.title)}</b>${[b.by, b.pub].filter(Boolean).map(esc).join('<br>')}<small>${esc(b.from)}</small></span></button>`).join('')}<button class="link" data-do="choose">모두 아니에요. 『${esc(F.q)}』 그대로 시작하기</button></div>`;
-  return o ? `<article class="found2">${COVER[o.title] ? cover(o.title) : plainCover(o.title, o.by)}<div><h2>${esc(o.title)}</h2><p class="small">${[o.by, o.pub].filter(Boolean).map(esc).join('<br>')}</p><p>${esc(o.about)}</p>${srcHtml(o)}</div><button class="main" data-do="choose">이 책 읽고 있어요</button></article>`
+  return o ? `<button class="link backlist" data-do="home">‹ 다른 책 보기</button><article class="found2">${COVER[o.title] ? cover(o.title) : plainCover(o.title, o.by)}<div><h2>${esc(o.title)}</h2><p class="small">${[o.by, o.pub].filter(Boolean).map(esc).join('<br>')}</p></div><div class="bookintro"><h3>책 소개</h3><p>${F.wait ? '소개를 불러오는 중이에요…' : esc(o.about) || '아직 소개 글을 찾지 못했어요.'}</p>${srcHtml(o)}</div><button class="main" data-do="choose">이 책 읽고 있어요</button></article>`
     : `<article class="found2 none"><p>${F.web ? '찾아봤지만 확실한 정보가 없었어요. 작가 이름도 함께 적어보세요.' : '책 목록에서 찾지 못했어요. 제목을 짧게 줄이거나 작가 이름으로 찾아보세요.'}</p><button data-do="choose">『${esc(F.q)}』 그대로 시작하기</button></article>`;
 };
 // 메인 화면 추천: 취향에 맞는 책과 신작
-const recRow = l => `<div class="covers recrow">${l.map(b => `<div class="bk"><button data-readbook="${esc(b.title)}">${COVER[b.title] ? cover(b.title) : plainCover(b.title, b.by)}<b>${esc(b.title)}</b><small>${esc(b.by)}</small></button><p>${esc(b.why || b.about)}</p>${b.src ? srcHtml(b) : ''}</div>`).join('')}</div>`;
+const recRow = l => `<div class="covers recrow">${l.map(b => `<div class="bk"><button data-intro="${esc(b.title)}" data-by="${esc(b.by)}">${COVER[b.title] ? cover(b.title) : plainCover(b.title, b.by)}<b>${esc(b.title)}</b><small>${esc(b.by)}</small></button><p>${esc(b.why || b.about)}</p>${b.src ? srcHtml(b) : ''}</div>`).join('')}</div>`;
 const homeRecs = () => { const L = bookdb.likes(S.me); return `<section class="recs2"><div class="pad"><h2>${S.me.name ? esc(S.me.name) + '님이' : '내가'} 좋아할 책</h2></div>${L.length ? recRow(L) : '<div class="pad"><p>좋아하는 분야나 읽었던 책을 알려주시면 골라드릴게요.</p><button data-do="meedit">취향 알려주기</button></div>'}<div class="pad" style="padding-top:0"><button class="link" data-go="pick">다독이와 이야기하며 더 추천받기</button></div></section>
   <section class="recs2"><div class="pad"><h2>다독이가 고른 신작</h2></div>${recRow(bookdb.fresh(S.me))}<p class="pad small" style="padding-top:0">2026년 12월 24일에 기사로 확인한 2026년 책이에요.</p></section><section class="recs2 best">${bestHtml()}</section>`; };
 // 지금 많이 읽는 책: YES24 종합 순위. 못 가져오면 자리를 비워 둬요
@@ -97,11 +97,19 @@ const homeView = () => {
 };
 const slim = b => { const { pic, ...o } = b; return o; }; // 표지 그림은 저장하지 않고 그때그때 불러와요
 async function findBook(q) {
-  const t = dadok.titleOf(q); if (!t || busy) return; S.find = { q: t, info: dadok.infoOf(t), web: false }; S.q = t; if (S.find.info) return set({});
+  const t = dadok.titleOf(q); if (!t || busy) return; S.find = { q: t, info: dadok.infoOf(t), web: false }; S.q = t; if (S.find.info) return openBook(S.find.info);
   const F = S.find; busy = 'find'; render(); logStart(t);
   try { const r = await dadok.resolve(t, logStep); F.web = r.web; F.near = r.near; if (r.list.length === 1 && !r.near) F.info = r.list[0]; else F.list = r.list; } catch { logStep({ name: '책 정보 찾기 실패', detail: '제목만으로 이어갈게요' }); } finally { busy = false; }
   if (F.info) F.info = slim(F.info); if (F.list) F.list = F.list.map(slim); if (S.find === F) save(); if (S.view === 'book') render();
 }
+// 책을 고르면 먼저 소개를 보여줘요. 앱에 적어 둔 한 줄뿐이면 서점 소개로 바꾸고, 못 찾으면 그대로 둬요
+async function openBook(o) {
+  const F = S.find = { q: o.title, info: slim(o), web: false, wait: !o.from }; set({ view: 'book', picked: false, q: o.title }); showFound(); if (!F.wait) return;
+  const b = await bookdb.intro(o.title, o.by).catch(() => null); F.wait = false;
+  if (b) F.info = { ...F.info, by: F.info.by || b.by, about: b.about, src: [...(F.info.src || []), ...b.src] };
+  if (S.find !== F) return; save(); if (S.view === 'book') { render(); showFound(); }
+}
+const showFound = () => phone.querySelector('.backlist')?.scrollIntoView({ block: 'start' });
 function chooseBook() {
   const { q, info } = S.find, t = info?.title || q; Object.assign(S, { find: null, q: '', view: 'dadok' });
   S.dd = { step: 'pos', book: t, info: info || null, kind: info?.kind || dadok.guessKind(t), page: 0, pos: '', msgs: [{ me: 1, t: `『${t}』 읽고 있어요` }] }; afterBook();
@@ -473,7 +481,7 @@ async function mapFind() {
 phone.addEventListener('click', e => { const g = e.target.closest('[data-map],[data-mapset],[data-spot]'); if (!g || busy) return; const d = g.dataset; if (d.map) set({ mapBook: d.map, mapFrom: S.view, view: 'places' }); else if (d.spot) putMap({ sel: +d.spot, msg: '' }); else { const [k, v] = d.mapset.split(':'); putMap({ [k]: v }); } });
 const FLOW = [['hello', '독서 취향 알려주기', '좋아하는 책, 독서 스타일, 읽었던 책을 알려줘요.'], ['book', '읽고 있는 책 고르기', '제목을 적으면 어떤 책인지 찾아줘요.'], ['dadok', '함께 이야기하기', '내 생각을 말하면 한 걸음 더 물어요.'], ['world', '눈으로 보기', '이동, 방 구조, 싸움 동작을 눈으로 따라가요.'], ['read', '함께 읽기', '모르는 배경지식을 바로 물어봐요.'], ['shelf', '책장에 꽂기', '시간이 끝나면 확인 없이 바로 꽂혀요.'], ['note', '독후감 쓰기', '토론에서 한 말을 다독이가 글로 엮고, 내가 고쳐 완성해요.']];
 const VIEWS = { places: placesView, persona: personaView, essay: essayView, people: peopleView, review: reviewView, hello: helloView, dadok: dadokView, talk: talkView, pick: pickView, meet, book, read, world, shelf, note };
-// 실제 책 표지(YES24, 다음 책). 책 검색 API나 커넥터가 있을 때만 가져오고, 약관대로 출처와 상세 링크를 함께 보여줍니다
+// 실제 책 표지(YES24, 다음 책). 책 검색 API나 커넥터가 있을 때만 가져오고, 출처를 함께 보여줍니다
 const found24 = new Map();
 function realCovers() {
   phone.querySelectorAll('[data-cover]:not([data-ok])').forEach(async el => {
@@ -482,9 +490,11 @@ function realCovers() {
     const o = await found24.get(id); if (!o || !el.isConnected) return;
     const img = new Image(); img.alt = t + ' 표지'; img.onload = () => {
       if (!el.isConnected) return; el.append(img); el.classList.add('real');
-      const a = Object.assign(document.createElement('a'), { href: o.link, target: '_blank', rel: 'noopener noreferrer' }), list = el.closest('.covers');
-      if (list) { let p = list.nextElementSibling; if (!p?.classList.contains('by24')) { p = document.createElement('p'); p.className = 'by24 pad'; p.textContent = `표지 제공 ${o.from}: `; list.after(p); } else p.append(' · '); a.textContent = t; p.append(a); }
-      else { a.className = 'by24'; a.textContent = `표지 제공 ${o.from}`; if (!el.closest('button')) (el.nextElementSibling || el.parentElement).append(a); }
+      // 출처는 화면 맨 아래에 한 줄로 모아요. 책마다의 상세 링크는 책 소개에 있어요
+      const box = el.closest('.scroll'), a = Object.assign(document.createElement('a'), { href: box ? new URL(o.link).origin : o.link, target: '_blank', rel: 'noopener noreferrer' });
+      if (!box) { a.className = 'by24'; a.textContent = `표지 제공 ${o.from}`; if (!el.closest('button')) (el.nextElementSibling || el.parentElement).append(a); return; }
+      let p = box.querySelector(':scope > p.by24'); if (!p) { p = document.createElement('p'); p.className = 'by24 pad'; p.textContent = '표지 제공: '; } box.append(p);
+      if (![...p.children].some(x => x.textContent === o.from)) { if (p.children.length) p.append(', '); a.textContent = o.from; p.append(a); }
     }; img.src = o.cover;
   });
 }
@@ -510,7 +520,7 @@ const DO = { mapback: () => set({ view: S.mapFrom || 'book' }), mapdraw: mapDraw
   unlock: () => { pause(); S.sess.mode = 'open'; set({ confirm: false, notice: '비상 해제했어요' }); }, savenote: () => set({ view: 'shelf', saved: S.a.some(x => x.trim()) || !!S.text.trim() }) };
 phone.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.pet !== undefined) petPat(b); else if (d.best) { if (busy) return; const { rank, ...o } = hits[d.best]; S.find = { q: o.title, info: slim(o) }; chooseBook(); } else if (d.me) pickMe(d.me); else if (d.pickfound) { S.find.info = S.find.list[d.pickfound]; chooseBook(); } else if (d.read2 !== undefined) set({ done: { ...S.done, [S.ps.book]: !!d.read2 } }); else if (d.talkto) { const m = S.mine.find(x => x.id === +d.talkto); if (m) openPersona(m.book, { name: m.name, who: m.ko }); } else if (d.talkid) openPersona('폭풍의 언덕', { ...PEOPLE[d.talkid], id: d.talkid }); else if (d.rc) hearPick(d.rc, b.textContent); else if (d.dd !== undefined) hearDadok(d.dd, d.say || b.textContent); else if (d.talk) set({ talkBook: d.talk }); else if (d.read !== undefined) set({ done: { ...S.done, [S.talkBook]: !!d.read } }); else if (d.deep) { const b = S.dd.book; set({ view: 'talk', talkBook: b, done: { ...S.done, [b]: S.done[b] || S.dd.pos === 'done' } }); } else if (d.side) set({ side: d.side }); else if (d.draw) redraw(d.draw); else if (d.opt) { const [k, v] = d.opt.split(':'); drawMsg = ''; set({ opt: { ...S.opt, [k]: v }, seed: Math.floor(Math.random() * 1e6) }); } else if (d.readbook) { const info = dadok.infoOf(d.readbook); if (busy) return; if (info) { S.find = { q: d.readbook, info }; chooseBook(); } else { set({ view: 'book', picked: false, q: d.readbook }); findBook(d.readbook); } } else if (d.meet) { drawMsg = ''; set({ view: 'meet', meet: d.meet, person: '' }); } else if (d.again) { const m = S.mine.find(x => x.id === +d.again); if (m && !busy) { S.mk = { ...m, desc: '', seed: Math.floor(Math.random() * 1e6), msg: '' }; delete S.mk.src; save(); paint(S.mk); } } else if (d.do) DO[d.do](); else if (d.go) set({ view: d.go }); else if (d.min) set({ mins: +d.min }); else if (d.tab) set({ tab: d.tab }); else if (d.person) set({ person: d.person }); else if (d.note) set({ noteTab: d.note });
+  if (d.pet !== undefined) petPat(b); else if (d.best) { if (busy) return; const { rank, ...o } = hits[d.best]; openBook(o); } else if (d.intro) { if (busy) return; const l = [...bookdb.likes(S.me), ...bookdb.NEW].find(x => x.title === d.intro); openBook(dadok.infoOf(d.intro) || { title: d.intro, by: d.by || '', pub: '', kind: l?.kind || '', about: '', topics: [], src: [] }); } else if (d.me) pickMe(d.me); else if (d.pickfound) openBook(S.find.list[d.pickfound]); else if (d.read2 !== undefined) set({ done: { ...S.done, [S.ps.book]: !!d.read2 } }); else if (d.talkto) { const m = S.mine.find(x => x.id === +d.talkto); if (m) openPersona(m.book, { name: m.name, who: m.ko }); } else if (d.talkid) openPersona('폭풍의 언덕', { ...PEOPLE[d.talkid], id: d.talkid }); else if (d.rc) hearPick(d.rc, b.textContent); else if (d.dd !== undefined) hearDadok(d.dd, d.say || b.textContent); else if (d.talk) set({ talkBook: d.talk }); else if (d.read !== undefined) set({ done: { ...S.done, [S.talkBook]: !!d.read } }); else if (d.deep) { const b = S.dd.book; set({ view: 'talk', talkBook: b, done: { ...S.done, [b]: S.done[b] || S.dd.pos === 'done' } }); } else if (d.side) set({ side: d.side }); else if (d.draw) redraw(d.draw); else if (d.opt) { const [k, v] = d.opt.split(':'); drawMsg = ''; set({ opt: { ...S.opt, [k]: v }, seed: Math.floor(Math.random() * 1e6) }); } else if (d.readbook) { const info = dadok.infoOf(d.readbook); if (busy) return; if (info) { S.find = { q: d.readbook, info }; chooseBook(); } else { set({ view: 'book', picked: false, q: d.readbook }); findBook(d.readbook); } } else if (d.meet) { drawMsg = ''; set({ view: 'meet', meet: d.meet, person: '' }); } else if (d.again) { const m = S.mine.find(x => x.id === +d.again); if (m && !busy) { S.mk = { ...m, desc: '', seed: Math.floor(Math.random() * 1e6), msg: '' }; delete S.mk.src; save(); paint(S.mk); } } else if (d.do) DO[d.do](); else if (d.go) set({ view: d.go }); else if (d.min) set({ mins: +d.min }); else if (d.tab) set({ tab: d.tab }); else if (d.person) set({ person: d.person }); else if (d.note) set({ noteTab: d.note });
   else if (d.swapq) { S.pick[d.swapq]++; set({}); }
 });
 const pickPlace = e => { const p = e.target.closest('[data-place]'); if (p) { set({ place: p.dataset.place }); $('.placecard')?.scrollIntoView({ block: 'nearest' }); } };
