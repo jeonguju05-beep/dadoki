@@ -24,7 +24,7 @@ button:not(.link,.pet,.nowbook,.spine,.spine2,.pageline,.peek,.backbtn,.ghost),.
 button:not(.link,.pet,.spine):active{transform:scale(.98)}
 button.main,a.main,.send button,button[aria-pressed=true]:not(.spine2,.day),.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--main)!important;color:var(--on)!important;border-color:#fff;box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px #ffffffd9,inset 0 -2px 5px var(--sh2),0 8px 18px var(--sh2)!important}
 a.main{border:1px solid #fff}button:disabled{opacity:.55}
-.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
+.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button:not(.keep){background:none!important;border:0!important;box-shadow:none!important}
 input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px var(--rim),inset 0 2px 5px var(--sh)}
 ::placeholder{color:var(--soft);opacity:1}
 .seg{border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}.seg button:not([aria-pressed=true]){background:none!important;box-shadow:none!important}.places .spot img.iso,.placecard img.iso{border:0;box-shadow:none}
@@ -73,3 +73,4 @@ input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px
 .ground.room{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}
 .room .petsay{background:linear-gradient(160deg,#fffffff2,#e6f2e9e0)}.room .petsay.dream{background:#fffffff0}
 .room .petsay:not(.dream)::after{background:#ebf5ee;box-shadow:none}
+.bk>.keep{background:#ffffffeb!important;border:1px solid #fff!important;box-shadow:0 3px 10px #0003!important}
