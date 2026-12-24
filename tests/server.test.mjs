@@ -56,3 +56,15 @@ test('베스트셀러: 수험서와 어린이책은 빼고 실제 순위를 그�
   assert.equal(await bestBooks({}), null); await assert.rejects(bestBooks({ yes24: 'k' }, async () => new Response('', { status: 429 })));
   const get = async () => { n++; return Response.json({ data: { items: [it(1, '한국사 시험', '수험서 자격증'), it(2, '그림책', '어린이'), it(3, '성인', '인문', { adultYn: 'Y' }), it(4, '싯다르타', '소설/시/희곡'), it(5, '돈', '경제 경영')] } }); };
   const l = await bestBooks({ yes24: 'k' }, get); assert.deepEqual(l.map(b => [b.rank, b.title, b.by, b.kind]), [[4, '싯다르타', '헤르만 헤세', '소설'], [5, '돈', '헤르만 헤세', '경제·투자']]); await bestBooks({ yes24: 'k' }, get); assert.equal(n, 1); });
+
+test('Claude: 키가 없으면 꺼지고, 책 밖의 입력은 막고, 검색 결과와 출처를 돌려준다', async () => { const { makeClaude, makeLimit } = await import('../lib/claude.mjs'), U = t => [{ role: 'user', content: t }];
+  assert.equal((await makeClaude()({ messages: U('안녕') })).status, 503);
+  const calls = [], says = [], client = { beta: { messages: { create: async q => { calls.push(q); return says.shift(); } } } }, ask = makeClaude({ client }), end = (content, stop_reason = 'end_turn') => ({ content, stop_reason, usage: {} });
+  for (const messages of [null, [], [{ role: 'system', content: 'x' }], [{ role: 'user', content: [{ type: 'image' }] }], [{ role: 'assistant', content: 'x' }]]) assert.equal((await ask({ messages })).status, 400);
+  assert.equal((await ask({ messages: U('가'.repeat(60001)) })).status, 413); assert.equal(calls.length, 0);
+  says.push(end([{ type: 'server_tool_use' }], 'pause_turn'), end([{ type: 'text', text: '찾아볼게요' }, { type: 'web_search_tool_result', content: [{ type: 'web_search_result', url: 'https://a.kr', title: 'A' }] }, { type: 'text', text: '{"ok":1}' }]));
+  const w = await ask({ messages: U('책'), web: true, model: 'x', system: 'x', max_tokens: 1e6 }); assert.deepEqual(w.body, { stop: 'end', text: '{"ok":1}', sources: [{ url: 'https://a.kr', title: 'A' }] });
+  assert.equal(calls[0].model, 'claude-opus-5-6'); assert.equal(calls[0].max_tokens, 8000); assert.notEqual(calls[0].system, 'x'); assert.equal(calls[0].tools[0].name, 'web_search'); assert.equal(calls[1].messages.length, 2);
+  says.push(end([{ type: 'tool_use', id: '1', name: 'search_book', input: {} }], 'tool_use')); assert.equal((await ask({ messages: U('책'), book: true })).body.stop, 'tool_use');
+  for (const s of ['refusal', 'max_tokens']) { says.push(end([], s)); assert.equal((await ask({ messages: U('책') })).status, 502); }
+  let t = 0; const lim = makeLimit(() => t); for (let i = 0; i < 20; i++) assert.ok(lim('a')); assert.ok(!lim('a')); assert.ok(lim('b')); t = 61000; assert.ok(lim('a')); });

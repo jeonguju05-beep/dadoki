@@ -166,3 +166,5 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 .hero.bare{background:linear-gradient(#26332f,#3d6f67)}.hero.bare::before,.hero.bare::after{display:none}.hero.bare>.bookcover.big{z-index:0}.reading.open .hero.bare>.bookcover.big{left:auto;right:22px;top:50%;transform:translateY(-50%);width:130px;height:195px}.hero .info>.by24{color:#fff;opacity:.75;font-size:12px}
 .pic>.by24{position:absolute;left:0;right:0;bottom:14px;text-align:center}.star .by24{display:block;font-size:12px;opacity:.8}
 .bookmap{display:block;width:100%;max-width:640px;margin:0 auto;background:#c5d6c0}.bookmap [data-spot]{cursor:pointer}.places .spot h2{font-size:22px}.places .spot img{display:block;width:100%;border-radius:18px}
+
+.ainote{padding:0 20px 8px;font-size:12px;line-height:1.4;color:var(--soft);text-align:center}

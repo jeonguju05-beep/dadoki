@@ -1,7 +1,6 @@
 {
   "framework": null,
   "cleanUrls": true,
-  "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "frontend",
   "redirects": [

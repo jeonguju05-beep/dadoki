@@ -19,7 +19,9 @@
 
 **베스트셀러:** 메인 화면 맨 아래에 YES24 종합 순위(`/api/book?best=1`)를 보여줍니다. 수험서, 어린이책, 만화는 빼고 순위 숫자는 그대로 씁니다. YES24 키가 없으면 나오지 않습니다.
 
-**여는 방법에 따라 다른 점:** claude.ai 링크에서만 Claude가 직접 답합니다. 웹사이트와 앱은 미리 준비한 답으로 동작합니다. `node server.mjs`로 열면 http://127.0.0.1:4180 에서 `.env`에 적은 그림 API(Gemini, GPT, Civitai, PixAI, fal.ai)로 인물을 그리고, 키가 없으면 무료 Pollinations로 그립니다. 인물은 **등장인물 구현하기**를 눌렀을 때만 그립니다.
+**Claude 대화:** `ANTHROPIC_API_KEY`(platform.claude.com)를 Vercel 환경 변수나 `.env`에 적으면 웹사이트와 앱에서도 `/api/claude`를 거쳐 Claude(claude-opus-5-6)가 답합니다. 키가 없으면 미리 준비한 답으로 동작합니다. 쓴 만큼 요금이 나오니 Claude Console에서 월 사용 한도를 꼭 정하세요. 처음 받은 뒤에는 `npm install`을 한 번 실행하세요.
+
+**여는 방법에 따라 다른 점:** claude.ai 링크에서는 여는 사람의 Claude 계정으로 답하고, 웹사이트와 앱은 위의 API 키로 답합니다. `node server.mjs`로 열면 http://127.0.0.1:4180 에서 `.env`에 적은 그림 API(Gemini, GPT, Civitai, PixAI, fal.ai)로 인물을 그리고, 키가 없으면 무료 Pollinations로 그립니다. 인물은 **등장인물 구현하기**를 눌렀을 때만 그립니다.
 
 그림체 학습: `design/style/`에 권리가 있는 그림을 10장 이상 넣고 `node tools/train-style.mjs`로 비용을 확인한 뒤, `--yes`를 붙여 실행합니다(1,000단계 약 $4.30). **실제 키로는 아직 시험하지 않았습니다.** 3D 다독이는 `design/blender/dadok.py`, 방은 `design/blender/rooms.py`를 블렌더 4.5로 렌더링한 그림입니다.
 

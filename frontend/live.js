@@ -1,7 +1,30 @@
 // 진짜 챗봇: claude.ai에서 열면 Claude가 search_book 도구를 직접 골라 답합니다.
 // 파일로 열면 연결이 없으므로 agent.js의 준비된 답을 씁니다.
 {
-const ready = (async () => { try { return await window.claude?.use?.('sample') || null; } catch { return null; } })();
+// 웹사이트와 앱에서는 우리 서버(/api/claude)를 거쳐 Claude에게 묻습니다. 부르는 방법은 claude.ai의 sample과 같게 맞췄어요
+const H = globalThis.location?.hostname || '', SITE = H.endsWith('.vercel.app') || ['127.0.0.1', 'localhost'].includes(H);
+const post = async o => {
+  const r = await fetch('/api/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o), signal: AbortSignal.timeout(115000) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(Error(j.error || 'Claude ' + r.status), { code: r.status === 429 ? 'rate_limited' : 'failed' }); return j;
+};
+const viaServer = async (input, { tools, webSearch } = {}) => {
+  const messages = typeof input === 'string' ? [{ role: 'user', content: input }] : [...input], tool = tools?.find(t => t.name === 'search_book');
+  for (let i = 0; i < 7; i++) {
+    const r = await post({ messages, ...(tool ? { book: true } : webSearch ? { web: true } : {}) }); if (r.stop !== 'tool_use') return { text: r.text, sources: r.sources };
+    // 원문 검색은 브라우저에 있는 책에서 하고, 결과만 돌려보냅니다
+    messages.push({ role: 'assistant', content: r.content }, { role: 'user', content: await Promise.all(r.content.filter(b => b.type === 'tool_use').map(async b => {
+      try { if (b.name !== tool.name || typeof b.input?.query_en !== 'string') throw Error('알 수 없는 도구'); return { type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(await tool.execute(b.input)) }; } catch (e) { return { type: 'tool_result', tool_use_id: b.id, is_error: true, content: String(e.message) }; }
+    })) });
+  }
+  throw Error('검색이 너무 길어졌어요');
+};
+viaServer.json = async (q, o) => parse((await viaServer(q, o)).text);
+viaServer.limits = async () => ({ webSearch: true });
+const ready = (async () => {
+  try { const s = await window.claude?.use?.('sample'); if (s) return s; } catch {}
+  if (!SITE) return null;
+  try { const r = await fetch('/api/claude', { signal: AbortSignal.timeout(8000) }); return r.ok && (await r.json()).on === true ? viaServer : null; } catch { return null; }
+})();
 const getSample = () => Promise.race([ready, new Promise(r => setTimeout(r, 12000, null))]);
 const parse = t => { const m = t.match(/\{[\s\S]*\}/); if (!m) return null; try { return JSON.parse(m[0]); } catch { return null; } };
 const norm = s => s.toLowerCase().replace(/[^a-z]+/g, ' ').trim();

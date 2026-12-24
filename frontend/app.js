@@ -267,9 +267,11 @@ async function writeEssay() {
   S.essay = { book, ...r }; save(); if (S.view === 'talk') { if (S.talkBook === book) set({ view: 'essay' }); else render(); }
 }
 const talkHtml = () => msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹고 책의 장면을 떠올리는 중이에요…'}</div>` : busy === 'essay' ? '<div class="mate">나눈 이야기를 다시 읽으며 독후감을 쓰고 있어요…</div>' : essayBtn());
+let online = false; // Claude가 연결됐는지
+const aiNote = () => online ? '<p class="ainote">답은 AI(Claude)가 만들어 틀릴 수 있어요. 이름이나 연락처는 적지 마세요.</p>' : '';
 const talkView = () => { const b = S.talkBook ||= S.dd.book || '폭풍의 언덕', wh = b === '폭풍의 언덕'; return `<div class="view talk"><header class="pad stack"><h1>독서토론</h1><div class="chips">${talkBooks().map(x => `<button data-talk="${esc(x)}" aria-pressed="${x === b}">${esc(x)}</button>`).join('')}</div>
   ${wh ? pageBar() : ''}<div class="row">${wh ? '' : `<button data-read="${doneOf(b) ? '' : 1}" aria-pressed="${doneOf(b)}">다 읽었어요</button>`}<button data-side="${S.side === 'con' ? 'pro' : 'con'}" aria-pressed="${S.side === 'con'}">반대편에 서주기</button></div>${mapHtml()}</header>
-  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${tabbar('talk')}</div>`; };
+  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${aiNote()}${tabbar('talk')}</div>`; };
 const drawTalk = () => { const c = $('#talk'); if (c) { c.innerHTML = talkHtml(); c.scrollTop = 1e6; } };
 const logStart = q => { $('#log').innerHTML = `<div class="q">“${esc(q)}”</div>`; };
 const logStep = s => $('#log').insertAdjacentHTML('beforeend', `<div><b>${esc(s.name)}</b>${esc(s.detail)}</div>`);
@@ -330,7 +332,7 @@ const srcHtml = m => m.src?.length ? `<div class="src">${m.src.map(x => `<a href
 const dadokHtml = () => { const d = S.dd; return `<div class="mate">${esc(HELLO())}</div>` + d.msgs.map(m => m.list ? `<article class="thought"><small>${esc(d.book)} · 직접 쓴 문장만 모았어요</small>${m.list.map(x => `<p>${esc(x)}</p>`).join('')}</article>` : `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${[m.kind, m.tag].filter(Boolean).map(esc).join(' · ')}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'dadok' ? `<div class="mate">${S.dd.wait || '질문을 고르는 중이에요…'}</div>` : `<div class="quick">${CHIPS(d).map(([k, t]) => `<button data-dd="${esc(k)}">${esc(t)}</button>`).join('')}${d.step === 'end' ? '<button data-go="shelf">내 책장에서 보기</button>' : ''}</div>`); };
 const dadokView = () => { const d = S.dd, wh = d.book === '폭풍의 언덕'; return `<div class="view dadok ${d.step === 'book' && !d.msgs.length ? 'first' : ''}"><header><img src="${OWL}" alt="동그란 안경을 쓴 부엉이 다독이"><div><h1>다독이</h1><p>${d.book ? esc(d.book) : '많이 읽도록, 곁에서 다독다독'}</p></div>${d.book ? '<button class="link" data-do="ddnew">새로 시작</button>' : ''}</header>
   ${wh ? `<div class="pad ddtools">${pageBar()}${S.pageForm ? '' : '<div class="row"><button data-go="world">지도와 장면</button><button data-go="people">인물 만들기</button><button data-do="pickbook">집중 읽기</button></div>'}</div>` : ''}
-  ${!wh && d.book && (d.kind || castOf(d.book)) && d.step !== 'check' ? `<div class="pad ddtools"><div class="row">${fiction() ? `<button ${castOf(d.book) ? `data-meet="${castOf(d.book)}"` : 'data-go="people"'}>등장인물 만들기</button>` : ''}${fiction() ? `<button data-map="${esc(d.book)}">지도와 배경</button>` : ''}<button data-deep="1">깊이 토론하기</button></div></div>` : ''}<div id="dadok" class="fill scroll" aria-live="polite">${dadokHtml()}</div><form class="send" data-form="dadok"><input id="say3" type="text" maxlength="500" aria-label="다독이에게 말하기" placeholder="${({ book: '책 제목을 적어주세요', pos: '예: 120쪽까지 읽었어요' })[d.step] || '내 생각을 편하게 적어보세요'}" autocomplete="off"><button>보내기</button></form>${tabbar('dadok')}</div>`; };
+  ${!wh && d.book && (d.kind || castOf(d.book)) && d.step !== 'check' ? `<div class="pad ddtools"><div class="row">${fiction() ? `<button ${castOf(d.book) ? `data-meet="${castOf(d.book)}"` : 'data-go="people"'}>등장인물 만들기</button>` : ''}${fiction() ? `<button data-map="${esc(d.book)}">지도와 배경</button>` : ''}<button data-deep="1">깊이 토론하기</button></div></div>` : ''}<div id="dadok" class="fill scroll" aria-live="polite">${dadokHtml()}</div><form class="send" data-form="dadok"><input id="say3" type="text" maxlength="500" aria-label="다독이에게 말하기" placeholder="${({ book: '책 제목을 적어주세요', pos: '예: 120쪽까지 읽었어요' })[d.step] || '내 생각을 편하게 적어보세요'}" autocomplete="off"><button>보내기</button></form>${aiNote()}${tabbar('dadok')}</div>`; };
 const drawDadok = () => { const c = $('#dadok'); if (c) { c.innerHTML = dadokHtml(); c.scrollTop = S.dd.msgs.length ? 1e6 : 0; } };
 const ddSay = (o, ...msgs) => { S.dd = { ...S.dd, ...o, msgs: [...S.dd.msgs, ...msgs] }; save(); if (S.view === 'dadok') render(); };
 const bot = (t, more) => ({ t, ...more });
@@ -496,9 +498,9 @@ function render() {
   if (S.view === 'world' && S.tab === '장면') room.go(S.step);
   shown = S.view; if (S.view === 'read') drawChat(); if (S.view === 'talk') drawTalk(); if (S.view === 'pick') drawPick(); if (S.view === 'dadok') drawDadok(); if (S.view === 'persona') psDraw(); document.body.dataset.view = S.view; document.querySelectorAll('#sitenav [data-nav]').forEach(b => b.setAttribute('aria-pressed', b.dataset.nav === ({ book: 'home', meet: 'home', world: 'home', people: 'dadok', persona: 'dadok', review: 'shelf', note: 'shelf', essay: 'talk' }[S.view] || S.view))); if (S.view === 'hello') $('#dadok').scrollTop = 1e6; tick(); realCovers(); petDraw();
 }
-let online = false;
+online = false;
 const idleLog = () => $('#log').innerHTML = `<div><b>질문을 기다리는 중</b>${online ? 'Claude가 연결됐어요. 질문하면 원문을 직접 찾아보고 답해요.' : '질문하면 에이전트가 실행한 단계가 차례로 보여요. 지금은 준비된 답을 쓰는 오프라인 시연판이에요.'}</div>`;
-live.ready.then(s => { online = !!s; if (!busy && !S.chat.length) idleLog(); });
+live.ready.then(s => { online = !!s; if (online && ['talk', 'dadok', 'persona'].includes(S.view) && !busy && !phone.querySelector('.send :focus')) render(); if (!busy && !S.chat.length) idleLog(); });
 
 const toggle = open => { slide = open; set({ open }); slide = false; if (open) $('#draft').focus(); };
 const goScene = d => set({ scene: Math.max(0, Math.min(S.scene, moveMap.open(S.ch).length - 1) + d) });
