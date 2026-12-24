@@ -128,3 +128,10 @@ test('배경은 평면과 아이소메트릭으로 나눠 부탁하고, 장소 �
   assert.match(prompt(p, 'webtoon', 'day', 'clear', 'iso'), /isometric/); assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', 'flat'), /isometric/);
   for (const v of ['flat', 'iso']) assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', v), /비밀|카페/);
 });
+
+test('신작과 좋아할 책은 12권까지, 같은 책은 한 번만', async () => {
+  await import('../frontend/talk.js'); const { fresh, likes, NEW } = globalThis.bookdb, me = { kinds: ['고전', '인문·사회'], read: ['데미안'] };
+  const hits = [NEW[0].title, ...Array.from({ length: 20 }, (_, i) => '새 책 ' + i)].map(title => ({ title, by: '누구', kind: '인문·사회', fresh: true }));
+  for (const l of [fresh(me, hits), likes(me, hits)]) { assert.equal(l.length, 12); assert.equal(new Set(l.map(b => b.title)).size, 12); }
+  assert.equal(fresh(me).length, NEW.length); assert.ok(!likes(me, hits).some(b => b.title === '데미안'));
+});

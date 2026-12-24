@@ -19,7 +19,7 @@ function search(q) {
   return seen.get(id);
 }
 // 베스트셀러(YES24 종합 순위). 배포 사이트와 내 컴퓨터 서버에서만 가져올 수 있고, 못 가져오면 빈 목록
-let hot; const best = () => hot ||= !SITE ? Promise.resolve([]) : fetch('/api/book?best=1', { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : { items: [] }).then(j => j.items.map(b => ({ title: b.title, by: b.by, pub: b.pub, about: b.about, kind: b.kind, rank: b.rank, topics: [], from: b.from, pic: /^https:/.test(b.cover) ? b.cover : '', src: srcOf(b) }))).catch(() => { hot = null; return []; });
+let hot; const best = () => hot ||= !SITE ? Promise.resolve([]) : fetch('/api/book?best=1', { signal: AbortSignal.timeout(20000) }).then(r => r.ok ? r.json() : { items: [] }).then(j => j.items.map(b => ({ title: b.title, by: b.by, pub: b.pub, about: b.about, kind: b.kind, rank: b.rank, top: b.top, fresh: b.fresh, topics: [], from: b.from, pic: /^https:/.test(b.cover) ? b.cover : '', src: srcOf(b) }))).catch(() => { hot = null; return []; });
 // 책 소개가 필요할 때: 제목과 작가가 맞는 책의 소개와 출처. 없으면 null
 async function intro(title, by) { const last = flat(String(by || '').split(/[,\s]+/).filter(x => x && x !== '외').at(-1)); return (await search(title))?.find(x => x.about && flat(x.title).startsWith(flat(title)) && (last ? flat(x.by).includes(last) : flat(x.title) === flat(title))) || null; }
 // 표지만 필요할 때: 제목이 맞고 작가도 어긋나지 않는 책
@@ -52,11 +52,13 @@ const NEW = [
   ['트렌드 코리아 2027', '김난도 외', '미래의창, 2026년', '2027년 한국의 소비 흐름을 내다본 책이에요.', '경제·투자', B],
 ].map(([title, by, pub, about, g, url]) => ({ title, by, pub, about, g, kind: /소설|추리/.test(g) ? '소설' : g === '경제·투자' ? g : '인문·사회', topics: [], src: [{ url, title: '출간 기사' }] }));
 const fits = (g, kinds) => kinds.some(k => k === g || k === '한국 소설' && g === '한국 소설');
-const fresh = me => [...NEW].sort((a, b) => fits(b.g, me.kinds) - fits(a.g, me.kinds)).slice(0, 6);
+const MAX = 12;
+// 기사로 확인한 신작 다음에, YES24에서 최근 석 달 안에 나온 인기 책을 이어요
+const fresh = (me, hits = []) => { const by = (a, b) => fits(b.g || b.kind, me.kinds) - fits(a.g || a.kind, me.kinds); return [...[...NEW].sort(by), ...hits.filter(b => b.fresh && !NEW.some(n => flat(n.title) === flat(b.title))).sort(by)].slice(0, MAX); };
 // 좋아할 책: 읽었던 책과 고른 분야에서 하나씩 번갈아 뽑고, 왜 골랐는지 밝힙니다
-function likes(me) {
-  const pools = [...me.read.map(t => [talk.recommendOffline(t, me.read), `『${t}』와 분위기가 닮았어요`]), ...me.kinds.map(k => [[...talk.recommendOffline(k, me.read), ...NEW.filter(b => b.g === k)], `${k}, 좋아한다고 했어요`])].filter(p => p[0].length), out = [];
-  for (let i = 0; i < 8 && out.length < 6; i++) for (const [l, why] of pools) { const b = l[i]; if (b && out.length < 6 && !out.some(x => x.title === b.title) && !me.read.includes(b.title)) out.push({ title: b.title, by: b.by, why }); }
+function likes(me, hits = []) {
+  const pools = [...me.read.map(t => [talk.recommendOffline(t, me.read, MAX), `『${t}』와 분위기가 닮았어요`]), ...me.kinds.map(k => [[...talk.recommendOffline(k, me.read, MAX), ...NEW.filter(b => b.g === k), ...hits.filter(b => b.kind === k)], `${k}, 좋아한다고 했어요`])].filter(p => p[0].length), out = [];
+  for (let i = 0; i < 40 && out.length < MAX; i++) for (const [l, why] of pools) { const b = l[i]; if (b && out.length < MAX && !out.some(x => flat(x.title) === flat(b.title)) && !me.read.includes(b.title)) out.push({ title: b.title, by: b.by, why }); }
   return out.sort((a, b) => KO.includes(b.title) - KO.includes(a.title));
 }
 globalThis.bookdb = { search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
