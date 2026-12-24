@@ -20,9 +20,9 @@ body{background:var(--paper)}
 .nowbook small,.today small,.pickcard small{color:var(--soft)}.today .row button+button{background:var(--glass);color:var(--rose)}
 .foundlist button:not(.link){background:#ffffffb3;box-shadow:var(--edge)}
 /* 단추: 투명한 유리, 고른 것과 중요한 것은 세이지 */
-button:not(.link,.pet,.nowbook,.spine,.pageline,.peek,.backbtn,.ghost),.filebtn{border-color:#fff;background:var(--glass);box-shadow:var(--edge),0 4px 12px var(--sh);transition:transform .15s,box-shadow .15s}
+button:not(.link,.pet,.nowbook,.spine,.spine2,.pageline,.peek,.backbtn,.ghost),.filebtn{border-color:#fff;background:var(--glass);box-shadow:var(--edge),0 4px 12px var(--sh);transition:transform .15s,box-shadow .15s}
 button:not(.link,.pet,.spine):active{transform:scale(.98)}
-button.main,a.main,.send button,button[aria-pressed=true],.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--main)!important;color:var(--on)!important;border-color:#fff;box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px #ffffffd9,inset 0 -2px 5px var(--sh2),0 8px 18px var(--sh2)!important}
+button.main,a.main,.send button,button[aria-pressed=true]:not(.spine2,.day),.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--main)!important;color:var(--on)!important;border-color:#fff;box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px #ffffffd9,inset 0 -2px 5px var(--sh2),0 8px 18px var(--sh2)!important}
 a.main{border:1px solid #fff}button:disabled{opacity:.55}
 .covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
 input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px var(--rim),inset 0 2px 5px var(--sh)}
@@ -47,8 +47,8 @@ input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px so
 .hero.bare{background:none;color:var(--ink)}.hero.bare .acts .ghost{background:var(--glass);color:var(--rose);border-color:#fff;box-shadow:var(--edge)}.hero.bare .info>.by24{color:var(--soft);opacity:1}
 .peek{background:#ffffffe6;box-shadow:var(--edge),var(--drop)}
 /* 유리 단추: 위쪽엔 빛 한 줄, 아래쪽엔 안에서 번지는 색. 보통 단추는 살구색, 중요한 단추는 세이지 */
-button:not(.link,.pet,.peek,.ghost,.main,.cont,.round,[aria-pressed=true]),.filebtn{box-shadow:0 0 0 1px #ecc9ad80,inset 0 0 0 1px #ffffffcc,inset 0 2px 3px #fff,inset 0 -8px 12px -5px #f3d3b98c,0 6px 14px #b98a6424}
-button.main,a.main,.send button,button[aria-pressed=true]{background:linear-gradient(180deg,#a9cfb7 0%,#bcdac6 55%,#dcefe2 100%)!important;box-shadow:0 0 0 1px #8fbba099,inset 0 0 0 1px #ffffff99,inset 0 2px 3px #ffffffe6,inset 0 -8px 12px -5px #ffffffd9,0 10px 20px #3a6a5030!important}
+button:not(.link,.pet,.peek,.ghost,.spine2,.main,.cont,.round,[aria-pressed=true]),.filebtn{box-shadow:0 0 0 1px #ecc9ad80,inset 0 0 0 1px #ffffffcc,inset 0 2px 3px #fff,inset 0 -8px 12px -5px #f3d3b98c,0 6px 14px #b98a6424}
+button.main,a.main,.send button,button[aria-pressed=true]:not(.spine2,.day){background:linear-gradient(180deg,#a9cfb7 0%,#bcdac6 55%,#dcefe2 100%)!important;box-shadow:0 0 0 1px #8fbba099,inset 0 0 0 1px #ffffff99,inset 0 2px 3px #ffffffe6,inset 0 -8px 12px -5px #ffffffd9,0 10px 20px #3a6a5030!important}
 input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px #a8ccb5b3,inset 0 2px 4px #fff,inset 0 -8px 12px -6px #b3d6c066,0 6px 16px var(--sh)}
 /* 뒤가 비치는 판: 표지나 글이 뒤로 지나가는 자리에만 흐림을 써요 */
 .tabbar,.cont,.round,.dsheet,.feat .ft{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
@@ -68,3 +68,4 @@ input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px
 @media(prefers-reduced-transparency:reduce){:root{--glass:linear-gradient(#fff,#fff)}.tabbar,#sitenav,.web .phone,.mate,.me,.petsay{background-color:#fff!important}}
 /* 독서 기록 */
 .cal{border:1px solid #fff;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}.day.read{background:none!important;box-shadow:0 3px 8px #0003!important}.tcard{border:1px solid #fff;background:linear-gradient(150deg,#ffffffe0,#ffffffb8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 2px 3px #fff,0 10px 26px #0000001f}.timer{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}.logv input:not([type=checkbox]),.logv select{border:1px solid #fff;background:#ffffffa6;box-shadow:0 0 0 1px #a8ccb5b3,inset 0 2px 4px #fff}.logv .rack button{background:none!important;border:0!important;box-shadow:none!important}
+.libadd{border:1px solid #fff;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}

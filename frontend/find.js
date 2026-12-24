@@ -61,5 +61,7 @@ function likes(me, hits = []) {
   for (let i = 0; i < 40 && out.length < MAX; i++) for (const [l, why] of pools) { const b = l[i]; if (b && out.length < MAX && !out.some(x => flat(x.title) === flat(b.title)) && !me.read.includes(b.title)) out.push({ title: b.title, by: b.by, why }); }
   return out.sort((a, b) => KO.includes(b.title) - KO.includes(a.title));
 }
-globalThis.bookdb = { search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
+// YES24 표지 주소에서 같은 책의 책등 사진 주소
+const spineOf = u => { const m = /^https:\/\/image\.yes24\.com\/goods\/(\d+)\//.exec(u || ''); return m ? `https://image.yes24.com/goods/${m[1]}/SIDE/XL` : ''; };
+globalThis.bookdb = { spineOf, search, best, intro, cover, catalog, load, NEW, fresh, likes, SERVER, flat };
 }

@@ -145,3 +145,9 @@ test('독서 기록: 이어 읽은 날, 달력, 멈춘 시간은 빼고 세기',
   assert.equal(spent({ at: 0, ms: 90_000 }, 9e9), 90); assert.equal(spent({ at: 1000, ms: 60_000 }, 31_000), 90);
   assert.equal(clock(65), '01:05'); assert.equal(clock(3661), '1:01:01'); assert.equal(mins(75), '1시간 15분');
 });
+
+test('책등 사진은 YES24 표지일 때만, 같은 책 번호로', () => {
+  const { spineOf } = globalThis.bookdb;
+  assert.equal(spineOf('https://image.yes24.com/goods/176787/L'), 'https://image.yes24.com/goods/176787/SIDE/XL');
+  for (const u of ['', undefined, 'https://t1.daumcdn.net/lbook/image/1', 'https://image.yes24.com.evil.com/goods/1/L']) assert.equal(spineOf(u), '');
+});
