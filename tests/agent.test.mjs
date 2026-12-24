@@ -121,3 +121,10 @@ test('토론 독후감: 연결이 없으면 독자가 한 말만 순서대로 �
   const r = deep.essayOffline({ book: '데미안', msgs: [{ t: '다독이 질문' }, { me: 1, t: '첫 생각' }, { t: '되물음' }, { me: 1, t: '둘째 생각' }] });
   assert.equal(r.text, '첫 생각\n\n둘째 생각'); assert.ok(!r.text.includes('다독이'));
 });
+
+test('배경은 평면과 아이소메트릭으로 나눠 부탁하고, 장소 이름은 보내지 않는다', async () => {
+  await import('../frontend/places.js'); const { prompt, VIEW } = globalThis.places, p = { name: '비밀의 골목 카페' };
+  assert.deepEqual(Object.keys(VIEW), ['flat', 'iso']);
+  assert.match(prompt(p, 'webtoon', 'day', 'clear', 'iso'), /isometric/); assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', 'flat'), /isometric/);
+  for (const v of ['flat', 'iso']) assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', v), /비밀|카페/);
+});

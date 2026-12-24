@@ -2,9 +2,9 @@
 {
 const IMGS = 'assets/wuthering/';
 const PLACES = {
-  heights: { name: '워더링 하이츠', x: 112, y: 96, ch: 1, img: 'cube_heights.webp', text: '바람을 그대로 맞는 언덕 꼭대기의 돌집. 히스클리프가 살아요.', en: 'the chairs, high-backed, primitive structures, painted green', ko: '의자는 등받이가 높고 투박했으며 초록색으로 칠해져 있었다.' },
-  gate: { name: '저택 대문', x: 236, y: 232, ch: 3, img: 'cube_gate.webp', text: '황야가 끝나고 저택의 숲이 시작되는 곳. 여기서 저택까지 2마일(약 3.2km)이에요.', en: 'the whole hill-back was one billowy, white ocean', ko: '언덕 뒤편 전체가 물결치는 하얀 바다였다.' },
-  grange: { name: '스러시크로스 그레인지', x: 292, y: 330, ch: 1, img: 'cube_grange.webp', text: '언덕 아래의 저택. 록우드가 빌려 살아요. 언덕 위 집까지 걸어서 4마일(약 6.4km)이에요.', en: 'after a four-miles’ walk, arrived at Heathcliff’s garden-gate', ko: '4마일을 걸어 히스클리프네 정원 문 앞에 도착했다.' },
+  heights: { name: '워더링 하이츠', x: 112, y: 96, ch: 1, img: 'cube_heights.webp', flat: 'place_heights.jpg', text: '바람을 그대로 맞는 언덕 꼭대기의 돌집. 히스클리프가 살아요.', en: 'the chairs, high-backed, primitive structures, painted green', ko: '의자는 등받이가 높고 투박했으며 초록색으로 칠해져 있었다.' },
+  gate: { name: '저택 대문', x: 236, y: 232, ch: 3, img: 'cube_gate.webp', flat: 'place_gate.jpg', text: '황야가 끝나고 저택의 숲이 시작되는 곳. 여기서 저택까지 2마일(약 3.2km)이에요.', en: 'the whole hill-back was one billowy, white ocean', ko: '언덕 뒤편 전체가 물결치는 하얀 바다였다.' },
+  grange: { name: '스러시크로스 그레인지', x: 292, y: 330, ch: 1, img: 'cube_grange.webp', flat: 'place_grange.jpg', text: '언덕 아래의 저택. 록우드가 빌려 살아요. 언덕 위 집까지 걸어서 4마일(약 6.4km)이에요.', en: 'after a four-miles’ walk, arrived at Heathcliff’s garden-gate', ko: '4마일을 걸어 히스클리프네 정원 문 앞에 도착했다.' },
   gimmerton: { name: '기머턴 마을', x: 66, y: 300, ch: 5, text: '의사와 목사가 있는 가까운 마을이에요.' },
   liverpool: { name: '리버풀 쪽', x: 4, y: 176, ch: 4, hide: true },
 };

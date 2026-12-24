@@ -182,3 +182,6 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 /* 대화는 입력창 가까이에서 시작해요 */
 :is(#dadok,#pick,#talk)>:first-child{margin-top:auto}.hello #dadok>:first-child{margin-top:0}
 .hi{margin:auto;padding:12px;text-align:center}.hi img{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 25%}.hi p{margin-top:12px;font-size:17px;font-weight:700;line-height:1.55}.ddtools .row button{padding:0 6px;font-size:13.500px;white-space:nowrap;letter-spacing:-.02em}
+/* 배경 보는 방식 */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:26px;background:var(--blush);max-width:360px}.seg button{border:0;min-height:44px;padding:0 10px;font-size:15px;background:none}.seg button[aria-pressed=true]{background:var(--rose)}
+.placecard img.iso,.places .spot img.iso{width:min(100%,420px);margin:auto}.sights.flat img{border-radius:0}.noimg{padding:26px 18px;border:1px dashed var(--line);border-radius:18px;text-align:center;color:var(--soft);font-size:15px}

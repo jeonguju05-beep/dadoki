@@ -7,8 +7,11 @@ const KIND = [
 const kindOf = n => KIND.find(([, re]) => re.test(n.trim())) || ['pin', null, 'a quiet old town scenery'];
 const TIME = { day: ['낮', 'bright daylight'], dusk: ['노을', 'warm sunset light'], night: ['밤', 'night with moonlight and glowing windows'] }, SKY = { clear: ['맑음', 'clear sky'], rain: ['비', 'gentle rain, wet ground'], snow: ['눈', 'falling snow, snow covered'], fog: ['안개', 'soft fog'] };
 const LOOK = { webtoon: 'Korean webtoon background art, full color, clean lines', manga: 'Japanese manga background art, black and white, screentone', anime: 'Japanese anime background art, bright clear colors', photo: 'realistic landscape photo, natural light', semi: 'semi-realistic digital painting', film3d: '3D animated movie background, soft light' };
-const prompt = (p, style, time, sky) => [LOOK[style] || LOOK.semi, p.en || kindOf(p.name)[2], TIME[time][1], SKY[sky][1], 'wide establishing shot, scenery only, no people, no text'].join(', ');
-const url = (p, style, time, sky, seed) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt(p, style, time, sky))}?width=1088&height=832&seed=${seed}&model=flux`;
+// 보는 방식: 평면은 눈높이에서 본 풍경, 아이소메트릭은 비스듬히 위에서 내려다본 작은 모형
+const VIEW = { flat: ['평면 그림', 'src'], iso: ['아이소메트릭', 'iso'] };
+const prompt = (p, style, time, sky, view) => { const look = LOOK[style] || LOOK.semi, what = [p.en || kindOf(p.name)[2], TIME[time][1], SKY[sky][1]];
+  return (view === 'iso' ? [`isometric 3D diorama of ${what[0]}`, what[1], what[2], 'small square block floating base, high angle isometric camera, whole scene visible', look, 'isolated on a plain light cream background, scenery only, no people, no text'] : [look, ...what, 'wide establishing shot, scenery only, no people, no text']).join(', '); };
+const url = (p, style, time, sky, seed, view) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt(p, style, time, sky, view))}?width=${view === 'iso' ? 960 : 1088}&height=${view === 'iso' ? 960 : 832}&seed=${seed}&model=flux`;
 const box = (c, r, w = 34, h = 22) => `<path d="M${-w / 2} 0V${-h}H${w / 2}V0z" fill="${c}"/><path d="M${-w / 2 - 5} ${-h}L0 ${-h - 16} ${w / 2 + 5} ${-h}z" fill="${r}"/><path d="M-5 0V-11H5V0z" fill="#4d4640"/>`, lit = (x, y) => `<path d="M${x} ${y}h6v7h-6z" fill="#ffe0a0"/>`;
 const tree = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cy="2" rx="11" ry="3.500" fill="#2a3835" opacity=".16"/><path d="M-1.500 2V-8h3V2z" fill="#6d5b4a"/><circle cy="-15" r="10" fill="#6f9580"/><circle cx="-3.500" cy="-18" r="6" fill="#8bae97"/></g>`;
 const ICON = {
@@ -33,5 +36,5 @@ async function suggest(sample, { book, by, done }) {
 JSON 하나만: {"ok":true,"places":[{"name":"한국어 장소 이름 12자 이내","en":"그 장소의 겉모습을 영어 15단어 이내로. 고유명사와 사람은 빼고"}]}`, { ...(web ? { webSearch: true } : {}), cache: false }), r = live.parse(out.text);
   return r?.ok && Array.isArray(r.places) ? r.places.slice(0, 6).filter(p => p?.name).map(p => ({ name: String(p.name).slice(0, 20), en: make.clean(p.en).slice(0, 140) })) : [];
 }
-globalThis.places = { kindOf, svg, url, prompt, suggest, TIME, SKY, MAX: AT.length };
+globalThis.places = { kindOf, svg, url, prompt, suggest, TIME, SKY, VIEW, MAX: AT.length };
 }

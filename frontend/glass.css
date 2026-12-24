@@ -27,6 +27,7 @@ a.main{border:1px solid #fff}button:disabled{opacity:.55}
 .covers button,.rack button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
 input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px var(--rim),inset 0 2px 5px var(--sh)}
 ::placeholder{color:var(--soft);opacity:1}
+.seg{border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}.seg button:not([aria-pressed=true]){background:none!important;box-shadow:none!important}.places .spot img.iso,.placecard img.iso{border:0;box-shadow:none}
 /* 말풍선: 뒤가 비치는 유리. 위쪽 가장자리에 빛이 맺히고 아래로 갈수록 투명해져요 */
 .mate,.mate.owl,.me,.petsay,.petsay.dream{border:1px solid #ffffffe6;-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);color:var(--ink);font-weight:500}
 .mate,.mate.owl{background:linear-gradient(160deg,#ffffffb8 0%,#ffffff40 48%,#e6f0e880 100%);box-shadow:0 0 0 1px var(--rim),inset 0 1.500px 2px #fff,inset 0 -6px 12px #b3d6c02e,0 8px 20px var(--sh)}
