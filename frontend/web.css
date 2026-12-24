@@ -15,7 +15,7 @@
  .web .homev .petbox{width:min(100% - 40px,1100px);margin:14px auto 0}.web .ground{height:270px}.web .pet{width:250px;height:250px}.web .petsay{font-size:17px}
  .web .homev .scroll>header{padding-top:14px;text-align:center}.web .homev h1{font-size:46px;line-height:1.25;letter-spacing:-.05em}.web .homev h1 br{display:none}.web .homev .scroll>.send{width:min(100%,720px);padding-bottom:34px}.web .homev input{height:60px;font-size:18px;border-radius:30px;padding:0 26px}.web .homev .send button{min-height:60px;border-radius:30px;padding:0 32px}
  .web .homev h2{font-size:26px;letter-spacing:-.03em}.web .homev .found2,.web .homev .foundlist,.web .homev .nowbook{width:min(100% - 40px,720px);margin-inline:auto}
- .web .recrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;overflow:visible}.web .recrow .bk{width:auto}.web .recrow .bookcover{width:100%;height:auto;aspect-ratio:7/10}
+ .web .recrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;overflow:visible}.web .recrow .bk{width:auto}.web .recrow .bookcover{width:100%;height:auto;aspect-ratio:2/3}
  /* 첫인사 */
  .web .dadok.first header img{height:min(320px,38vh);object-fit:contain;background:#f6d3dd}.web .hello .answers{display:grid;grid-template-columns:repeat(4,1fr)}.web .hello .answers .main{grid-column:1/-1}
  /* 인물, 지도: 그림은 왼쪽, 설명은 오른쪽 */

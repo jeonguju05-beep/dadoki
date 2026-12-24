@@ -443,18 +443,18 @@ const FLOW = [['hello', '독서 취향 알려주기', '좋아하는 책, 독서 
 const VIEWS = { persona: personaView, essay: essayView, people: peopleView, review: reviewView, hello: helloView, dadok: dadokView, talk: talkView, pick: pickView, meet, book, read, world, shelf, note };
 // 실제 책 표지(YES24, 다음 책). 책 검색 API나 커넥터가 있을 때만 가져오고, 약관대로 출처와 상세 링크를 함께 보여줍니다
 const found24 = new Map();
-async function realCovers() {
-  for (const el of phone.querySelectorAll('[data-cover]:not([data-ok])')) {
+function realCovers() {
+  phone.querySelectorAll('[data-cover]:not([data-ok])').forEach(async el => {
     const { cover: t, by } = el.dataset, id = t + '|' + by; el.dataset.ok = 1;
     if (!found24.has(id)) found24.set(id, bookdb.cover(t, by).catch(() => null));
-    const o = await found24.get(id); if (!o || !el.isConnected) continue;
+    const o = await found24.get(id); if (!o || !el.isConnected) return;
     const img = new Image(); img.alt = t + ' 표지'; img.onload = () => {
       if (!el.isConnected) return; el.append(img); el.classList.add('real');
       const a = Object.assign(document.createElement('a'), { href: o.link, target: '_blank', rel: 'noopener noreferrer' }), list = el.closest('.covers');
       if (list) { let p = list.nextElementSibling; if (!p?.classList.contains('by24')) { p = document.createElement('p'); p.className = 'by24 pad'; p.textContent = `표지 제공 ${o.from}: `; list.after(p); } else p.append(' · '); a.textContent = t; p.append(a); }
       else { a.className = 'by24'; a.textContent = `표지 제공 ${o.from}`; if (!el.closest('button')) (el.nextElementSibling || el.parentElement).append(a); }
     }; img.src = o.cover;
-  }
+  });
 }
 let shown;
 function render() {

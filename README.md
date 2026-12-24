@@ -15,7 +15,7 @@
 
 `frontend`를 고친 뒤에는 `node tools/make-web.mjs`를 실행하세요. 제출용 폴더 `submit/dadoki-web`과 안드로이드 앱에 담는 화면도 함께 새로 만듭니다. GitHub에서 받은 직후에도 한 번 실행해야 안드로이드 앱에 오프라인 화면이 들어갑니다.
 
-**책 정보와 표지:** `YES24_API_KEY`(developers.yes24.com)나 `KAKAO_REST_API_KEY`(developers.kakao.com)를 Vercel 환경 변수나 `.env`에 적으면 책 검색 API와 MCP 서버가 책 정보와 표지를 가져옵니다. 키가 없으면 위키데이터 책 목록 4,154권과, Open Library에서 확인한 실제 표지 21권을 씁니다. **실제 키로는 아직 시험하지 않았습니다.**
+**책 정보와 표지:** `YES24_API_KEY`(developers.yes24.com)나 `KAKAO_REST_API_KEY`(developers.kakao.com)를 Vercel 환경 변수나 `.env`에 적으면 책 검색 API와 MCP 서버가 책 정보와 표지를 가져옵니다. 키가 없으면 위키데이터 책 목록 4,154권과, Open Library에서 확인한 실제 표지 21권을 씁니다. YES24는 실제 키로 확인했고, 카카오는 아직 시험하지 않았습니다.
 
 **여는 방법에 따라 다른 점:** claude.ai 링크에서만 Claude가 직접 답합니다. 웹사이트와 앱은 미리 준비한 답으로 동작합니다. `node server.mjs`로 열면 http://127.0.0.1:4180 에서 `.env`에 적은 그림 API(Gemini, GPT, Civitai, PixAI, fal.ai)로 인물을 그리고, 키가 없으면 무료 Pollinations로 그립니다. 인물은 **등장인물 구현하기**를 눌렀을 때만 그립니다.
 
