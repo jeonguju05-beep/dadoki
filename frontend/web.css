@@ -8,7 +8,7 @@
  .web[data-view=hello] #sitenav nav{visibility:hidden}
  .site{flex:1 1 0;min-height:0;height:auto;display:flex;justify-content:center}.web .phone{flex:1 1 0;min-width:0;max-width:none;margin:0;height:100%}.web .tabbar{display:none}
  /* 대화 화면: 가운데 대화, 오른쪽에 다독이가 한 일 */
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people]) .phone{flex:0 1 760px;border-inline:1px solid var(--line);background:#fff}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places]) .phone{flex:0 1 760px;border-inline:1px solid var(--line);background:#fff}
  .web .mate,.web .me{max-width:78%}.web .mate.recs{max-width:100%}.web .view>.send,.web .answers{padding-bottom:24px}
  /* 첫 화면 */
  .web .homev .scroll>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}
