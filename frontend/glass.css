@@ -1,0 +1,54 @@
+/* 다독이 웹사이트와 앱의 색과 질감: 맑은 바탕 위에 민트와 연분홍이 살짝 비치는 투명한 유리.
+   배치는 style.css와 web.css가 맡고, 여기서는 색, 테두리, 그림자만 바꿉니다. 발표자료(deck.html)에는 쓰지 않아요 */
+:root{--ink:#24403d;--soft:#566c69;--rose:#2b6f69;--acc:#9fd3cc;--blush:#e3f2ef;--paper:#faf7f3;--line:#cfe5e1;--peach:#bfe3dd;
+ --mint:linear-gradient(135deg,#8fcfc7,#b4e0da);--edge:0 0 0 1px #9fd0ca8c,inset 0 0 0 1px #ffffffb3,inset 0 2px 3px #fff,inset 0 -2px 4px #a9dcd547;
+ --glass:linear-gradient(145deg,#ffffffc7,#ffffff4d);--glow:radial-gradient(90% 80% at 88% 92%,#9ad8cfb8,#9ad8cf00 72%);--pink:radial-gradient(90% 80% at 90% 80%,#f6bcbeb0,#f6bcbe00 72%);
+ --drop:0 10px 26px #5f948d24,0 2px 5px #5f948d14}
+body{background:var(--paper)}
+/* 바탕은 색 없이 맑게. 색은 유리판 안에만 비쳐요 */
+.phone,.web{background:var(--paper)}
+@media(min-width:800px){.web .phone{background:none!important}}
+/* 유리판 */
+.found2,.foundlist,.nowbook,.today,.mind,.quote,.thought,.ready,.pickcard,.star.blank,.made article:not(:has(img)),.pagebar input,.bookmap{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}
+.found2,.foundlist,.today,.ready{background:var(--glow),var(--glass)}
+.nowbook,.pickcard,.star.blank{background:var(--pink),var(--glass);color:var(--ink)}
+.mind,.quote,.thought{background:var(--glass)}
+.found2,.foundlist,.nowbook,.today,.star{border-radius:28px}
+.nowbook small,.today small,.pickcard small{color:var(--soft)}.today .row button+button{background:var(--glass);color:var(--rose)}
+.foundlist button:not(.link){background:#ffffffb3;box-shadow:var(--edge)}
+/* 단추: 투명한 유리, 고른 것과 중요한 것은 민트 */
+button:not(.link,.pet,.nowbook,.spine,.pageline,.peek,.backbtn,.ghost),.filebtn{border-color:#fff;background:var(--glass);box-shadow:var(--edge),0 4px 12px #5f948d1f;transition:transform .15s,box-shadow .15s}
+button:not(.link,.pet,.spine):active{transform:scale(.98)}
+button.main,a.main,.send button,button[aria-pressed=true],.answers button[aria-pressed=true]:not(.main),.talk .chips [aria-pressed=true],.essaygo .main,.pickcard em{background:var(--mint)!important;color:#143b37!important;border-color:#fff;box-shadow:0 0 0 1px #7fc1b966,inset 0 1px 2px #ffffffd9,inset 0 -2px 5px #5fa79e3d,0 8px 18px #5fa79e40!important}
+a.main{border:1px solid #fff}button:disabled{opacity:.55}
+.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button{background:none!important;border:0!important;box-shadow:none!important}
+input[type=text],textarea,.homev input,.pagebar input,.essay input{border:1px solid #fff;background:#ffffffbf;box-shadow:0 0 0 1px #a9d6d08c,inset 0 2px 5px #5f948d1f}
+::placeholder{color:#5d7370;opacity:1}
+/* 말풍선 */
+.me{background:var(--mint);color:#143b37;border:1px solid #fff;box-shadow:0 0 0 1px #7fc1b94d,0 5px 14px #5fa79e2e}
+.mate,.mate.owl{background:var(--glass);border:1px solid #fff;box-shadow:var(--edge),0 5px 14px #5f948d1a}
+.persona .value{background:#ffffffb3}
+.petsay{background:var(--mint);color:#143b37;box-shadow:inset 0 1px 1px #fff,0 5px 14px #5fa79e33}.petsay.dream{background:#ffffffe6}.petsay.dream::after{background:#ffffffe6;box-shadow:-9px 9px 0 -1.500px #ffffffe6}
+/* 떠 있는 아래쪽 탭 */
+.tabbar{margin:0 12px 12px;padding:5px;border:1px solid #fff;border-radius:28px;background:linear-gradient(145deg,#ffffffe6,#ffffffa6);box-shadow:var(--edge),var(--drop)}
+.tabbar button{min-height:54px;border-radius:22px}.tabbar button[aria-pressed=true]{background:var(--mint)!important;color:#143b37!important;box-shadow:inset 0 1px 2px #ffffffd9,0 4px 10px #5fa79e33!important}
+/* 나머지 화면 */
+.dadok header{border-bottom-color:#ffffffcc}.chatbox,.sheet{background:linear-gradient(#fffdfb,var(--paper))}.prog{background:#ffffffb3}.prog i{background:var(--mint)}
+.shelf{background:none}.board{border-bottom:12px solid #ffffffb3;box-shadow:0 1px 0 #a9d6d099,0 10px 18px -8px #5f948d40}
+.board .spine:not(.first){border:1px solid #fff;color:var(--ink);box-shadow:var(--edge)}.board .spine:nth-child(1):not(.first){background:var(--mint)!important}.board .spine:nth-child(2){background:linear-gradient(135deg,#f3bfc0,#fadedc)!important}
+.note header{background:var(--glass);color:var(--ink);box-shadow:var(--drop)}.note header .link{color:var(--rose)}
+.noface{background:var(--pink),#ffffffb3}.rec{border-bottom-color:#ffffffcc}.bookcover{box-shadow:inset 6px 0 6px -4px #0005,0 10px 22px #4f7f7938}
+.star:not(.blank),.made article,.placecard img,.places .spot img{border:1px solid #fff;box-shadow:var(--edge),var(--drop)}
+/* 함께 읽기: 인물 그림이 있으면 그림이 배경, 없으면 밝은 유리 */
+.hero .acts button:not(.ghost){background:#ffffffe0}
+.hero.bare{background:none;color:var(--ink)}.hero.bare .acts .ghost{background:var(--glass);color:var(--rose);border-color:#fff;box-shadow:var(--edge)}.hero.bare .info>.by24{color:var(--soft);opacity:1}
+.peek{background:#ffffffe6;box-shadow:var(--edge),var(--drop)}
+@media(min-width:800px){
+ #sitenav{background:linear-gradient(145deg,#ffffff99,#ffffff4d);border-bottom-color:#fff;box-shadow:0 1px 0 #a9d6d066,0 8px 22px #5f948d14}
+ #sitenav nav{padding:4px;border-radius:26px;border:1px solid #fff;background:#ffffff80;box-shadow:var(--edge)}#sitenav nav button:hover{background:#ffffffb3!important}#sitenav nav [aria-pressed=true],#sitenav nav [aria-pressed=true]:hover{background:var(--mint)!important;color:#143b37!important;box-shadow:inset 0 1px 2px #ffffffd9,0 4px 10px #5fa79e33!important}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places]) .phone{margin:20px 0;height:calc(100% - 40px);border:1px solid #fff;border-radius:32px;background:linear-gradient(145deg,#ffffffa6,#ffffff40)!important;box-shadow:var(--edge),var(--drop)}
+ .web .home.found .sheet{padding:28px;border:1px solid #fff;border-radius:28px;background:var(--glow),var(--glass);box-shadow:var(--edge),var(--drop)}.web .home.found .pic{background:var(--pink),var(--glass);border:1px solid #fff;box-shadow:var(--edge),var(--drop)}.web .dadok.first header{padding-top:0}.web .dadok.first header img{background:#f6d3dd}.web #log>div,.web #log .hold{margin-bottom:8px;padding:10px 16px;border:1px solid #fff;border-radius:18px;background:var(--glass);color:var(--ink);box-shadow:var(--edge)}.web #log .hold b{color:var(--rose)}.web #log .q{padding:0 0 4px;border:0;background:none;box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+/* 투명도를 줄인 기기에서는 불투명한 판으로 */
+@media(prefers-reduced-transparency:reduce){:root{--glass:linear-gradient(#fff,#fff)}.tabbar,#sitenav,.web .phone{background-color:#fff!important}}
