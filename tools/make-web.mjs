@@ -32,7 +32,7 @@ ${scripts.join('\n')}
 // 내용이 바뀐 파일은 주소도 바뀌게 해서, 옛 파일과 새 파일이 섞이지 않아요
 const stamped = page.replace(/(href|src)="([\w-]+\.(?:css|js))"/g, (_, k, f) => `${k}="${f}?v=${createHash('sha1').update(read(at('frontend/' + f), 'utf8').replace(/\r/g, '')).digest('hex').slice(0, 8)}"`);
 write(at('frontend/index.html'), stamped);
-const files = ['index.html', 'style.css', 'web.css', 'glass.css', 'books.js', ...scripts.map(s => s.match(/src="([^"]+)/)[1]), ...['art', 'cast', 'cover', 'wuthering', 'dadok.jpg', 'dadok3d', 'library'].map(a => 'assets/' + a)];
+const files = ['index.html', 'style.css', 'web.css', 'glass.css', 'books.js', ...scripts.map(s => s.match(/src="([^"]+)/)[1]), ...['art', 'cast', 'cover', 'wuthering', 'dadok.jpg', 'dadok3d', 'library', 'room'].map(a => 'assets/' + a)];
 for (const dir of ['submit/dadoki-web/', 'android/app/src/main/assets/www/']) { const out = at(dir); rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true }); for (const f of files) cpSync(at('frontend/' + f), new URL(f, out), { recursive: true }); }
 write(at('submit/dadoki-web/읽어주세요.txt'), `다독이: 스스로 생각하는 독서를 돕는 AI 독서 에이전트
 
