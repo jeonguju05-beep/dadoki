@@ -80,12 +80,12 @@ def wing(i, out=0, fwd=0, tw=0): wings[i].rotation_euler = (rad(-fwd), rad((-1 i
 def look(x, z):
     for p in eyes: p.location.x = x; p.location.z = z
 def pose(t):  # t: 0~1 되풀이
-    a = 2 * pi * t; br = sin(a); lid(0); look(0, 0); wing(0); wing(1); root.rotation_euler = (0, 0, 0); root.location = (0, 0, 0); root.scale = (1, 1, 1); body.location = (0, 0, .22); body.rotation_euler = (0, 0, 0); head.rotation_euler = (0, 0, 0); show = WHAT == 'read'
+    a = 2 * pi * t * (-1 if WHAT == 'walk' else 1); br = sin(a); lid(0); look(0, 0); wing(0); wing(1); root.rotation_euler = (0, 0, 0); root.location = (0, 0, 0); root.scale = (1, 1, 1); body.location = (0, 0, .22); body.rotation_euler = (0, 0, 0); head.rotation_euler = (0, 0, 0); show = WHAT == 'read'
     for o in [book, *book.children_recursive]: o.hide_render = not show
     for i, f in enumerate(feet): f.location = ((1 if i else -1) * .33, -.12, .1); f.rotation_euler = (0, 0, 0)
     if WHAT == 'idle':
         body.scale = (1 - .008 * br, 1, 1 + .016 * br); head.rotation_euler = (0, rad(5 * sin(a)), rad(9 * sin(a))); look(.03 * sin(a), 0); wing(0, 3 + 3 * br); wing(1, 3 + 3 * br); lid(1 if .43 < t < .54 else 0)
-    elif WHAT == 'walk':
+    elif WHAT == 'walk':  # a가 거꾸로 흘러야 든 발은 앞으로, 디딘 발은 뒤로 가요
         root.rotation_euler = (0, 0, rad(52)); body.location.z = .22 + .05 * abs(sin(a)); body.rotation_euler = (rad(-4), rad(7 * sin(a)), rad(5 * cos(a))); head.rotation_euler = (rad(3), rad(-5 * sin(a)), rad(-4 * cos(a)))
         for i, f in enumerate(feet): p = a + pi * i; f.location.y = -.12 - .26 * cos(p); f.location.z = .1 + .17 * max(0, sin(p)); f.rotation_euler = (rad(-22 * max(0, sin(p))), 0, 0)
         wing(0, 10 + 8 * sin(2 * a)); wing(1, 10 + 8 * sin(2 * a))

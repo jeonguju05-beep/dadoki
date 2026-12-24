@@ -46,7 +46,7 @@ look(); mark();
     b.style.transform = `translateX(${px}px)`; say.style.transform = `translateX(${Math.max(0, Math.min(W - say.offsetWidth - 16, px + w / 2 - say.offsetWidth / 2))}px)`; };
   const go = (a, k, t = '') => { act = a; f = 0; left = k; say.textContent = t; say.hidden = !t; if (a === 'walk') dir = k < x ? -1 : 1; };
   const step = () => { f = (f + 1) % ACT[act][0];
-    if (act === 'walk') { x += dir * b.offsetWidth * .02 / Math.max(80, box.clientWidth - b.offsetWidth); if ((left - x) * dir <= 0) { x = left; next(); } } else if (!f && --left <= 0) next();
+    if (act === 'walk') { x += dir * b.offsetWidth * stride((f + 11) % 12) / Math.max(80, box.clientWidth - b.offsetWidth); if ((left - x) * dir <= 0) { x = left; next(); } } else if (!f && --left <= 0) next();
     draw(); timer = setTimeout(step, ACT[act][1]); };
   const next = () => { n = (n + 1) % PLAN.length; go(...PLAN[n]); };
   b.onclick = () => { if (act === 'walk') n = (n + PLAN.length - 1) % PLAN.length; go('hop', 2, '고마워요!'); draw(); };

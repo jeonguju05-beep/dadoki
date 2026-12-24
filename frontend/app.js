@@ -80,8 +80,10 @@ const petDraw = () => { const p = phone.querySelector('.pet'); if (!p) return; c
   i.style.cssText = `background-image:url(assets/dadok3d/${pet.act}.webp);background-size:400% ${rows * 100}%;background-position:${pet.f % 4 / 3 * 100}% ${Math.floor(pet.f / 4) / (rows - 1) * 100}%;transform:scale(var(--grow))${pet.act === 'walk' && pet.dir < 0 ? ' scaleX(-1)' : ''}`;
   p.style.transform = `translateX(${x}px)`; if (b.textContent !== pet.say) b.textContent = pet.say; b.hidden = !pet.say; b.classList.toggle('dream', pet.act === 'think'); b.style.transform = `translateX(${Math.max(0, Math.min(W - b.offsetWidth, x + p.offsetWidth / 2 - b.offsetWidth / 2))}px)`; };
 const petAct = (act, left) => { const L = PETDO[act][2]; Object.assign(pet, { act, left, f: 0, say: L[pet.n++ % L.length] }); if (act === 'walk') pet.dir = pet.x > .85 ? -1 : pet.x < .15 ? 1 : Math.random() < .5 ? -1 : 1; petDraw(); };
+// 걸을 때 몸은 땅을 디딘 발이 밀어낸 만큼만 나아가요(발이 미끄러지지 않게). 값은 dadok.py의 보폭 .26 × sin52° ÷ 화면 너비
+globalThis.stride = f => .0477 * Math.abs(Math.cos(Math.PI * f / 6) - Math.cos(Math.PI * (f + 1) / 6));
 const petStep = () => { const p = phone.querySelector('.pet'); if (document.hidden || !p) return setTimeout(petStep, 500); if (still.matches) return petDraw();
-  if (pet.act === 'walk') { pet.x += pet.dir * 3.4 / Math.max(160, p.parentElement.clientWidth - p.offsetWidth); if (pet.x <= 0 || pet.x >= 1) { pet.x = Math.max(0, Math.min(1, pet.x)); pet.dir *= -1; } }
+  if (pet.act === 'walk') { pet.x += pet.dir * stride(pet.f) * p.offsetWidth * parseFloat(p.style.getPropertyValue('--grow')) / Math.max(1, p.parentElement.clientWidth - p.offsetWidth); if (pet.x <= 0 || pet.x >= 1) { pet.x = Math.max(0, Math.min(1, pet.x)); pet.dir *= -1; } }
   if (++pet.f >= PETDO[pet.act][0]) { pet.f = 0; if (--pet.left <= 0) pet.act === 'walk' ? petAct(['think', 'read', 'idle'][pet.turn = ((pet.turn ?? -1) + 1) % 3], 2) : petAct('walk', 3 + Math.floor(Math.random() * 3)); }
   petDraw(); setTimeout(petStep, PETDO[pet.act][1]); };
 const petPat = p => { petAct('hop', 2); for (let i = 0; i < 3; i++) { const h = document.createElement('i'); h.className = 'heart'; h.textContent = '♥'; h.style.cssText = `left:${32 + i * 16}%;animation-delay:${i * .15}s`; p.append(h); setTimeout(() => h.remove(), 1500); } };
