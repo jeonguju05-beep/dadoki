@@ -35,3 +35,18 @@ look(); mark();
 { const z = document.getElementById('zoom'), open = f => { const i = f.querySelector('img'); Object.assign(z.querySelector('img'), { src: i.src, alt: i.alt }); z.querySelector('p').textContent = f.querySelector('figcaption').innerText.replace(/\n/g, ' '); z.showModal(); };
   document.querySelectorAll('.why .ph').forEach(f => { f.onclick = () => open(f); f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } }; });
   z.onclick = () => z.close(); }
+
+// 시연: 사이트와 모바일 앱을 장 안에서 바로 씁니다. 가까이 왔을 때 한 번만 불러와요
+{ const demo = document.getElementById('demo'), views = [...demo.querySelectorAll('.live')], mine = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$|\.vercel\.app$/.test(location.hostname);
+  const APP = 'https://claude.ai/artifact/RdiYjDeDbC2igmQr197MMK'; // claude.ai에서 열면 Claude가 답하는 다독이를 넣어요
+  const fit = v => { const i = v.querySelector('.in'); if (!i || !v.clientWidth) return; const w = +v.dataset.w, k = v.clientWidth / w; i.style.cssText = `width:${w}px;height:${v.clientHeight / k}px;transform:scale(${k})`; };
+  const sizes = new ResizeObserver(l => l.forEach(x => fit(x.target)));
+  const start = async v => {
+    const i = document.createElement('div'); i.className = 'in';
+    if (mine) { const f = document.createElement('iframe'); f.title = v.dataset.app === 'phone' ? '다독이 모바일 앱' : '다독이 웹사이트'; f.src = (location.protocol === 'file:' ? 'index.html' : './') + (v.dataset.app === 'phone' ? '?in=phone' : ''); f.onload = () => { v.querySelector('img')?.remove(); try { if (f.contentDocument.getElementById('reset')) document.getElementById('again').hidden = false; } catch {} }; i.append(f); }
+    else { const embed = await window.claude?.use?.('embed').catch(() => null); if (!embed?.render) return; v.querySelector('img')?.remove(); v.append(i); fit(v); sizes.observe(v); embed.render(i, { server: 'Artifacts', tool: 'render_artifact', input: { slug: APP }, theme: 'light' }); return; }
+    v.append(i); fit(v); sizes.observe(v);
+  };
+  new IntersectionObserver((l, me) => { if (l.some(x => x.isIntersecting)) { me.disconnect(); views.filter(v => v.clientWidth).forEach(start); } }, { root: document.getElementById('deck'), rootMargin: '100% 0px' }).observe(demo);
+  document.getElementById('again').onclick = () => views.forEach(v => { try { v.querySelector('iframe').contentDocument.getElementById('reset').click(); } catch {} });
+  const clock = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: false }); clock(); setInterval(clock, 20000); }
