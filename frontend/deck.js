@@ -36,21 +36,6 @@ look(); mark();
   document.querySelectorAll('.why .ph').forEach(f => { f.onclick = () => open(f); f.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } }; });
   z.onclick = () => z.close(); }
 
-// 시연: 사이트와 모바일 앱을 장 안에서 바로 씁니다. 가까이 왔을 때 한 번만 불러와요
-{ const demo = document.getElementById('demo'), views = [...demo.querySelectorAll('.live')], mine = location.protocol === 'file:' || /^(127\.0\.0\.1|localhost)$|\.vercel\.app$/.test(location.hostname);
-  const APP = 'https://claude.ai/artifact/RdiYjDeDbC2igmQr197MMK'; // claude.ai에서 열면 Claude가 답하는 다독이를 넣어요
-  const fit = v => { const i = v.querySelector('.in'); if (!i || !v.clientWidth) return; const w = +v.dataset.w, k = v.clientWidth / w; i.style.cssText = `width:${w}px;height:${v.clientHeight / k}px;transform:scale(${k})`; };
-  const sizes = new ResizeObserver(l => l.forEach(x => fit(x.target)));
-  const start = async v => {
-    const i = document.createElement('div'); i.className = 'in';
-    if (mine) { const f = document.createElement('iframe'); f.title = v.dataset.app === 'phone' ? '다독이 모바일 앱' : '다독이 웹사이트'; f.src = (location.protocol === 'file:' ? 'index.html' : './') + (v.dataset.app === 'phone' ? '?in=phone' : ''); f.onload = () => { v.querySelector('img')?.remove(); try { if (f.contentDocument.getElementById('reset')) document.getElementById('again').hidden = false; } catch {} }; i.append(f); }
-    else { const embed = await window.claude?.use?.('embed').catch(() => null); if (!embed?.render) return; v.querySelector('img')?.remove(); v.append(i); fit(v); sizes.observe(v); embed.render(i, { server: 'Artifacts', tool: 'render_artifact', input: { slug: APP }, theme: 'light' }); return; }
-    v.append(i); fit(v); sizes.observe(v);
-  };
-  new IntersectionObserver((l, me) => { if (l.some(x => x.isIntersecting)) { me.disconnect(); views.filter(v => v.clientWidth).forEach(start); } }, { root: matchMedia('(min-width:1000px)').matches ? document.getElementById('deck') : null, rootMargin: '100% 0px' }).observe(demo);
-  document.getElementById('again').onclick = () => views.forEach(v => { try { v.querySelector('iframe').contentDocument.getElementById('reset').click(); } catch {} });
-  const clock = () => document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit', hour12: false }); clock(); setInterval(clock, 20000); }
-
 // 마지막 장: 3D 다독이가 걸어 들어와 책을 읽고, 생각하고, 인사해요. 그 장이 보일 때만 움직입니다
 { const box = document.getElementById('owl'), b = box.querySelector('button'), im = box.querySelector('.owlim'), say = box.querySelector('.owlsay'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ACT = { walk: [12, 70], read: [24, 115], think: [20, 115], idle: [20, 105], hop: [12, 60] }; // 장 수, 한 장의 시간(ms)
@@ -68,3 +53,6 @@ look(); mark();
   for (const k in ACT) new Image().src = `assets/dadok3d/${k}.webp`;
   if (still) { x = .5; go('idle', 1, PLAN[1][2]); draw(); addEventListener('resize', draw); }
   else new IntersectionObserver(l => { clearTimeout(timer); if (l.at(-1).isIntersecting) { n = 0; x = innerWidth >= 1000 ? 1.6 : 1.1; go(...PLAN[0]); draw(); timer = setTimeout(step, 400); } }, { threshold: .3 }).observe(box); }
+
+// 시연: 폰 위에서 휠을 굴려도 발표가 다음 장으로 넘어가지 않게
+document.getElementById('device').addEventListener('wheel', e => { if (innerWidth < 1000) return; for (let n = e.target; n && n.id !== 'device'; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return; e.preventDefault(); }, { passive: false });

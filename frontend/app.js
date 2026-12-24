@@ -1,5 +1,5 @@
 {
-const $ = s => document.querySelector(s), phone = $('#phone'), KEY = 'reading-mate-demo-v1' + (/[?&]in=phone\b/.test(location.search) ? '-phone' : ''), DIR = 'assets/wuthering/';
+const $ = s => document.querySelector(s), phone = $('#phone'), KEY = 'reading-mate-demo-v1', DIR = 'assets/wuthering/';
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const fresh = () => ({ view: 'hello', me: { step: 0, name: '', stuck: [], kinds: [], style: [], read: [], mins: 0, goal: 0, done: false }, find: null, dd: { step: 'book', msgs: [] }, thoughts: [], q: '', mins: 30, ch: 1, page: 0, total: 0, pageForm: false, pageErr: '', who: 'heath', sess: null, confirm: false, notice: '', chat: [], shelf: null, tab: '지도', scene: 0, step: 0, place: '', person: 'heath', noteTab: 'ask', pick: [0, 0, 0], a: ['', '', ''], text: '', saved: false, made: null, open: false, picked: false, meet: '', art: {}, opt: { style: 'webtoon' }, seed: 7, talkBook: '', talks: {}, deep: {}, side: 'pro', done: {}, rc: null, rev: null, essay: null, ps: null, pchats: {}, reviews: [], mine: [], mk: null, v: 3 });
 let S = fresh(), busy = false, wake = null, slide = false;
@@ -532,6 +532,4 @@ addEventListener('resize', fit); fit();
 if (S.sess && S.sess.mode !== 'open' && !document.hidden) resume();
 idleLog(); render();
 if (S.view === 'hello' && !S.me.step || S.view === 'book' && !S.picked) goHome(true);
-// 발표 안에 넣었을 때: 앱 위에서 휠을 굴려도 발표가 다음 장으로 넘어가지 않게
-if (window !== window.top) addEventListener('wheel', e => { for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (e.deltaY > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return; e.preventDefault(); }, { passive: false });
 }
