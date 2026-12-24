@@ -8,7 +8,7 @@
  .web[data-view=hello] #sitenav nav{visibility:hidden}
  .site{flex:1 1 0;min-height:0;height:auto;display:flex;justify-content:center}.web .phone{flex:1 1 0;min-width:0;max-width:none;margin:0;height:100%}.web .tabbar{display:none}
  /* 대화 화면: 가운데 대화, 오른쪽에 다독이가 한 일 */
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places]) .phone{flex:0 1 760px;border-inline:1px solid var(--line);background:#fff}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places],[data-view=log]) .phone{flex:0 1 760px;border-inline:1px solid var(--line);background:#fff}
  .web .mate,.web .me{max-width:78%}.web .mate.recs{max-width:100%}.web .view>.send,.web .answers{padding-bottom:24px}
  /* 첫 화면 */
  .web .homev .scroll>*{width:min(100%,calc(var(--w) + 40px));margin-inline:auto}
@@ -47,9 +47,9 @@
 }
 @media(min-width:1080px){
  /* 대화 화면: 왼쪽에 책과 다독이가 한 일, 오른쪽에 넓은 대화 */
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .site{gap:24px;padding:0 28px}
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .rail{display:flex;flex-direction:column;gap:18px;order:-1;flex:0 0 320px;padding:20px 0;overflow:auto;scrollbar-width:none}
- .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places]) .phone{flex:0 1 800px}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places],[data-view=log]) .site{gap:24px;padding:0 28px}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places],[data-view=log]) .rail{display:flex;flex-direction:column;gap:18px;order:-1;flex:0 0 320px;padding:20px 0;overflow:auto;scrollbar-width:none}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=people],[data-view=places],[data-view=log]) .phone{flex:0 1 800px}
  .rail section,.rail .log{display:block;max-width:none;padding:20px;border-radius:28px}.rail #side{display:grid;gap:18px}.rail h2{font-size:19px;margin-bottom:8px}.rail section p{font-size:15px;line-height:1.6}.rail section>button:not(.mini3){margin-top:14px;width:100%}
  .rail .sbook>.bookcover{width:150px;height:225px;margin:0 auto 16px}.rail .sbook h2{margin-bottom:2px}.rail .about{margin-top:10px;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}.rail .said{margin-top:12px}.rail .said b{color:var(--rose)}
  .tagsv{display:flex;flex-wrap:wrap;gap:8px}.tagsv span{padding:4px 14px;border-radius:16px;background:var(--blush);font-size:15px}.mini3{display:flex;align-items:center;gap:14px;width:100%;margin-top:8px;padding:8px;border-radius:18px;text-align:left;font-weight:400;font-size:14px;line-height:1.45}.mini3 .mini{width:52px;height:76px;padding:7px 4px}.mini3 .mini b{font-size:10px}.mini3 span>b{display:block;font-size:15px}
@@ -68,3 +68,5 @@
 @media(min-width:800px) and (max-width:1079px){
  #sitenav nav button{padding:0 13px;font-size:15px}.web .detail .scroll{grid-template-columns:300px minmax(0,1fr)}.web .dhero .bookcover{width:200px;height:300px;margin-left:-100px;top:calc(50% - 150px)}.web .dsheet{padding:36px 32px}.web .dsheet h1{font-size:30px}.web .feat{grid-auto-columns:calc((100% - 20px)/2)}.web .ranks{grid-auto-columns:calc((100% - 18px)/2)}.web .homev .recrow{grid-auto-columns:calc((100% - 66px)/4)}
 }
+@media(min-width:800px){.web .diary{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:32px;padding-bottom:34px}.web .cal{padding:18px}.web .records{grid-template-columns:repeat(3,minmax(0,1fr))}.web .logv .rack{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:800px) and (max-width:1079px){.web .diary{grid-template-columns:1fr 1fr}.web .records{grid-template-columns:1fr 1fr}}

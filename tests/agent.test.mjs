@@ -135,3 +135,13 @@ test('신작과 좋아할 책은 12권까지, 같은 책은 한 번만', async (
   for (const l of [fresh(me, hits), likes(me, hits)]) { assert.equal(l.length, 12); assert.equal(new Set(l.map(b => b.title)).size, 12); }
   assert.equal(fresh(me).length, NEW.length); assert.ok(!likes(me, hits).some(b => b.title === '데미안'));
 });
+
+test('독서 기록: 이어 읽은 날, 달력, 멈춘 시간은 빼고 세기', async () => {
+  await import('../frontend/log.js'); const { streak, month, spent, clock, mins } = globalThis.logs;
+  assert.equal(streak(['2026-12-31', '2027-01-01', '2027-01-02'], '2027-01-02'), 3);
+  assert.equal(streak(['2026-12-31', '2027-01-01'], '2027-01-02'), 2); // 오늘은 아직
+  assert.equal(streak(['2026-12-30'], '2027-01-02'), 0);
+  const m = month(-1, new Date(2027, 0, 31)); assert.equal(m.id, '2026-12'); assert.equal(m.cells.filter(Boolean).length, 31); assert.equal(m.cells.indexOf('2026-12-01'), 2); // 화요일
+  assert.equal(spent({ at: 0, ms: 90_000 }, 9e9), 90); assert.equal(spent({ at: 1000, ms: 60_000 }, 31_000), 90);
+  assert.equal(clock(65), '01:05'); assert.equal(clock(3661), '1:01:01'); assert.equal(mins(75), '1시간 15분');
+});

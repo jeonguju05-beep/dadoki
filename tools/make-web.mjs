@@ -2,7 +2,7 @@
 // 실행: node tools/make-web.mjs
 import { readFileSync as read, writeFileSync as write, cpSync, mkdirSync, rmSync } from 'node:fs';
 const root = new URL('../', import.meta.url), at = p => new URL(p, root), html = read(at('frontend/deck.html'), 'utf8');
-const fonts = html.match(/<link rel="stylesheet" href="https:[^>]*>/)?.[0], scripts = ['book', 'agent', 'find', 'cast', 'map', 'room', 'live', 'talk', 'dadok', 'deep', 'make', 'persona', 'places', 'app'].map(s => `<script src="${s}.js"></script>`);
+const fonts = html.match(/<link rel="stylesheet" href="https:[^>]*>/)?.[0], scripts = ['book', 'agent', 'find', 'cast', 'map', 'room', 'live', 'talk', 'dadok', 'deep', 'make', 'persona', 'places', 'log', 'app'].map(s => `<script src="${s}.js"></script>`);
 if (!fonts) throw Error('deck.html에서 필요한 부분을 찾지 못했어요');
 const page = `<!DOCTYPE html>
 <html lang="ko">
