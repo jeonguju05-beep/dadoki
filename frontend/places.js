@@ -1,7 +1,7 @@
 // 어떤 책이든: 읽으며 만난 장소를 적으면 지도가 되고, 장소마다 배경을 그립니다. 그림 서비스에는 책 제목과 장소 이름을 보내지 않습니다
 {
 const KIND = [
-  ['sea', /바다|해변|항구|부두|섬|배$/, 'a seaside with waves and a small harbor'], ['wood', /숲|정원|공원|들판|밭|황야|언덕/, 'a quiet green forest path with old trees'], ['hill', /산|고개|절벽|계곡/, 'a mountain landscape with a winding path'], ['water', /강|호수|다리|개울|냇가|연못/, 'a calm river with a stone bridge'],
+  ['sea', /바다|바닷|해변|해안|포구|항구|부두|섬|배$/, 'a seaside with waves and a small harbor'], ['wood', /숲|정원|공원|들판|밭|황야|언덕/, 'a quiet green forest path with old trees'], ['hill', /산|고개|절벽|계곡/, 'a mountain landscape with a winding path'], ['water', /강|호수|다리|개울|냇가|연못/, 'a calm river with a stone bridge'],
   ['castle', /성$|성곽|궁|저택|별장|대저택/, 'a grand old mansion with tall windows'], ['hall', /극장|공연장|음악회|연주회|미술관|박물관|교회|성당|절$/, 'an elegant concert hall building with columns'], ['shop', /카페|식당|술집|가게|시장|상점|서점|백화점/, 'a cozy cafe on a street corner'], ['school', /학교|교실|대학|도서관|기숙사/, 'an old school building with a yard'],
   ['train', /역$|기차|공항|정류장|지하철/, 'a train station platform'], ['work', /회사|사무실|병원|법원|경찰|공장|수용소|감옥/, 'a large plain office building'], ['street', /거리|길$|골목|도시|시내|광장|마을|동네/, 'an old town street with small houses'], ['home', /집|방$|아파트|하숙|농장|오두막|주막/, 'a cozy lived-in house']];
 const kindOf = n => KIND.find(([, re]) => re.test(n.trim())) || ['pin', null, 'a quiet old town scenery'];
@@ -9,6 +9,8 @@ const TIME = { day: ['낮', 'bright daylight'], dusk: ['노을', 'warm sunset li
 const LOOK = { webtoon: 'Korean webtoon background art, full color, clean lines', manga: 'Japanese manga background art, black and white, screentone', anime: 'Japanese anime background art, bright clear colors', photo: 'realistic landscape photo, natural light', semi: 'semi-realistic digital painting', film3d: '3D animated movie background, soft light' };
 // 보는 방식: 평면은 눈높이에서 본 풍경, 아이소메트릭은 비스듬히 위에서 내려다본 작은 모형
 const VIEW = { flat: ['평면 그림', 'src'], iso: ['아이소메트릭', 'iso'] };
+// 다독이의 추천: 탁 트인 자연은 분위기가 사는 평면, 건물과 거리는 구조가 보이는 아이소메트릭
+const best = p => ['sea', 'wood', 'hill', 'water', 'pin'].includes(kindOf(p.name)[0]) ? ['flat', '풍경이 넓게 펼쳐져서 그곳의 분위기가 잘 느껴져요.'] : ['iso', '위에서 내려다봐서 어디에 무엇이 있는지 한눈에 보여요.'];
 const prompt = (p, style, time, sky, view) => { const look = LOOK[style] || LOOK.semi, what = [p.en || kindOf(p.name)[2], TIME[time][1], SKY[sky][1]];
   return (view === 'iso' ? [`isometric 3D diorama of ${what[0]}`, what[1], what[2], 'small square block floating base, high angle isometric camera, whole scene visible', look, 'isolated on a plain light cream background, scenery only, no people, no text'] : [look, ...what, 'wide establishing shot, scenery only, no people, no text']).join(', '); };
 const url = (p, style, time, sky, seed, view) => `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt(p, style, time, sky, view))}?width=${view === 'iso' ? 960 : 1088}&height=${view === 'iso' ? 960 : 832}&seed=${seed}&model=flux`;
@@ -36,5 +38,5 @@ async function suggest(sample, { book, by, done }) {
 JSON 하나만: {"ok":true,"places":[{"name":"한국어 장소 이름 12자 이내","en":"그 장소의 겉모습을 영어 15단어 이내로. 고유명사와 사람은 빼고"}]}`, { ...(web ? { webSearch: true } : {}), cache: false }), r = live.parse(out.text);
   return r?.ok && Array.isArray(r.places) ? r.places.slice(0, 6).filter(p => p?.name).map(p => ({ name: String(p.name).slice(0, 20), en: make.clean(p.en).slice(0, 140) })) : [];
 }
-globalThis.places = { kindOf, svg, url, prompt, suggest, TIME, SKY, VIEW, MAX: AT.length };
+globalThis.places = { kindOf, svg, url, prompt, suggest, TIME, SKY, VIEW, best, MAX: AT.length };
 }

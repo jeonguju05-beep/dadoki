@@ -185,3 +185,4 @@ a.main{display:flex;align-items:center;justify-content:center;min-height:54px;bo
 /* 배경 보는 방식 */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:26px;background:var(--blush);max-width:360px}.seg button{border:0;min-height:44px;padding:0 10px;font-size:15px;background:none}.seg button[aria-pressed=true]{background:var(--rose)}
 .placecard img.iso,.places .spot img.iso{width:min(100%,420px);margin:auto}.sights.flat img{border-radius:0}.noimg{padding:26px 18px;border:1px dashed var(--line);border-radius:18px;text-align:center;color:var(--soft);font-size:15px}
+.viewpick p{margin-top:10px;line-height:1.55}.viewpick p b{color:var(--rose)}.viewpick .link{min-height:32px;font-size:14px}.seg em{margin-left:6px;padding:2px 8px;border-radius:10px;background:var(--rose);color:#fff;font-size:12px;font-style:normal;font-weight:700}.seg button[aria-pressed=true] em{background:#fff;color:var(--rose)}

@@ -123,8 +123,8 @@ test('토론 독후감: 연결이 없으면 독자가 한 말만 순서대로 �
 });
 
 test('배경은 평면과 아이소메트릭으로 나눠 부탁하고, 장소 이름은 보내지 않는다', async () => {
-  await import('../frontend/places.js'); const { prompt, VIEW } = globalThis.places, p = { name: '비밀의 골목 카페' };
-  assert.deepEqual(Object.keys(VIEW), ['flat', 'iso']);
+  await import('../frontend/places.js'); const { prompt, VIEW, best } = globalThis.places, p = { name: '비밀의 골목 카페' };
+  assert.deepEqual(Object.keys(VIEW), ['flat', 'iso']); assert.deepEqual(['바닷가 마을', '하숙집', '학교'].map(name => best({ name })[0]), ['flat', 'iso', 'iso']);
   assert.match(prompt(p, 'webtoon', 'day', 'clear', 'iso'), /isometric/); assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', 'flat'), /isometric/);
   for (const v of ['flat', 'iso']) assert.doesNotMatch(prompt(p, 'webtoon', 'day', 'clear', v), /비밀|카페/);
 });
