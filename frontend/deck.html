@@ -5,6 +5,14 @@
 <title>다독이 발표</title>
 <meta name="claude:search" content="다독이 발표 자료. 표지, 목차, 기획 의도, 이용 흐름, 작동 방식, 시연, 차별점, 트러블슈팅을 스크롤로 내려가며 보는 발표 화면입니다. 시연 장에는 직접 눌러 쓰는 안드로이드 폰 화면이 있고, 책을 골라 타이머를 켜고 독서 친구에게 질문할 수 있습니다.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// 다른 사이트의 작은 창 안에서 열리면, 넓은 화면으로 그린 뒤 창 크기에 맞춰 줄입니다
+if (window !== window.top && /(^|\.)vercel\.app$|^127\.0\.0\.1$/.test(location.hostname) && !/view=big/.test(location.search) && innerWidth >= 480 && innerWidth < 1300) {
+  window.stop(); document.documentElement.innerHTML = '<body style="margin:0;overflow:hidden;background:#e3ddd1"><iframe title="다독이 발표" allowfullscreen style="position:absolute;left:0;top:0;border:0;width:1440px;transform-origin:0 0"></iframe></body>';
+  const f = document.querySelector('iframe'), fit = () => { const k = innerWidth / 1440; f.style.height = innerHeight / k + 'px'; f.style.transform = 'scale(' + k + ')'; };
+  fit(); addEventListener('resize', fit); addEventListener('focus', () => f.focus()); f.src = location.pathname + '?view=big';
+}
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Jua&family=Gothic+A1:wght@500;700;900&family=Gowun+Batang:wght@700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="deck.css">

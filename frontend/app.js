@@ -182,7 +182,8 @@ const PEOPLE = { heath: { name: '히스클리프', role: '워더링 하이츠의
 const castCards = (list, on) => { const cur = list.find(p => p.id === on) || list[0], busyNow = drawing === cur.id; return `<article class="star ${cur.src ? '' : 'blank'} ${busyNow ? 'busy' : ''}">${cur.src ? `<img src="${cur.src}" alt="${cur.name} 상상화">` : cover('폭풍의 언덕', 'big')}<div><small>${cur.role}</small><h2>${cur.name}</h2><p>${busyNow ? '원문 묘사를 떠올리며 그리는 중이에요…' : cur.who}</p></div></article><div class="castrow">${list.map(p => `<button data-person="${p.id}" aria-pressed="${p === cur}">${p.src ? `<img src="${p.src}" alt="">` : `<i class="noface">${p.name[0]}</i>`}<span>${p.name}</span></button>`).join('')}</div><div class="pad stack"><button data-draw="${cur.id}" ${drawing ? 'disabled' : ''}>${busyNow ? '그리는 중…' : cur.src ? '다시 하기' : '등장인물 구현하기'}</button>${drawMsg ? `<p class="small" role="status">${drawMsg}</p>` : ''}<button class="main" data-talkid="${cur.id}">${cur.name}${josa(cur.name) === '을' ? '과' : '와'} 대화해보기</button>${cite(cur)}</div>`; };
 const cover = (t, cls = '') => plainCover(t, CAST[t]?.by || '', cls); // 실제 표지는 realCovers가 붙여요
 // 등장인물 구현하기: 파일로 열면 새로 그리고, 링크로 열면 미리 만든 그림을 보여줍니다
-const LIMIT = 46000; let drawing = '', drawMsg = '', lastDraw = +(localStorage.getItem('reading-mate-draw') || 0);
+const LIMIT = 46000; let drawing = '', drawMsg = '', lastDraw = 0; try { lastDraw = +localStorage.getItem('reading-mate-draw') || 0; } catch {} // 저장을 막은 창에서도 동작
+const drawn = () => { lastDraw = Date.now(); try { localStorage.setItem('reading-mate-draw', lastDraw); } catch {} };
 const useArt = (id, src, by) => { const art = { ...S.art, [id]: { src, by } }; S.art = art; save(); };
 const redraw = async id => {
   if (drawing) return; const o = S.opt, list = art.ready(id, o), cur = S.art[id]?.src;
@@ -190,7 +191,7 @@ const redraw = async id => {
   const left = Math.ceil((LIMIT - (Date.now() - lastDraw)) / 1000); if (left > 0) { drawMsg = `무료 그림 서비스라 ${left}초 뒤에 다시 그릴 수 있어요.`; return render(); }
   drawing = id; drawMsg = ''; render();
   try {
-    lastDraw = Date.now(); localStorage.setItem('reading-mate-draw', lastDraw);
+    drawn();
     const r = await fetch(art.drawUrl(id, o, Math.floor(Math.random() * 1e6)), { signal: AbortSignal.timeout(120000) }); if (!r.ok) { const n = +((await r.text()).match(/Retry after (\d+)s/)?.[1] || 0); if (n) lastDraw = Date.now() - LIMIT + (n + 1) * 1000; throw n; }
     const by = r.headers.get('x-drawn-by'); if (by) lastDraw = 0; const b = await r.blob(), src = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(b); });
     useArt(id, src, by === 'fal-style' ? '학습한 그림체로 방금 그렸어요.' : by === 'gemini' ? 'Gemini로 방금 그렸어요.' : by === 'gpt' ? 'GPT로 방금 그렸어요.' : by === 'fal-same' ? '같은 얼굴로 방금 다시 그렸어요. (fal.ai)' : by === 'civitai' ? 'Civitai로 방금 그렸어요.' : by === 'pixai' ? 'PixAI로 방금 그렸어요.' : by ? 'fal.ai로 방금 그렸어요.' : '방금 새로 그린 그림이에요.');
@@ -427,7 +428,7 @@ async function paint(K) {
   if (!art.canDraw) return mkSay('');
   const left = art.local ? 0 : Math.ceil((LIMIT - (Date.now() - lastDraw)) / 1000); if (left > 0) return mkSay(`무료 그림 서비스라 ${left}초 뒤에 다시 그릴 수 있어요.`);
   busy = 'make'; mkSay('그리는 중이에요. 30초쯤 걸려요.'); logStep({ name: '그림 그리기', detail: '생김새 문구를 그림 서비스에 보냈어요' });
-  let src = ''; try { lastDraw = Date.now(); localStorage.setItem('reading-mate-draw', lastDraw); const r = await fetch(art.sayUrl(K.look, S.opt, K.seed), { signal: AbortSignal.timeout(120000) }); if (!r.ok) throw r.status; src = await make.shrink(await r.blob()); } catch { logStep({ name: '그림 그리기 실패', detail: '그림 서비스가 바빠요' }); } finally { busy = false; }
+  let src = ''; try { drawn(); const r = await fetch(art.sayUrl(K.look, S.opt, K.seed), { signal: AbortSignal.timeout(120000) }); if (!r.ok) throw r.status; src = await make.shrink(await r.blob()); } catch { logStep({ name: '그림 그리기 실패', detail: '그림 서비스가 바빠요' }); } finally { busy = false; }
   if (src) keepArt(K, src); else mkSay('그림 서비스가 바빠요. 1분쯤 뒤에 다시 눌러주세요.');
 }
 async function makeOne() {
