@@ -82,7 +82,7 @@ test('책에 없는 인물은 모른다고 한다', () => assert.match(askMate('
 await import('../frontend/talk.js');
 await import('../frontend/dadok.js');
 test('다독이: 말에서 책 제목만 알아듣는다', () => {
-  for (const [q, t] of [['머니 트렌드 2026 읽고 있어요', '머니 트렌드 2026'], ['저는 『데미안』을 읽는 중이에요', '데미안'], ['어린 왕자', '어린 왕자'], ['사피엔스요', '사피엔스'], ['요즘 코스모스를 읽고 있어', '코스모스']]) assert.equal(dadok.titleOf(q), t);
+  for (const [q, t] of [['머니 트렌드 2026 읽고 있어요', '머니 트렌드 2026'], ['저는 『데미안』을 읽는 중이에요', '데미안'], ['어린 왕자', '어린 왕자'], ['사피엔스요', '사피엔스'], ['브람스를 좋아하세요', '브람스를 좋아하세요'], ['요즘 코스모스를 읽고 있어', '코스모스']]) assert.equal(dadok.titleOf(q), t);
   assert.equal(dadok.guessKind('머니 트렌드 2026'), '경제·투자'); assert.equal(dadok.guessKind('데미안'), '소설'); assert.equal(dadok.guessKind('사피엔스'), '');
 });
 test('다독이: 대신 써주지 않고, 내 생각만 기록한다', () => {
