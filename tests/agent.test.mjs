@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../frontend/book.js');
 await import('../frontend/agent.js');
-await import('../frontend/find.js');
+await import('../frontend/match.js'); await import('../frontend/find.js');
 
 test('읽은 장 뒤의 문단은 나오지 않는다', () => {
   for (let c = 0; c <= 34; c++) for (const q of ['Heathcliff', 'Catherine Linton', 'death grave', ''])
@@ -173,3 +173,6 @@ test('책 추천: 길이 답은 실제 쪽수로 맞춘다', () => {
 test('다독이: 연결 전에도 쓴 말에 맞춰 묻고, 못 알아듣는 건 솔직히 말한다', () => { const d = { book: '데미안', kind: '소설', angle: 'life', msgs: [{ me: 1, th: true, t: 'x' }] };
   const a = dadok.offline(d, '마지막에 너무 슬펐어요', 1); assert.match(a.t, /“마지막에 너무 슬펐어요”라고 하셨네요/); assert.match(a.t, /마음이 가장 무거워/); assert.match(dadok.offline(d, '주인공 행동이 이해가 안 돼요', 1).t, /스스로에게 뭐라고 설명/);
   assert.notEqual(dadok.offline({ ...d, msgs: [...d.msgs, { t: a.t, kind: a.kind }] }, '또 슬펐어요', 1).t, dadok.offline(d, '또 슬펐어요', 1).t); assert.equal(dadok.offline(d, '왜 니 할말만 해?', 1).kind, '솔직하게 말하기'); assert.equal(dadok.isThought('대화를 인식 못하는데'), false); });
+test('표지: 서점 제목이 조금 달라도 같은 책을 고르고, 다른 책은 고르지 않는다', async () => { const B = (title, by = 'ㄱ나다 저') => ({ title, by }), pick = (t, l, by = '') => match.choose(t, by, l)?.title;
+  for (const [t, l, want] of [['파친코', ['파친코의 역사민속지', '파친코 1'], '파친코 1'], ['모모', ['모모세 아키라', '모모 MOMO'], '모모 MOMO'], ['아주 작은 습관의 힘', ['아주 작은 습관의 힘 평생 일력', '아주 작은 습관의 힘 (50만 부 기념 스페셜 에디션)'], '아주 작은 습관의 힘 (50만 부 기념 스페셜 에디션)'], ['총, 균, 쇠: 인류의 운명', ['총 균 쇠'], '총 균 쇠'], ['역행자', ['역행자를 읽은 사람들', '역행자 확장판'], '역행자 확장판'], ['듄', ['듄 : 메이킹 필름북', '듄 신장판 1'], '듄 신장판 1'], ['미드나잇', ['미드나잇 라이브러리'], undefined]]) assert.equal(pick(t, l.map(x => B(x))), want, t);
+  assert.equal(pick('채식주의자 한강', [B('채식주의자', '한강 저')]), '채식주의자'); assert.equal(pick('변신', [B('변신', '김아무개 저'), B('변신', '프란츠 카프카 저/이아무개 역')], '프란츠 카프카'), '변신'); assert.equal(match.choose('변신', '프란츠 카프카', [B('변신', '김아무개 저'), B('변신', '프란츠 카프카 저')]).by, '프란츠 카프카 저'); assert.equal(pick('변신', [B('변신', '김아무개 저'), B('변신', '박아무개 저')], '프란츠 카프카'), undefined); });

@@ -687,7 +687,7 @@ const found24 = new Map();
 function realCovers(from = phone) {
   from.querySelectorAll('[data-cover]:not([data-ok])').forEach(async el => {
     const { cover: t, by } = el.dataset, id = t + '|' + by; el.dataset.ok = 1;
-    if (!found24.has(id)) found24.set(id, bookdb.cover(t, by).catch(() => null));
+    if (!found24.has(id)) found24.set(id, bookdb.cover(t, by).catch(() => { found24.delete(id); return null; })); // 연결 문제로 못 찾으면 다음에 다시 찾아요
     const o = await found24.get(id); if (!o || !el.isConnected) return;
     const img = new Image(); img.alt = t + ' 표지'; img.onload = () => {
       if (!el.isConnected) return; el.append(img); el.classList.add('real');
