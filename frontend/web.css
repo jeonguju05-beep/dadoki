@@ -89,3 +89,5 @@
 @media(min-width:800px){.web .top{padding-top:0}.web .top .firstask{width:min(100%,760px);min-height:calc(100svh - 80px)}.web .homev .firstask h1{font-size:clamp(40px,4.2vw,58px);margin-bottom:30px}.web .top .ask1:not(.firstask){padding-top:34px}}
 @media(min-width:800px){.web .firstask .libowl{width:176px;height:176px}}.homev .firstask .send{padding-inline:20px}
 @media(max-width:799px){.homev .firstask{min-height:100svh;padding-bottom:170px}.firstask .godown.godown{bottom:94px}}
+/* 제목과 검색창은 한가운데보다 조금 위에 */
+.homev .firstask{padding-bottom:max(90px,26svh)}@media(max-width:799px){.homev .firstask{padding-bottom:max(170px,36svh)}}
