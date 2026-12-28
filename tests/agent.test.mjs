@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../frontend/book.js');
 await import('../frontend/agent.js');
-await import('../frontend/match.js'); await import('../frontend/find.js');
+await import('../frontend/match.js'); await import('../frontend/find.js'); await import('../frontend/wiki.js');
 
 test('읽은 장 뒤의 문단은 나오지 않는다', () => {
   for (let c = 0; c <= 34; c++) for (const q of ['Heathcliff', 'Catherine Linton', 'death grave', ''])
@@ -85,20 +85,23 @@ test('다독이: 말에서 책 제목만 알아듣는다', () => {
   for (const [q, t] of [['머니 트렌드 2026 읽고 있어요', '머니 트렌드 2026'], ['저는 『데미안』을 읽는 중이에요', '데미안'], ['어린 왕자', '어린 왕자'], ['사피엔스요', '사피엔스'], ['브람스를 좋아하세요', '브람스를 좋아하세요'], ['요즘 코스모스를 읽고 있어', '코스모스']]) assert.equal(dadok.titleOf(q), t);
   assert.equal(dadok.guessKind('머니 트렌드 2026'), '경제·투자'); assert.equal(dadok.guessKind('데미안'), '소설'); assert.equal(dadok.guessKind('사피엔스'), '');
 });
-test('다독이: 대신 써주지 않고, 내 생각만 기록한다', () => {
-  const d = { book: '데미안', kind: '소설', angle: 'life', msgs: [{ me: 1, th: true, t: '나와 닮았다' }] };
-  assert.equal(dadok.offline(d, '독후감 대신 써줘', 1).kind, '대신 쓰지 않기'); assert.equal(dadok.offline(d, '힌트 주세요', 1).kind, '힌트만 주기');
-  assert.equal(dadok.offline(d, '주인공이 저와 닮았어요', 1).kind, '근거 찾기');
-  for (const q of ['힌트 주세요', '독후감 써줘', '환율이 뭐예요?']) assert.equal(dadok.isThought(q), false, q);
-  assert.equal(dadok.isThought('환율이 오르면 여행이 어려워져요'), true);
+test('다독이: 독서중에는 묻는 말에 바로 답하고, 되묻지 않는다', async () => {
+  const d = { book: '데미안', kind: '소설', pos: 'mid', msgs: [{ me: 1, talk: 1, t: '영지주의가 뭐야?' }] }, hit = async () => ({ list: [{ title: '영지주의', text: '고대의 종교 사상이다.', url: 'https://ko.wikipedia.org/wiki/x' }] }), none = async () => ({ list: [] }), hid = async () => ({ list: [], hid: true }), no = async () => { throw Error('찾으면 안 됨'); };
+  const a = await dadok.offline(d, '영지주의가 뭐야?', 1, hit); assert.equal(a.t, '고대의 종교 사상이다.'); assert.equal(a.tag, '위키백과'); assert.equal(a.src.length, 1);
+  assert.match((await dadok.offline(d, '없는말이 뭐야?', 1, none)).t, /모른다고/); assert.equal((await dadok.offline(d, '싱클레어가 누구야?', 1, hid)).kind, '뒷이야기 지키기'); assert.equal((await dadok.offline(d, '영지주의가 뭐야?', 1, no)).kind, '연결 안 됨');
+  assert.match((await dadok.offline(d, '왜 거짓말을 했을까요?', 1, no)).t, /AI가 연결되어야/); assert.equal((await dadok.offline(d, '독후감 대신 써줘', 1, no)).kind, '대신 쓰지 않기'); assert.equal((await dadok.offline(d, '왜 니 할말만 해?', 1, no)).kind, '솔직하게 말하기'); assert.equal((await dadok.offline(d, '마지막 장면에서 마음이 너무 아팠어요', 1, no)).kind, '생각 남기기');
+  for (const [q, v] of [['환율이 뭐예요?', true], ['환율이 오르면 여행이 어려워져요', true], ['독후감 써줘', false], ['안녕', false], ['대화를 인식 못하는데', false]]) assert.equal(dadok.isNote(q), v, q);
 });
-test('다독이: 모든 종류와 방향에 질문이 있다', () => { for (const kind of dadok.KINDS) for (const angle of Object.keys(dadok.ANGLES)) assert.match(dadok.offline({ book: '없는 책', kind, angle, msgs: [] }, '', 1).t, /요\?$/); });
+test('다독이: Claude 답은 그대로 전하고, 뒷이야기가 섞이면 막는다', async () => {
+  const d = { book: '데미안', kind: '소설', pos: 'mid', page: 80, msgs: [{ t: '물어보세요', talk: 1 }, { me: 1, talk: 1, t: '아브락사스가 뭐야?' }] }; let got, opt; const mk = safe => Object.assign(async (m, o) => { got = m; opt = o; return { text: '{"kind":"낱말","say":"선과 악을 함께 지닌 신의 이름이에요."}', sources: [{ url: 'https://a.test/1', title: '가' }] }; }, { json: async () => ({ safe }), limits: async () => ({ webSearch: true }) });
+  const a = await dadok.answer(mk(true), d, 1, () => {}); assert.equal(a.t, '선과 악을 함께 지닌 신의 이름이에요.'); assert.equal(a.src.length, 1); assert.equal(got.at(-1).content, '아브락사스가 뭐야?'); assert.match(got[0].content, /질문을 붙이지 마/); assert.match(got[0].content, /80쪽까지/); assert.equal(opt.webSearch, true);
+  assert.equal((await dadok.answer(mk(false), d, 1, () => {})).kind, '뒷이야기 지키기');
+});
 await import('../frontend/live.js');
-test('다독이: 출처 없는 책 정보와 소식은 쓰지 않는다', async () => {
+test('다독이: 출처 없는 책 정보는 쓰지 않는다', async () => {
   const fake = sources => Object.assign(async () => ({ text: '{"found":true,"title":"코스모스","by":"칼 세이건","kind":"과학·기술","topics":["우주"],"say":"소식이에요. 어떻게 보세요?"}', sources }), { json: async () => ({ safe: true }) }), no = () => {}, src = [{ url: 'https://a.kr', title: '가' }, { url: 'javascript:1', title: '나' }];
   assert.equal(await dadok.lookup(fake([]), '코스모스', no), null);
   const o = await dadok.lookup(fake(src), '코스모스', no); assert.equal(o.kind, '과학·기술'); assert.equal(o.src.length, 1);
-  await assert.rejects(dadok.news(fake([]), { book: '코스모스', kind: '과학·기술' }, no)); assert.equal((await dadok.news(fake(src), { book: '코스모스', kind: '과학·기술' }, no)).src.length, 1);
   assert.equal(dadok.infoOf('머니트렌드2026').kind, '경제·투자'); assert.equal(dadok.infoOf('없는 책'), null);
 });
 
@@ -170,9 +173,6 @@ test('책 추천: 길이 답은 실제 쪽수로 맞춘다', () => {
   const more = [['얇은 책', 150], ['보통 책', 300], ['두꺼운 책', 700]].map(([title, pages]) => ({ title, by: '가', line: '', g: '에세이', pages, tags: pages <= 220 ? ['짧은'] : [] })), top = size => talk.pick({ genre: '에세이', loved: [], a: { size } }, [], more)[0];
   assert.equal(top('금방 읽는 짧은 책').title, '얇은 책'); assert.equal(top('보통 두께').title, '보통 책'); assert.equal(top('두꺼워도 좋아요').title, '두꺼운 책'); assert.match(top('보통 두께').why, /300쪽/);
 });
-test('다독이: 연결 전에도 쓴 말에 맞춰 묻고, 못 알아듣는 건 솔직히 말한다', () => { const d = { book: '데미안', kind: '소설', angle: 'life', msgs: [{ me: 1, th: true, t: 'x' }] };
-  const a = dadok.offline(d, '마지막에 너무 슬펐어요', 1); assert.match(a.t, /“마지막에 너무 슬펐어요”라고 하셨네요/); assert.match(a.t, /마음이 가장 무거워/); assert.match(dadok.offline(d, '주인공 행동이 이해가 안 돼요', 1).t, /스스로에게 뭐라고 설명/);
-  assert.notEqual(dadok.offline({ ...d, msgs: [...d.msgs, { t: a.t, kind: a.kind }] }, '또 슬펐어요', 1).t, dadok.offline(d, '또 슬펐어요', 1).t); assert.equal(dadok.offline(d, '왜 니 할말만 해?', 1).kind, '솔직하게 말하기'); assert.equal(dadok.isThought('대화를 인식 못하는데'), false); });
 test('표지: 서점 제목이 조금 달라도 같은 책을 고르고, 다른 책은 고르지 않는다', async () => { const B = (title, by = 'ㄱ나다 저') => ({ title, by }), pick = (t, l, by = '') => match.choose(t, by, l)?.title;
   for (const [t, l, want] of [['파친코', ['파친코의 역사민속지', '파친코 1'], '파친코 1'], ['모모', ['모모세 아키라', '모모 MOMO'], '모모 MOMO'], ['아주 작은 습관의 힘', ['아주 작은 습관의 힘 평생 일력', '아주 작은 습관의 힘 (50만 부 기념 스페셜 에디션)'], '아주 작은 습관의 힘 (50만 부 기념 스페셜 에디션)'], ['총, 균, 쇠: 인류의 운명', ['총 균 쇠'], '총 균 쇠'], ['역행자', ['역행자를 읽은 사람들', '역행자 확장판'], '역행자 확장판'], ['듄', ['듄 : 메이킹 필름북', '듄 신장판 1'], '듄 신장판 1'], ['미드나잇', ['미드나잇 라이브러리'], undefined]]) assert.equal(pick(t, l.map(x => B(x))), want, t);
   assert.equal(pick('채식주의자 한강', [B('채식주의자', '한강 저')]), '채식주의자'); assert.equal(pick('변신', [B('변신', '김아무개 저'), B('변신', '프란츠 카프카 저/이아무개 역')], '프란츠 카프카'), '변신'); assert.equal(match.choose('변신', '프란츠 카프카', [B('변신', '김아무개 저'), B('변신', '프란츠 카프카 저')]).by, '프란츠 카프카 저'); assert.equal(pick('변신', [B('변신', '김아무개 저'), B('변신', '박아무개 저')], '프란츠 카프카'), undefined); });
