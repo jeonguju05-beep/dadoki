@@ -72,9 +72,9 @@ globalThis.art = {
   drawUrl: (id, o, seed) => art.local ? '/draw?' + new URLSearchParams({ who: id, style: o.style, seed }) : art.url(id, o, seed),
   sayUrl: (look, o, seed) => art.local ? '/draw?' + new URLSearchParams({ look, style: o.style, seed }) : art.free(look, o, seed),
   // 묘사를 잘 따르는 순서로 부탁합니다: 내 서버의 열쇠 → Hugging Face의 FLUX 공개 데모(하루 몇 장) → Pollinations(가벼운 모델)
-  flux: async (look, o, seed) => {
+  flux: async (prompt, seed, w = 832, h = 1088) => {
     const S = 'https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer', sig = () => AbortSignal.timeout(45000);
-    const r = await fetch(S, { method: 'POST', signal: sig(), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [art.say(look, o), seed, false, 832, 1088, 4] }) }); if (!r.ok) throw Error('데모 ' + r.status);
+    const r = await fetch(S, { method: 'POST', signal: sig(), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [prompt, seed, false, w, h, 4] }) }); if (!r.ok) throw Error('데모 ' + r.status);
     const t = await (await fetch(S + '/' + (await r.json()).event_id, { signal: sig() })).text(), url = t.match(/"url": ?"(https:\/\/black-forest-labs-flux-1-schnell\.hf\.space\/[^"]+)"/)?.[1]; if (!url) throw Error(/quota/i.test(t) ? '몫 끝' : '데모 실패');
     const b = await fetch(url, { signal: sig() }); if (!b.ok) throw Error('그림 ' + b.status); return b.blob();
   },

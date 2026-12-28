@@ -18,7 +18,17 @@ const guessKind = t => /폭풍의 언덕/.test(t) || talk.LIST.some(b => b[0] ==
 const titleOf = s => s.trim().replace(/^(저는|요즘|지금|나는)\s+/g, '').replace(/[『』《》〈〉“”"']/g, '').replace(/\s*(이라는|라는) 책.*$/, '').replace(/\s*(을|를)?\s*(다시 |막 |계속 )?(읽고 ?있|읽는 ?중|읽어|읽었|읽을|읽는|보고 ?있).*$/, '').replace(/(이에요|예요|입니다|(?<![세해어아])요)?[.!~\s]*$/, '').trim().slice(0, 40);
 const wantsHint = q => /힌트|모르겠|(질문|너무|답하기) ?(이 |가 )?어려워요|생각이 안/.test(q), wantsProxy = q => /(대신|독후감|감상문|요약|정답).*(써|적어|해|알려|줘)/.test(q), isAsk = q => /[?？]\s*$|뭐예요|뭐야|무슨 뜻|알려 ?줘|설명해/.test(q);
 // 독자의 생각만 기록으로 남깁니다. 질문과 부탁은 빼요.
-const isThought = q => !wantsHint(q) && !wantsProxy(q) && !isAsk(q) && q.replace(/\s/g, '').length >= 4;
+// 연결 전에 쓴 말에 맞춰 고르는 질문. 한 대화에서 같은 질문은 한 번만 해요
+const isMeta = q => /딴 ?(말|소리)|(할|네|니|지) ?말만|못 ?알아|알아듣|인식|동문서답|말이 안 통|(AI|챗봇|로봇).*(맞|야|이야|예요)/i.test(q), isHi = q => /^(안녕|하이|반가|ㅎㅇ|고마|감사)/.test(q.trim());
+const HEAR = [
+  ['느낌 들여다보기', /슬프|슬펐|슬퍼|눈물|울었|먹먹|마음이? ?아[프팠파]|안타까|불쌍/, '어떤 순간에 마음이 가장 무거워졌나요? 그 장면에서 무엇을 잃었다고 느꼈나요?'],
+  ['느낌 들여다보기', /화가|화나|짜증|분노|답답|열받/, '누구에게 가장 화가 났나요? 그 사람이 어떻게 했다면 괜찮았을까요?'],
+  ['느낌 들여다보기', /무서|무섭|두려|불안|소름|긴장/, '무엇이 그렇게 느끼게 했나요? 일어난 일인가요, 아직 일어나지 않은 일인가요?'],
+  ['이해 안 되는 곳', /이해(가|는|도)? ?(안|못)|왜 (그랬|그런|저러|저랬)|이상하|이상해|모르겠/, '이해하기 어려웠던 그 행동을, 그 사람은 스스로에게 뭐라고 설명했을까요?'],
+  ['멈춘 까닭', /지루|재미 ?없|어렵|안 읽|졸|노잼/, '어디쯤부터 책장이 잘 안 넘어갔나요? 그 부분에서 기대한 것과 무엇이 달랐나요?'],
+  ['좋았던 곳', /재밌|재미있|좋았|좋아|감동|멋지|멋있|최고|인상/, '가장 좋았던 한 장면만 고른다면 어디인가요? 왜 하필 그 장면일까요?'],
+  ['나와 견주기', /싫|별로|반대|동의(하지|가 안)|틀렸|아닌 것 같/, '내가 그 자리에 있었다면 무엇을 다르게 했을까요? 그랬을 때 잃는 것은 없을까요?']];
+const isThought = q => !isMeta(q) && !isHi(q) && !wantsHint(q) && !wantsProxy(q) && !isAsk(q) && q.replace(/\s/g, '').length >= 4;
 // 미리 확인해 둔 책 정보. 여기에 없는 책은 웹에서 찾습니다. (머니 트렌드 2026: 리디 책 소개, 2026-12-23 확인)
 const INFO = { '브람스를 좋아하세요...': { title: '브람스를 좋아하세요...', by: '프랑수아즈 사강', pub: '민음사 세계문학전집 179', kind: '소설', about: '서른아홉 살 폴이 오랜 연인 로제와 젊은 시몽 사이에서 자기 마음을 들여다보는 이야기예요.', topics: ['사랑', '고독', '익숙함과 설렘'], src: [{ title: '왓챠피디아 책 소개', url: 'https://pedia.watcha.com/contents/b4ewWey' }] }, '머니 트렌드 2026': { title: '머니 트렌드 2026', by: '김도윤, 정태익, 김광석, 김승주, 김용섭, 김학렬, 김현준, 최재붕', pub: '북모먼트, 2025', kind: '경제·투자', about: '전문가 8명이 2026년 한국 경제를 내다본 책이에요.', topics: ['거시 경제', '주식', '부동산', '암호화폐', '테크', '문화 트렌드'], src: [{ title: '리디 책 소개', url: 'https://ridibooks.com/books/4713000065' }] } };
 const flat = t => t.replace(/\s/g, '').toLowerCase();
@@ -79,6 +89,8 @@ const first = d => (START[d.book] || START[d.kind] || START['인문·사회'])[d
 function offline(d, q, ch) {
   const tag = '준비된 질문';
   if (!q) return { t: first(d), kind: ANGLES[d.angle], tag };
+  if (isMeta(q)) return { t: '맞아요, 지금은 AI가 연결되지 않아서 말뜻을 다 알아듣지 못해요. 쓰신 말에서 눈에 띄는 낱말을 보고 준비된 질문을 골라드리고 있어요. 어긋나면 “다른 질문”을 눌러주세요.', kind: '솔직하게 말하기', tag };
+  if (isHi(q)) return { t: `반가워요. 『${d.book}』에서 지금 가장 먼저 떠오르는 장면이나 낱말이 있나요?`, kind: '인사', tag };
   if (wantsProxy(q)) return { t: '대신 써드리면 제 생각이 되어버려요. 책을 덮었을 때 가장 먼저 떠오른 낱말 하나만 적어볼까요? 거기서 시작하면 돼요.', kind: '대신 쓰지 않기', tag };
   if (wantsHint(q)) return { t: HINT[d.angle], kind: '힌트만 주기', tag };
   if (isAsk(q)) {
@@ -86,8 +98,10 @@ function offline(d, q, ch) {
     if (r && r.answer && r.type !== '기타') return { t: r.answer, kind: r.type, tag: r.label || tag };
     return { t: '그건 준비된 답이 없어서 지어내지 않을게요. 찾아보기 전에, 앞뒤 내용으로 짐작하면 어떤 뜻일 것 같나요?', kind: '모르면 모른다고 하기', tag };
   }
-  const n = d.msgs.filter(m => m.th).length - 1, x = DEEP[Math.max(0, n)];
-  return x ? { t: x[1], kind: x[0], tag } : { t: '생각이 처음보다 꽤 멀리 왔어요. “오늘은 여기까지”를 누르면 직접 쓴 문장만 모아 책장에 남겨드릴게요.', kind: '마무리', tag };
+  const used = d.msgs.map(m => String(m.t)), hit = HEAR.find(([, re, t]) => re.test(q) && !used.some(u => u.includes(t))), said = `“${q.length > 28 ? q.slice(0, 27).trim() + '…' : q}”라고 하셨네요.\n`;
+  if (hit) return { t: said + hit[2], kind: hit[0], tag };
+  const n = d.msgs.filter(m => m.th).length - 1 - d.msgs.filter(m => !m.me && HEAR.some(h => h[0] === m.kind)).length, x = DEEP[Math.max(0, n)];
+  return x ? { t: said + x[1], kind: x[0], tag } : { t: '생각이 처음보다 꽤 멀리 왔어요. “오늘은 여기까지”를 누르면 직접 쓴 문장만 모아 책장에 남겨드릴게요.', kind: '마무리', tag };
 }
 async function expand(sample, d, ch, onStep) {
   const wh = d.book === '폭풍의 언덕', done = d.pos === 'done', name = JSON.stringify(d.book);
@@ -156,5 +170,5 @@ ${has ? '좋았던 책을 읽은 사람들이 함께 관심 갖고 많이 읽은
 }
 // 적어준 말에서 책 제목만 나누기: “데미안, 어린 왕자 좋았어요”
 const titlesOf = s => /기억|모르|없어/.test(s) && s.length < 25 ? [] : [...new Set(s.replace(/[『』《》〈〉“”"']/g, '').split(/[,\n\/]|\s그리고\s/).map(t => t.replace(/\s*(이랑|랑|하고)?\s*(이|가|을|를|은|는)?\s*(정말|제일|가장|너무|참)?\s*(좋았|재밌|재미있|인상|좋아)[^,]*$/, '').trim().slice(0, 40)).filter(Boolean))].slice(0, 5);
-globalThis.dadok = { GENRES, resolve, together, titlesOf, KINDS, ANGLES, START, DEEP, pickQuestions, reviewOffline, infoOf, canSearch, lookup, news, guessKind, titleOf, isAsk, isThought, offline, expand };
+globalThis.dadok = { GENRES, resolve, together, titlesOf, KINDS, ANGLES, START, DEEP, pickQuestions, reviewOffline, isMeta, infoOf, canSearch, lookup, news, guessKind, titleOf, isAsk, isThought, offline, expand };
 }

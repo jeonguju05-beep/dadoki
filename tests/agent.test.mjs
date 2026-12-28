@@ -170,3 +170,6 @@ test('책 추천: 길이 답은 실제 쪽수로 맞춘다', () => {
   const more = [['얇은 책', 150], ['보통 책', 300], ['두꺼운 책', 700]].map(([title, pages]) => ({ title, by: '가', line: '', g: '에세이', pages, tags: pages <= 220 ? ['짧은'] : [] })), top = size => talk.pick({ genre: '에세이', loved: [], a: { size } }, [], more)[0];
   assert.equal(top('금방 읽는 짧은 책').title, '얇은 책'); assert.equal(top('보통 두께').title, '보통 책'); assert.equal(top('두꺼워도 좋아요').title, '두꺼운 책'); assert.match(top('보통 두께').why, /300쪽/);
 });
+test('다독이: 연결 전에도 쓴 말에 맞춰 묻고, 못 알아듣는 건 솔직히 말한다', () => { const d = { book: '데미안', kind: '소설', angle: 'life', msgs: [{ me: 1, th: true, t: 'x' }] };
+  const a = dadok.offline(d, '마지막에 너무 슬펐어요', 1); assert.match(a.t, /“마지막에 너무 슬펐어요”라고 하셨네요/); assert.match(a.t, /마음이 가장 무거워/); assert.match(dadok.offline(d, '주인공 행동이 이해가 안 돼요', 1).t, /스스로에게 뭐라고 설명/);
+  assert.notEqual(dadok.offline({ ...d, msgs: [...d.msgs, { t: a.t, kind: a.kind }] }, '또 슬펐어요', 1).t, dadok.offline(d, '또 슬펐어요', 1).t); assert.equal(dadok.offline(d, '왜 니 할말만 해?', 1).kind, '솔직하게 말하기'); assert.equal(dadok.isThought('대화를 인식 못하는데'), false); });

@@ -75,3 +75,4 @@ input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px
 .room .petsay:not(.dream)::after{background:#ebf5ee;box-shadow:none}
 #phone .bk>.keep.keep{background:none!important;border:0!important;box-shadow:none!important}
 .drawcta{border:1px solid #fff;background:var(--glow),var(--glass);box-shadow:var(--edge)}
+.ncard,.nmake button{border:1px solid #fff;background:var(--glass);box-shadow:var(--edge),var(--drop)}.ntime.on,.nmake button:not(:has(img)){background:var(--glow),var(--glass)}

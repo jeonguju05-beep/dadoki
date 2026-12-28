@@ -76,3 +76,5 @@
 @media(min-width:800px){.web .bk>.keep{right:0;margin-top:calc(150% - 44px)}}
 @media(min-width:800px){.web .drawcta{margin:6px 0 30px;padding:24px 30px}.web .drawcta h2{font-size:24px}.web .drawcta p{font-size:16px}}
 @media(min-width:800px){.web .people .made .row{flex-direction:column;align-self:center}.web .people .made .row button{flex:none;width:100%}}
+@media(min-width:800px){.web .ngrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:6px 28px 30px}.web .nowv header{padding:26px 28px 14px}.web .nowv header h1{font-size:30px}.web .ntalk,.web .nword.wide,.web .nmore,.web .ngrid>.nmake{grid-column:1/-1}.web .nmake button{min-height:140px}}
+@media(min-width:800px){.web .ntime{align-self:start}}

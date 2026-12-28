@@ -38,5 +38,7 @@ async function suggest(sample, { book, by, done }) {
 JSON 하나만: {"ok":true,"places":[{"name":"한국어 장소 이름 12자 이내","en":"그 장소의 겉모습을 영어 15단어 이내로. 고유명사와 사람은 빼고"}]}`, { ...(web ? { webSearch: true } : {}), cache: false }), r = live.parse(out.text);
   return r?.ok && Array.isArray(r.places) ? r.places.slice(0, 6).filter(p => p?.name).map(p => ({ name: String(p.name).slice(0, 20), en: make.clean(p.en).slice(0, 140) })) : [];
 }
-globalThis.places = { kindOf, svg, url, prompt, suggest, TIME, SKY, VIEW, best, MAX: AT.length };
+// 서버와 그림 서비스에 같은 묘사를 보내요
+const en = p => make.clean(p.en || kindOf(p.name)[2]).slice(0, 400).trim();
+globalThis.places = { en, kindOf, svg, url, prompt, suggest, TIME, SKY, VIEW, best, MAX: AT.length };
 }
