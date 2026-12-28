@@ -7,6 +7,12 @@ const DONE = { '브람스를 좋아하세요...': '끝까지 읽으셨군요. �
 const open = (book, done) => done && DONE[book] || OPEN[done ? 'done' : 'mid'];
 const READY = ['그렇게 느끼게 한 장면이나 말을 하나만 꼽는다면 무엇인가요?', '그 인물에게 직접 물으면 자기 행동을 뭐라고 설명할까요? 그 설명은 지금 하신 해석과 어디서 갈라지나요?', '그 선택 때문에 남겨지거나 달라진 사람은 누구인가요? 그 사람의 눈에는 같은 일이 어떻게 보일까요?', '책 속에서 그 장면과 닮았거나 정반대인 장면이 있나요? 둘을 나란히 놓으면 무엇이 달라 보이나요?', '그 인물이 다른 선택을 했다면 마음속으로 어떤 말을 했을까요? 한두 문장으로 대신 적어보세요.', '처음 하신 말과 지금 생각을 견주면, 그대로인 것과 달라진 것은 무엇인가요?'];
 const offline = msgs => { const t = READY[msgs.filter(m => m.me).length - 1]; return { t: t || '준비한 질문은 여기까지예요. 직접 쓰신 생각은 이 대화에 그대로 남아 있어요.', tag: '준비된 토론 질문' }; };
+// Claude가 없을 때 부르는 무료 챗봇. 책을 해설하지 않고 독자의 말을 듣고 되물어요. 안 되면 null
+async function free({ book, info, done, side, msgs }) {
+  if (globalThis.location?.protocol === 'file:') return null;
+  const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(100000), body: JSON.stringify({ mode: 'talk', book, by: info?.by || '', pos: done ? 'done' : 'mid', side, q: msgs.at(-1).t, past: msgs.slice(-11, -1).map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 600) })) }) });
+  if (!r.ok) return null; const j = await r.json(); return j.say ? { t: j.say, tag: 'AI 토론', src: j.src } : null;
+}
 const J = JSON.stringify, cut = (s, n) => String(s || '').trim().slice(0, n);
 
 // 1. 토론 전에 책의 사실을 찾아둡니다. 제목과 작가만 검색에 쓰고 독자의 말은 보내지 않습니다.
@@ -84,5 +90,5 @@ JSON 하나만: {"title":"독자의 핵심 생각이 담긴 제목","text":"문�
   onStep({ name: '내 말인지 검사', detail: '독자가 한 말에서 나온 내용만 있어요' });
   return { title: cut(v.title, 80) || essayOffline({ book, msgs }).title, text: String(v.text).trim(), ask: cut(v.ask, 160), tag: 'Claude가 토론 내용으로 쓴 초안' };
 }
-globalThis.deep = { essay, essayOffline, open, MOVES, OPEN, READY, offline, prepare, discuss };
+globalThis.deep = { essay, essayOffline, open, MOVES, OPEN, READY, offline, free, prepare, discuss };
 }

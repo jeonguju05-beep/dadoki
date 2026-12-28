@@ -385,14 +385,14 @@ async function writeEssay() {
   S.essay = { book, ...r }; save(); if (S.view === 'talk') { if (S.talkBook === book) set({ view: 'essay' }); else render(); }
 }
 const hi = s => `<div class="hi"><img src="${OWL}" alt=""><p>${s}</p></div>`; // 대화가 아직 짧을 때 빈자리를 채우는 인사
-const talkHtml = () => (msgsOf(S.talkBook).length < 2 && busy !== 'talk' ? hi('정답은 없어요.<br>떠오른 생각부터 편하게 적어보세요.') : '') + msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹고 책의 장면을 떠올리는 중이에요…'}</div>` : busy === 'essay' ? '<div class="mate">나눈 이야기를 다시 읽으며 독후감을 쓰고 있어요…</div>' : essayBtn());
+const talkHtml = () => (msgsOf(S.talkBook).length < 2 && busy !== 'talk' ? hi('정답은 없어요.<br>떠오른 생각부터 편하게 적어보세요.') : '') + msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹는 중이에요. 10초쯤 걸려요…'}</div>` : busy === 'essay' ? '<div class="mate">나눈 이야기를 다시 읽으며 독후감을 쓰고 있어요…</div>' : essayBtn());
 let online = false; // Claude가 연결됐는지
 const aiNote = () => online ? '<p class="ainote">답은 AI(Claude)가 만들어 틀릴 수 있어요. 이름이나 연락처는 적지 마세요.</p>' : '';
-const offNote = () => online ? '' : '<p class="offnote">지금은 AI가 연결되기 전이라 말뜻을 다 알아듣지 못해요. 쓰신 낱말을 보고 준비된 질문을 골라드려요.</p>';
+const offNote = () => online ? '' : '<p class="offnote">AI가 하신 말을 듣고 생각을 넓히는 질문을 해요. 틀릴 수 있으니 이름이나 연락처는 적지 마세요.</p>';
 const offAsk = () => online ? '' : '<p class="offnote">낱말, 약자, 배경, 개념은 AI가 답해요. 틀릴 수 있고, 줄거리 질문은 다 읽은 뒤에 답해요. 이름이나 연락처는 적지 마세요.</p>';
 const talkView = () => { const b = S.talkBook ||= S.dd.book || '폭풍의 언덕', wh = b === '폭풍의 언덕'; return `<div class="view talk"><header class="pad stack"><h1>독서토론</h1><div class="chips">${talkBooks().map(x => `<button data-talk="${esc(x)}" aria-pressed="${x === b}">${esc(x)}</button>`).join('')}</div>
   ${wh ? pageBar() : ''}<div class="row">${wh ? '' : `<button data-read="${doneOf(b) ? '' : 1}" aria-pressed="${doneOf(b)}">다 읽었어요</button>`}<button data-side="${S.side === 'con' ? 'pro' : 'con'}" aria-pressed="${S.side === 'con'}">반대편에 서주기</button></div>${mapHtml()}</header>
-  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${aiNote()}${tabbar('talk')}</div>`; };
+  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${online ? aiNote() : '<p class="ainote">AI가 하신 말을 듣고 되물어요. 틀릴 수 있고, 이름이나 연락처는 적지 마세요.</p>'}${tabbar('talk')}</div>`; };
 const drawTalk = () => { const c = $('#talk'); if (c) { c.innerHTML = talkHtml(); c.scrollTop = 1e6; } };
 const logStart = q => { $('#log').innerHTML = `<div class="q">“${esc(q)}”</div>`; };
 const logStep = s => $('#log').insertAdjacentHTML('beforeend', `<div><b>${esc(s.name)}</b>${esc(s.detail)}</div>`);
@@ -405,6 +405,7 @@ async function sayTalk(q) {
   try {
     const sample = await live.getSample();
     if (sample) try { r = await deep.discuss(sample, { book, info, ch: S.ch, done: doneOf(book), side: S.side, msgs: list, facts: D.facts, map: D.map }, logStep); } catch { logStep({ name: 'Claude 연결 안 됨', detail: '준비된 토론 질문으로 이어갈게요.' }); }
+    if (!r) { r = await deep.free({ book, info, done: doneOf(book) || wh && S.ch >= 34, side: S.side, msgs: list }).catch(() => null); if (r) logStep({ name: '챗봇과 토론하기', detail: '지어낸 책 내용이 없는지 검사했어요' }); }
     if (!r) { await wait(400); r = deep.offline(list); logStep({ name: '토론 질문 고르기', detail: '미리 준비한 질문을 꺼냈어요' }); }
   } finally { busy = false; }
   if (S.talks[book] === list) { const { facts, map, ...m } = r; if (facts && facts !== D.facts) m.src = facts.src; S.talks = { ...S.talks, [book]: [...list, m] }; S.deep = { ...S.deep, [book]: { facts: facts || D.facts, map: map || D.map } }; save(); }
