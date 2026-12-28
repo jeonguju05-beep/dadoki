@@ -74,3 +74,4 @@ input[type=text],textarea,.homev input{background:#ffffff8c;box-shadow:0 0 0 1px
 .room .petsay{background:linear-gradient(160deg,#fffffff2,#e6f2e9e0)}.room .petsay.dream{background:#fffffff0}
 .room .petsay:not(.dream)::after{background:#ebf5ee;box-shadow:none}
 #phone .bk>.keep.keep{background:none!important;border:0!important;box-shadow:none!important}
+.drawcta{border:1px solid #fff;background:var(--glow),var(--glass);box-shadow:var(--edge)}

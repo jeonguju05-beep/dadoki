@@ -18,11 +18,12 @@ export const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/interact
 export const GPT = 'https://api.openai.com/v1/images/', GPT_MODEL = 'gpt-image-2.6-flare'; // medium 한 장 약 $0.034
 import { makeClaude, MODEL as CLAUDE } from './lib/claude.mjs';
 import { lookup } from './lib/books.mjs'; // 책 정보와 표지: YES24, 카카오. 화면에 출처와 상세 링크를 함께 보여줘야 해요
-export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kakao, library, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
+import { makeDraw, goodLook } from './lib/draw.mjs'; // 묘사를 잘 따르는 그림 모델
+export function makeServer({ flux = makeDraw({}), claude = makeClaude(), claudeOn = false, yes24, kakao, library, gemini, openai, civitai, pixai, wait = 2000, key, lora, trigger = '', fetch: get = fetch } = {}) {
   const art = loadArt(); let count = 0, day = '';
   async function draw(q, res) {
     const id = q.get('who'), free = q.get('look'), o = { style: q.get('style') }, seed = Number(q.get('seed'));
-    if (!(free ? /^close-up of [a-zA-Z0-9 ,.'-]{8,290}$/i.test(free) : Object.hasOwn(art.LOOK, id)) || Object.keys(art.OPT).some(k => !Object.hasOwn(art.OPT[k][1], o[k])) || !Number.isInteger(seed) || seed < 0 || seed > 1e6) return end(res, 400, '고를 수 없는 설정이에요.');
+    if (!(free ? goodLook(free) : Object.hasOwn(art.LOOK, id)) || Object.keys(art.OPT).some(k => !Object.hasOwn(art.OPT[k][1], o[k])) || !Number.isInteger(seed) || seed < 0 || seed > 1e6) return end(res, 400, '고를 수 없는 설정이에요.');
     if (!key && !pixai && !civitai && !gemini && !openai) { res.writeHead(302, { location: art.free(free || art.LOOK[id], o, seed) }); return res.end(); }
     const look = free || art.LOOK[id]; const today = new Date().toDateString(); if (day !== today) { day = today; count = 0; } if (count >= DAY_MAX) return end(res, 429, '오늘 그릴 수 있는 만큼 다 그렸어요.'); count++;
     const ref = free ? '' : [o.style, 'semi', 'webtoon'].map(x => path.join(WEB, 'assets/cast', `${x}_${id}.jpg`)).find(x => fs.existsSync(x)) || '';
@@ -95,6 +96,7 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
       }
       if (req.method !== 'GET') return end(res, 405, 'GET만 돼요.');
       if (u.pathname === '/draw') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 그릴 수 있어요.'); return await draw(u.searchParams, res); }
+      if (u.pathname === '/api/draw') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 그릴 수 있어요.'); const r = await flux(u.searchParams); if (!r.body) return end(res, r.status, r.text); res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'no-store' }); return res.end(r.body); }
       if (u.pathname === '/api/book') { if (req.headers['sec-fetch-site'] !== 'same-origin') return end(res, 403, '이 화면에서만 찾을 수 있어요.'); return await findBook(u.searchParams, res); }
       const file = path.join(WEB, u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname));
       if (!file.startsWith(WEB + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return end(res, 404, '없는 파일이에요.');
@@ -104,5 +106,5 @@ export function makeServer({ claude = makeClaude(), claudeOn = false, yes24, kak
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const e = env(), port = Number(e.PORT) || 4180;
-  makeServer({ claude: makeClaude({ key: e.ANTHROPIC_API_KEY, model: e.CLAUDE_MODEL || CLAUDE }), claudeOn: !!e.ANTHROPIC_API_KEY, yes24: e.YES24_API_KEY, kakao: e.KAKAO_REST_API_KEY, library: e.LIBRARY_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
+  makeServer({ flux: makeDraw({ id: e.CLOUDFLARE_ACCOUNT_ID, token: e.CLOUDFLARE_API_TOKEN }), claude: makeClaude({ key: e.ANTHROPIC_API_KEY, model: e.CLAUDE_MODEL || CLAUDE }), claudeOn: !!e.ANTHROPIC_API_KEY, yes24: e.YES24_API_KEY, kakao: e.KAKAO_REST_API_KEY, library: e.LIBRARY_API_KEY, gemini: e.GEMINI_API_KEY, openai: e.OPENAI_API_KEY, civitai: e.CIVITAI_TOKEN, pixai: e.PIXAI_KEY, key: e.FAL_KEY, lora: e.FAL_LORA_URL, trigger: e.FAL_TRIGGER }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port} 에서 열려요. 그림: ${e.GEMINI_API_KEY ? 'Gemini' : e.OPENAI_API_KEY ? 'GPT' : e.CIVITAI_TOKEN ? 'Civitai' : e.PIXAI_KEY ? 'PixAI' : e.FAL_KEY ? 'fal.ai' + (e.FAL_LORA_URL ? ' + 학습한 그림체' : '') : 'Pollinations(무료)'}`));
 }

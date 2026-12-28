@@ -12,12 +12,12 @@ test('키가 있으면 학습한 그림체로 요청하고 키는 화면에 안 
     assert.equal(calls[0][0], 'https://fal.run/' + MODEL); const b = JSON.parse(calls[0][1].body); assert.equal(b.loras.length, 1); assert.match(b.prompt, /^tt, semi-realistic digital illustration, detailed face, painterly shading, waist-up/); assert.equal(calls[1][1].headers, undefined); }); });
 test('직접 만든 인물 문구는 안전한 글자만 받는다', () => run({}, async get => {
   const q = l => '/draw?style=semi&seed=7&look=' + encodeURIComponent(l); assert.equal((await get(q('close-up of a adult woman, long black hair'))).code, 302);
-  for (const l of ['adult woman, long black hair', 'close-up of a <script>alert(1)</script>', 'close-up of ' + 'a'.repeat(400)]) assert.equal((await get(q(l))).code, 400, l); }));
+  for (const l of ['adult woman, long black hair', 'close-up of a <script>alert(1)</script>', 'close-up of ' + 'a'.repeat(700)]) assert.equal((await get(q(l))).code, 400, l); }));
 test('모르는 설정, 이상한 그림 주소, 하루 한도를 막는다', async () => {
   await run({ key: 'k', fetch: async () => Response.json({ images: [{ url: 'http://127.0.0.1/x' }] }) }, async get => { assert.equal((await get('/draw?who=__proto__&style=web&seed=1')).code, 400); assert.equal((await get(Q)).code, 502); for (let i = 1; i < DAY_MAX; i++) await get(Q); assert.equal((await get(Q)).code, 429); }); });
 
 test('적은 모습을 그림 문구로 바꾼다', async () => { globalThis.live = {}; await import('../frontend/make.js');
-  assert.equal(make.offline('짧은 갈색 머리의 슬픈 청년').look, 'close-up of an adult man, short hair, brown hair, melancholic expression'); assert.match(make.offline('긴 검은 머리의 차가운 여자').look, /adult woman, long hair, black hair, cold/);
+  assert.equal(make.offline('짧은 갈색 머리의 슬픈 청년').look, 'portrait of an adult man, brown hair, short hair, melancholic expression'); assert.match(make.offline('긴 검은 머리의 차가운 여자').look, /adult woman, black hair, long hair, cold/);
   assert.equal(make.offline('예쁜 사람'), null); assert.equal(make.clean('close-up of <b>한글</b> x;'), 'close-up of b b x'); });
 
 test('PixAI 키가 있으면 고른 그림체로 그리고, 기다렸다 받고, 키를 밖으로 내보내지 않는다', async () => { const calls = []; let n = 0;
@@ -92,3 +92,12 @@ test('장르별 책: 장르소설을 소개 글로 가르고, 세트와 예약 �
   const find = async u => Response.json({ data: { items: new URL(u).searchParams.get('query') === '첫 책' ? [x('첫 책 해설', '', { author: '박해설 저' }), x('첫 책', '')] : [x('첫 책', ''), x('둘째 책', ''), x('남의 책', '', { author: '김작가팬 저' })] } });
   assert.deepEqual((await sameAuthor(['첫 책'], { yes24: 'k' }, find)).map(b => [b.title, b.with]), [['둘째 책', '첫 책']]);
 });
+test('묘사를 빠짐없이 옮기고, 이름과 제목은 보내지 않는다', async () => { await import('../frontend/scan.js'); const old = globalThis.fetch, sent = [];
+  globalThis.fetch = async u => { sent.push(new URL(u).searchParams.get('q')); return Response.json({ responseStatus: 200, responseData: { translatedText: 'waist-length silver hair, purple eyes, a scar on the left cheek' } }); };
+  try { const o = await make.fromText('리제는 허리까지 오는 은발에 보라색 눈, 왼쪽 뺨에 흉터가 있는 여기사', ['리제', '어느 책'], () => {}); assert.ok(!sent.join().includes('리제')); assert.equal(o.look, 'portrait of an adult woman, waist-length silver hair, purple eyes, a scar on the left cheek');
+    const p = art.say(o.look, { style: 'webtoon' }); assert.match(p, /purple eyes, a scar/); assert.doesNotMatch(p, /sleek modern black outfit|almond eyes/); // 그림체가 묘사를 덮지 않아요
+    globalThis.fetch = async () => { throw Error('끊김'); }; const f = await make.fromText('보라색 눈에 붉은 망토를 걸친 여자', [], () => {}); assert.match(f.look, /red cloak, purple eyes/); } finally { globalThis.fetch = old; } });
+test('책 문단에서 생김새 문장만 고르고, 그릴 수 없는 부탁은 거른다', () => { const t = '그는 키 큰 사내였다. 짙은 눈썹 아래 잿빛 눈은 웃지 않았다. 비가 그친 지 한참이 지났다.'; assert.equal(scan.looks(t), '그는 키 큰 사내였다. 짙은 눈썹 아래 잿빛 눈은 웃지 않았다.');
+  assert.equal(scan.join('검은 머리카락이\n이마를 덮은 사람이 서 있었지\n만 웃지 않았다.\n12'), '검은 머리카락이 이마를 덮은 사람이 서 있었지만 웃지 않았다.'); assert.ok(make.unfit('배우 누구처럼')); assert.ok(make.unfit('속옷 차림')); assert.equal(make.unfit('검은 갑옷을 입은 여기사'), ''); });
+test('그림 열쇠는 서버에만 있고, 이상한 문구는 거절한다', async () => { const { makeDraw } = await import('../lib/draw.mjs'); let got; const d = makeDraw({ id: 'a', token: '비밀', fetch: async (u, o) => { got = [u, o]; return Response.json({ result: { image: Buffer.from('그림').toString('base64') } }); } }), q = l => new URLSearchParams({ look: l, style: 'anime', seed: 3 });
+  const r = await d(q('portrait of an adult woman, purple eyes')); assert.equal(r.status, 200); assert.equal(r.body.toString(), '그림'); assert.ok(!JSON.stringify(r).includes('비밀')); assert.match(JSON.parse(got[1].body).prompt, /purple eyes/); assert.equal((await d(q('<script>'))).status, 400); assert.equal((await makeDraw({})(q('portrait of an adult woman'))).status, 503); });

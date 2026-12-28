@@ -3,7 +3,7 @@
 import { readFileSync as read, writeFileSync as write, cpSync, mkdirSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const root = new URL('../', import.meta.url), at = p => new URL(p, root), html = read(at('frontend/deck.html'), 'utf8');
-const fonts = html.match(/<link rel="stylesheet" href="https:[^>]*>/)?.[0], scripts = ['book', 'agent', 'find', 'cast', 'map', 'room', 'live', 'talk', 'dadok', 'deep', 'make', 'persona', 'places', 'log', 'app'].map(s => `<script src="${s}.js"></script>`);
+const fonts = html.match(/<link rel="stylesheet" href="https:[^>]*>/)?.[0], scripts = ['book', 'agent', 'find', 'cast', 'map', 'room', 'live', 'talk', 'dadok', 'deep', 'make', 'scan', 'persona', 'places', 'log', 'app'].map(s => `<script src="${s}.js"></script>`);
 if (!fonts) throw Error('deck.html에서 필요한 부분을 찾지 못했어요');
 const page = `<!DOCTYPE html>
 <html lang="ko">
@@ -44,6 +44,6 @@ write(at('submit/dadoki-web/읽어주세요.txt'), `다독이: 스스로 생각�
 - app.js: 화면과 동작 / agent.js: 질문 분류, 원문 검색, 스포일러 제한
 - live.js, talk.js, dadok.js, deep.js: Claude 연결과 대화, 책 추천, 토론
 - find.js, books.js: 책 정보 찾기와 추천 / persona.js: 등장인물과 대화
-- cast.js, make.js: 등장인물 그림 / map.js, room.js: 지도와 방
+- cast.js, make.js: 등장인물 그림 / scan.js: 책 사진에서 글자 읽기 / map.js, room.js: 지도와 방
 - book.js: 『폭풍의 언덕』 원문(프로젝트 구텐베르크 768번)
 `);

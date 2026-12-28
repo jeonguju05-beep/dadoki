@@ -67,9 +67,17 @@ globalThis.art = {
   prompt: (id, o) => art.say(LOOK[id], o),
   // 고른 그림체 문구가 맨 앞, 그다음 인물, 그다음 그림체마다 다른 눈·코·입과 머리 모양, 옷, 포즈
   // 얼굴만 크게 나오지 않게 언제나 허리 위까지
-  say: (look, o) => [OPT.style[1][o.style][1], look.replace(/^close-up of/i, 'waist-up medium shot of'), 'upper body with shoulders, chest and arms visible, small head in frame, space above the head, modest long sleeved clothes', KEEP, OPT.style[1][o.style][3]].filter(Boolean).join(', '),
+  // 글로 적은 묘사(portrait of)는 그림체가 머리, 옷, 표정을 바꾸지 못하게 그리는 방식만 붙입니다
+  say: (look, o) => /^portrait of/i.test(look) ? `${OPT.style[1][o.style][1]}. ${look.replace(/^portrait/i, 'Waist-up portrait').replace(/[.\s]+$/, '')}. One character, upper body with shoulders and arms visible, space above the head, fully clothed, no text. ${OPT.style[1][o.style][1].split(',')[0]}` : [OPT.style[1][o.style][1], look.replace(/^close-up of/i, 'waist-up medium shot of'), 'upper body with shoulders, chest and arms visible, small head in frame, space above the head, modest long sleeved clothes', KEEP, OPT.style[1][o.style][3]].filter(Boolean).join(', '),
   drawUrl: (id, o, seed) => art.local ? '/draw?' + new URLSearchParams({ who: id, style: o.style, seed }) : art.url(id, o, seed),
   sayUrl: (look, o, seed) => art.local ? '/draw?' + new URLSearchParams({ look, style: o.style, seed }) : art.free(look, o, seed),
+  // 묘사를 잘 따르는 순서로 부탁합니다: 내 서버의 열쇠 → Hugging Face의 FLUX 공개 데모(하루 몇 장) → Pollinations(가벼운 모델)
+  flux: async (look, o, seed) => {
+    const S = 'https://black-forest-labs-flux-1-schnell.hf.space/gradio_api/call/infer', sig = () => AbortSignal.timeout(45000);
+    const r = await fetch(S, { method: 'POST', signal: sig(), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data: [art.say(look, o), seed, false, 832, 1088, 4] }) }); if (!r.ok) throw Error('데모 ' + r.status);
+    const t = await (await fetch(S + '/' + (await r.json()).event_id, { signal: sig() })).text(), url = t.match(/"url": ?"(https:\/\/black-forest-labs-flux-1-schnell\.hf\.space\/[^"]+)"/)?.[1]; if (!url) throw Error(/quota/i.test(t) ? '몫 끝' : '데모 실패');
+    const b = await fetch(url, { signal: sig() }); if (!b.ok) throw Error('그림 ' + b.status); return b.blob();
+  },
   url: (id, o, seed) => art.free(LOOK[id], o, seed),
   free: (look, o, seed) => `https://image.pollinations.ai/prompt/${encodeURIComponent(art.say(look, o))}?width=832&height=1088&seed=${seed}&model=flux`,
 };
