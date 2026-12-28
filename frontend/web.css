@@ -78,3 +78,8 @@
 @media(min-width:800px){.web .people .made .row{flex-direction:column;align-self:center}.web .people .made .row button{flex:none;width:100%}}
 @media(min-width:800px){.web .ngrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:6px 28px 30px}.web .nowv header{padding:26px 28px 14px}.web .nowv header h1{font-size:30px}.web .ntalk,.web .nword.wide,.web .nmore,.web .ngrid>.nmake{grid-column:1/-1}.web .nmake button{min-height:140px}}
 @media(min-width:800px){.web .ntime{align-self:start}}
+/* 첫 화면: 가운데 제목과 검색창, 그 아래 다독이 방과 할 일 */
+.homev .ask1>.send{position:relative}.homev .ask1>.send input{padding-right:96px}.homev .ask1>.send button{position:absolute;right:26px;top:5px;min-height:40px;height:40px;padding:0 18px;border-radius:20px}
+@media(min-width:800px){.web .top{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:30px 24px;align-items:start;padding:34px 0 30px}.web .top .ask1{grid-column:1/-1;width:min(100%,700px);margin:0 auto;padding:0}.web .homev .ask1 h1{text-align:center;font-size:clamp(32px,3.1vw,42px);margin:0 0 20px}.web .homev .ask1 h1 br{display:none}.web .homev .ask1>.send input{height:64px;border-radius:32px;padding:0 130px 0 30px}.web .homev .ask1>.send button{right:7px;top:7px;min-height:50px;height:50px;padding:0 28px;border-radius:25px}
+.web .top .ground.room{height:auto;aspect-ratio:1.64}.web .top .room .pet{width:29%;height:auto;aspect-ratio:1}
+.web .side1{display:grid;gap:14px;align-content:start}.web .side1 .drawcta{margin:0;padding:26px;flex-direction:column;align-items:stretch;gap:18px;border-radius:32px}.web .side1 .tiles{margin:0;padding:0;width:auto;display:grid;grid-template-columns:1fr;gap:14px}.web .side1 .tiles button{padding:15px 22px}}
