@@ -553,7 +553,7 @@ async function askDadok(q) {
     const sample = await live.getSample();
     if (sample) try { r = await dadok.answer(sample, d, S.ch, logStep); } catch { logStep({ name: 'Claude 연결 안 됨', detail: '백과사전에서 찾아볼게요' }); }
     if (!r && !dadok.isMeta(q) && !(d.book === '폭풍의 언덕' && askMate(q, S.ch).label)) { r = await dadok.free(d, q, d.msgs.filter(m => m.talk).slice(-5, -1)).catch(() => null); if (r) logStep({ name: '챗봇이 답하기', detail: r.kind || '설명' }); }
-    if (!r) { r = await dadok.offline(d, q, S.ch); logStep({ name: '답하기', detail: r.kind }); }
+    if (!r) { r = await dadok.offline(d, q, S.ch); if (globalThis.aiSpent && /모르면/.test(r.kind || '')) r = { t: '오늘 무료 AI 사용량을 다 써서 지금은 답하지 못했어요. 질문이 잘못된 게 아니에요. 매일 오전 9시에 다시 채워지니 그때 다시 물어봐 주세요.', kind: '오늘 사용량 끝', tag: '안내' }; logStep({ name: '답하기', detail: r.kind }); }
   } finally { busy = false; }
   if (S.dd.msgs === mine.msgs) ddSay({}, bot(r.t, { kind: r.kind, tag: r.tag, src: r.src, talk: 1 })); else if (S.view === 'dadok') render();
 }
