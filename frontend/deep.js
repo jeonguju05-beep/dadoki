@@ -11,7 +11,7 @@ const offline = msgs => { const t = READY[msgs.filter(m => m.me).length - 1]; re
 async function free({ book, info, done, side, msgs }) {
   if (globalThis.location?.protocol === 'file:') return null;
   const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(100000), body: JSON.stringify({ mode: 'talk', book, by: info?.by || '', pos: done ? 'done' : 'mid', side, q: msgs.at(-1).t, past: msgs.slice(-11, -1).map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 600) })) }) });
-  if (!r.ok) return null; const j = await r.json(); return j.say ? { t: j.say, tag: 'AI 토론', src: j.src } : null;
+  globalThis.aiSpent = r.status === 429 && !!(await r.clone().json().catch(() => ({}))).spent; if (!r.ok) return null; const j = await r.json(); return j.say ? { t: j.say, tag: 'AI 토론', src: j.src } : null;
 }
 const J = JSON.stringify, cut = (s, n) => String(s || '').trim().slice(0, n);
 
@@ -94,7 +94,7 @@ JSON 하나만: {"title":"독자의 핵심 생각이 담긴 제목","text":"문�
 async function essayFree({ book, msgs }) {
   if (globalThis.location?.protocol === 'file:') return null;
   const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(118000), body: JSON.stringify({ mode: 'essay', book, msgs: msgs.slice(-40).map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 600) })) }) });
-  if (!r.ok) return null; const j = await r.json(); return j.text ? { title: j.title, text: j.text, ask: j.ask, look: j.look, tag: 'AI가 나눈 이야기로 쓴 초안' } : null;
+  globalThis.aiSpent = r.status === 429 && !!(await r.clone().json().catch(() => ({}))).spent; if (!r.ok) return null; const j = await r.json(); return j.text ? { title: j.title, text: j.text, ask: j.ask, look: j.look, tag: 'AI가 나눈 이야기로 쓴 초안' } : null;
 }
 globalThis.deep = { essayFree, essay, essayOffline, open, MOVES, OPEN, READY, offline, free, prepare, discuss };
 }

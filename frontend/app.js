@@ -390,10 +390,11 @@ const talkHtml = () => (msgsOf(S.talkBook).length < 2 && busy !== 'talk' ? hi('�
 let online = false; // Claude가 연결됐는지
 const aiNote = () => online ? '<p class="ainote">답은 AI(Claude)가 만들어 틀릴 수 있어요. 이름이나 연락처는 적지 마세요.</p>' : '';
 const offNote = () => online ? '' : '<p class="offnote">AI가 하신 말을 듣고 생각을 넓히는 질문을 해요. 틀릴 수 있으니 이름이나 연락처는 적지 마세요.</p>';
-const offAsk = () => online ? '' : '<p class="offnote">낱말, 약자, 배경, 개념은 AI가 답해요. 틀릴 수 있고, 줄거리 질문은 다 읽은 뒤에 답해요. 이름이나 연락처는 적지 마세요.</p>';
+const SPENT = '오늘 무료 AI 사용량을 다 썼어요. 매일 오전 9시에 다시 채워져요. 그때까지는 준비된 질문과 백과사전으로 도와드릴게요.';
+const offAsk = () => online ? '' : globalThis.aiSpent ? `<p class="offnote">${SPENT}</p>` : '<p class="offnote">낱말, 약자, 배경, 개념은 AI가 답해요. 틀릴 수 있고, 줄거리 질문은 다 읽은 뒤에 답해요. 이름이나 연락처는 적지 마세요.</p>';
 const talkView = () => { const b = S.talkBook ||= S.dd.book || '폭풍의 언덕', wh = b === '폭풍의 언덕'; return `<div class="view talk"><header class="pad stack"><h1>독서토론</h1><div class="chips">${talkBooks().map(x => `<button data-talk="${esc(x)}" aria-pressed="${x === b}">${esc(x)}</button>`).join('')}</div>
   ${wh ? pageBar() : ''}<div class="row">${wh ? '' : `<button data-read="${doneOf(b) ? '' : 1}" aria-pressed="${doneOf(b)}">다 읽었어요</button>`}<button data-side="${S.side === 'con' ? 'pro' : 'con'}" aria-pressed="${S.side === 'con'}">반대편에 서주기</button></div>${mapHtml()}</header>
-  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${online ? aiNote() : '<p class="ainote">AI가 하신 말을 듣고 되물어요. 틀릴 수 있고, 이름이나 연락처는 적지 마세요.</p>'}${tabbar('talk')}</div>`; };
+  <div id="talk" class="fill scroll" aria-live="polite">${talkHtml()}</div><form class="send" data-form="talk"><textarea id="say2" rows="2" maxlength="1500" aria-label="내 의견" placeholder="이해가 안 된 점, 반박도 좋아요"></textarea><button>보내기</button></form>${online ? aiNote() : globalThis.aiSpent ? `<p class="offnote">${SPENT}</p>` : '<p class="ainote">AI가 하신 말을 듣고 되물어요. 틀릴 수 있고, 이름이나 연락처는 적지 마세요.</p>'}${tabbar('talk')}</div>`; };
 const drawTalk = () => { const c = $('#talk'); if (c) { c.innerHTML = talkHtml(); c.scrollTop = 1e6; } };
 const logStart = q => { $('#log').innerHTML = `<div class="q">“${esc(q)}”</div>`; };
 const logStep = s => $('#log').insertAdjacentHTML('beforeend', `<div><b>${esc(s.name)}</b>${esc(s.detail)}</div>`);

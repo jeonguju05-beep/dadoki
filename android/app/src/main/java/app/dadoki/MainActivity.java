@@ -5,9 +5,11 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.content.ContentValues;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.ValueCallback;
@@ -26,6 +28,7 @@ public class MainActivity extends Activity {
     private static final int PICK = 1;
     private WebView web;
     private ValueCallback<Uri[]> picked;
+    private Uri photo;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -62,7 +65,7 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (picked != null) picked.onReceiveValue(null);
                 picked = cb;
-                try { startActivityForResult(p.createIntent(), PICK); } catch (ActivityNotFoundException e) { picked = null; return false; }
+                try { startActivityForResult(withCamera(p), PICK); } catch (ActivityNotFoundException e) { picked = null; dropPhoto(); return false; }
                 return true;
             }
         });
@@ -84,6 +87,34 @@ public class MainActivity extends Activity {
         if (saved == null) web.loadUrl(SITE); else web.restoreState(saved);
     }
 
+    /** 사진 고르기 창에 카메라를 함께 넣어, 책을 바로 찍을 수 있게 합니다. */
+    private Intent withCamera(WebChromeClient.FileChooserParams p) {
+        Intent pick = p.createIntent();
+        String type = p.getAcceptTypes().length > 0 ? p.getAcceptTypes()[0] : "";
+        if (Build.VERSION.SDK_INT < 29 || !type.startsWith("image")) return pick;
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Images.Media.DISPLAY_NAME, "dadoki_" + System.currentTimeMillis() + ".jpg");
+        v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Dadoki");
+        try { photo = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v); } catch (RuntimeException e) { photo = null; }
+        if (photo == null) return pick;
+        Intent shoot = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, photo)
+            .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        shoot.setClipData(android.content.ClipData.newRawUri("", photo));
+        return Intent.createChooser(pick, "책 사진 가져오기").putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { shoot });
+    }
+
+    /** 찍지 않고 닫았을 때 남은 빈 사진을 지웁니다. */
+    private void dropPhoto() {
+        if (photo != null) try { getContentResolver().delete(photo, null, null); } catch (RuntimeException ignored) { }
+        photo = null;
+    }
+
+    private boolean shot() {
+        if (photo == null) return false;
+        try (java.io.InputStream in = getContentResolver().openInputStream(photo)) { return in != null && in.read() >= 0; } catch (java.io.IOException | RuntimeException e) { return false; }
+    }
+
     private void getOnBackInvoked() {
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::goBack);
     }
@@ -103,7 +134,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
-        if (code == PICK && picked != null) { picked.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data)); picked = null; }
+        if (code == PICK && picked != null) {
+            Uri[] got = WebChromeClient.FileChooserParams.parseResult(result, data);
+            if (got == null && result == RESULT_OK && shot()) { got = new Uri[] { photo }; photo = null; } else dropPhoto();
+            picked.onReceiveValue(got);
+            picked = null;
+        }
     }
 
     @Override

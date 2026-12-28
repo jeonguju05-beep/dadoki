@@ -122,3 +122,4 @@ test('무료 독후감: 지어낸 문장이 있으면 고쳐 쓰고, 남으면 �
   [r, n] = await run([A, bad, A, bad]); assert.equal(n, 4); assert.deepEqual(r.look, ['나는 어릴 때 전학을 간 적이 있다.']);
   [r] = await run([A, '검사 실패']); assert.equal(r.title, '답답함'); assert.equal(r.look, null);
   assert.equal((await makeAsk({ id: 'a', token: 'b' })({ mode: 'essay', book: 'x', msgs: [{ t: '질문만' }] })).status, 400); });
+test('하루 무료 사용량을 다 쓰면 그렇다고 알린다', async () => { const { makeAsk } = await import('../lib/ask.mjs'); const run = async text => (await makeAsk({ id: 'a', token: 'b', limit: () => true, fetch: async () => new Response(text, { status: 429 }) })({ q: 'MDV' })).body.spent; assert.equal(await run('daily free allocation, code 4006'), true); assert.equal(await run('slow down'), undefined); });

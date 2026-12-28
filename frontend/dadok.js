@@ -84,7 +84,7 @@ async function offline(d, q, ch, find = wiki.find) {
 async function free(d, q, past = []) {
   if (globalThis.location?.protocol === 'file:') return null;
   const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(50000), body: JSON.stringify({ book: d.book || '', by: d.info?.by || '', pos: d.pos || 'mid', q, past: past.map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 400) })) }) });
-  if (!r.ok) return null; const j = await r.json(); if (!j.say) return null;
+  globalThis.aiSpent = r.status === 429 && !!(await r.clone().json().catch(() => ({}))).spent; if (!r.ok) return null; const j = await r.json(); if (!j.say) return null;
   return { t: j.say, kind: j.kind === '줄거리' ? (j.src ? '줄거리' : '지어내지 않기') : j.kind === '기타' ? '' : j.sure ? '모르는 것 풀이' : '확실하지 않아요', tag: 'AI 답변', src: j.src, sure: j.sure };
 }
 // 독자의 질문에 답하기
