@@ -372,20 +372,21 @@ const mapHtml = () => { const m = S.deep[S.talkBook]?.map; return m ? `<details 
 // 토론에서 내 생각을 두 번 이상 말하면 독후감을 써달라고 할 수 있어요
 const essayBtn = () => { const b = S.talkBook; return msgsOf(b).filter(m => m.me).length < 2 ? '' : `<div class="quick essaygo">${S.essay?.book === b ? '<button data-go="essay">쓰던 독후감 고치기</button>' : ''}<button class="main" data-do="essay">${S.essay?.book === b ? '독후감 새로 써줘' : '이 대화로 독후감 써줘'}</button></div>`; };
 const essayView = () => { const E = S.essay; if (!E) return talkView(); return `<div class="view note essay"><header><button class="link" data-do="essayback">토론으로 돌아가기</button><h1>${esc(E.book)} 독후감</h1></header>
-  <main class="fill scroll pad stack"><p class="small">${esc(E.tag)}. 마음에 안 드는 곳은 바로 고쳐 쓰세요.</p><div><label for="et">제목</label><input id="et" data-es="title" maxlength="80" value="${esc(E.title)}"></div><div><label for="ex">내용</label><textarea id="ex" data-es="text" rows="12">${esc(E.text)}</textarea></div>${E.ask ? `<div class="mate">${esc(E.ask)}</div>` : ''}</main>
+  <main class="fill scroll pad stack"><p class="small">${esc(E.tag)}. 마음에 안 드는 곳은 바로 고쳐 쓰세요.</p><div><label for="et">제목</label><input id="et" data-es="title" maxlength="80" value="${esc(E.title)}"></div><div><label for="ex">내용</label><textarea id="ex" data-es="text" rows="16">${esc(E.text)}</textarea></div>${E.look === null ? '<div class="offnote">지어낸 문장이 없는지 검사하지 못했어요. 직접 한 번 읽어봐 주세요.</div>' : ''}${E.look?.length ? `<div class="offnote">하신 말에 없는 내용일 수 있어요. 확인해 주세요.<br>${E.look.map(x => `“${esc(x)}”`).join('<br>')}</div>` : ''}${E.ask ? `<div class="mate">${esc(E.ask)}</div>` : ''}</main>
   <div class="pad"><button class="main" data-do="saveessay">책장에 저장하기</button></div></div>`; };
 async function writeEssay() {
   if (busy) return; const book = S.talkBook, msgs = msgsOf(book); busy = 'essay'; drawTalk(); logStart('이 대화로 독후감 써줘'); let r = null;
   try {
     const sample = await live.getSample();
     if (sample) try { r = await deep.essay(sample, { book, msgs }, logStep); } catch { logStep({ name: 'Claude 연결 안 됨', detail: '내가 한 말을 순서대로 모을게요.' }); }
+    if (!r) { r = await deep.essayFree({ book, msgs }).catch(() => null); if (r) logStep({ name: '초안 쓰기', detail: r.look === null ? '검사는 하지 못했어요' : r.look?.length ? `확인할 문장 ${r.look.length}개를 표시했어요` : '하지 않은 말이 없는지 검사했어요' }); }
     if (!r) { await wait(400); r = deep.essayOffline({ book, msgs }); logStep({ name: '내 말 모으기', detail: `내가 한 말 ${msgs.filter(m => m.me).length}개를 순서대로 옮겼어요` }); }
   } finally { busy = false; }
   if (S.talks[book] !== msgs) return render();
   S.essay = { book, ...r }; save(); if (S.view === 'talk') { if (S.talkBook === book) set({ view: 'essay' }); else render(); }
 }
 const hi = s => `<div class="hi"><img src="${OWL}" alt=""><p>${s}</p></div>`; // 대화가 아직 짧을 때 빈자리를 채우는 인사
-const talkHtml = () => (msgsOf(S.talkBook).length < 2 && busy !== 'talk' ? hi('정답은 없어요.<br>떠오른 생각부터 편하게 적어보세요.') : '') + msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹는 중이에요. 10초쯤 걸려요…'}</div>` : busy === 'essay' ? '<div class="mate">나눈 이야기를 다시 읽으며 독후감을 쓰고 있어요…</div>' : essayBtn());
+const talkHtml = () => (msgsOf(S.talkBook).length < 2 && busy !== 'talk' ? hi('정답은 없어요.<br>떠오른 생각부터 편하게 적어보세요.') : '') + msgsOf(S.talkBook).map(m => `<div class="${m.me ? 'me' : 'mate'}">${esc(m.t)}${m.tag ? `<div class="tag">${esc(m.tag)}</div>` : ''}${srcHtml(m)}</div>`).join('') + (busy === 'talk' ? `<div class="mate">${online && !S.deep[S.talkBook]?.facts && S.talkBook !== '폭풍의 언덕' ? '책의 사실을 먼저 찾아볼게요. 처음 한 번은 1~2분 걸려요…' : '말씀을 곱씹는 중이에요. 10초쯤 걸려요…'}</div>` : busy === 'essay' ? '<div class="mate">나눈 이야기를 다시 읽으며 독후감을 쓰고 있어요. 30초쯤 걸려요…</div>' : essayBtn());
 let online = false; // Claude가 연결됐는지
 const aiNote = () => online ? '<p class="ainote">답은 AI(Claude)가 만들어 틀릴 수 있어요. 이름이나 연락처는 적지 마세요.</p>' : '';
 const offNote = () => online ? '' : '<p class="offnote">AI가 하신 말을 듣고 생각을 넓히는 질문을 해요. 틀릴 수 있으니 이름이나 연락처는 적지 마세요.</p>';

@@ -90,5 +90,11 @@ JSON 하나만: {"title":"독자의 핵심 생각이 담긴 제목","text":"문�
   onStep({ name: '내 말인지 검사', detail: '독자가 한 말에서 나온 내용만 있어요' });
   return { title: cut(v.title, 80) || essayOffline({ book, msgs }).title, text: String(v.text).trim(), ask: cut(v.ask, 160), tag: 'Claude가 토론 내용으로 쓴 초안' };
 }
-globalThis.deep = { essay, essayOffline, open, MOVES, OPEN, READY, offline, free, prepare, discuss };
+// Claude가 없을 때: 무료 챗봇이 대화를 한 편의 글로 엮어요. 안 되면 null
+async function essayFree({ book, msgs }) {
+  if (globalThis.location?.protocol === 'file:') return null;
+  const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(118000), body: JSON.stringify({ mode: 'essay', book, msgs: msgs.slice(-40).map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 600) })) }) });
+  if (!r.ok) return null; const j = await r.json(); return j.text ? { title: j.title, text: j.text, ask: j.ask, look: j.look, tag: 'AI가 나눈 이야기로 쓴 초안' } : null;
+}
+globalThis.deep = { essayFree, essay, essayOffline, open, MOVES, OPEN, READY, offline, free, prepare, discuss };
 }

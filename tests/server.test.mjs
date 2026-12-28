@@ -116,3 +116,9 @@ test('무료 토론: 지어낸 책 내용은 고쳐 쓰고, 또 섞이면 안전
   [r, s] = await run([{ say: '지어냄' }, { ok: false, why: '없는 장면' }, { say: '고친 답' }, { ok: true }]); assert.equal(r.body.say, '고친 답'); assert.match(s[2].messages[0].content, /없는 장면/);
   [r] = await run([{ say: '지어냄' }, { ok: false }, { say: '또 지어냄' }, { ok: false }]); assert.match(r.body.say, /장면이나 말을 하나만/); assert.equal((await makeAsk({ id: 'a', token: 'b', limit: () => true })({ mode: 'talk', q: 'x' })).status, 400); });
 test('토론: 책 속 인물 이야기와 자기 이야기를 가린다', async () => { const { inBook } = await import('../lib/ask.mjs'); for (const [q, v] of [['남편이 너무 싫어', true], ['싱클레어 아버지는 왜 저래', true], ['우리 엄마랑 싸워서 속상해', false], ['나도 남편이랑 이런 적 있어', false], ['내 친구 생각이 났어', false], ['남편한테 맞았어', false], ['너무 답답해', false]]) assert.equal(inBook(q), v, q); });
+test('무료 독후감: 지어낸 문장이 있으면 고쳐 쓰고, 남으면 알려준다', async () => { const { makeAsk } = await import('../lib/ask.mjs'); const run = async list => { let n = 0; const ask = makeAsk({ id: 'a', token: 'b', limit: () => true, fetch: async () => { const x = list[n++]; return Response.json({ choices: [{ message: { content: typeof x === 'string' ? x : JSON.stringify(x) } }] }); } }); return [(await ask({ mode: 'essay', book: '데미안', msgs: [{ t: '어땠나요?' }, { me: 1, t: '답답했어' }] })).body, n]; };
+  const A = '제목: 답답함\n본문: 읽는 내내 싱클레어의 망설임이 답답하게 느껴졌다. 나는 어릴 때 전학을 간 적이 있다.\n\n그래도 그 마음은 조금 이해가 된다.\n질문: 무엇이 답답했나요?', bad = { bad: [{ n: 2, kind: '경험' }] };
+  let [r, n] = await run([A, { bad: [] }]); assert.equal(r.title, '답답함'); assert.match(r.text, /^읽는[\s\S]+\n\n그래도/); assert.equal(r.ask, '무엇이 답답했나요?'); assert.equal(n, 2); assert.deepEqual(r.look, []);
+  [r, n] = await run([A, bad, A, bad]); assert.equal(n, 4); assert.deepEqual(r.look, ['나는 어릴 때 전학을 간 적이 있다.']);
+  [r] = await run([A, '검사 실패']); assert.equal(r.title, '답답함'); assert.equal(r.look, null);
+  assert.equal((await makeAsk({ id: 'a', token: 'b' })({ mode: 'essay', book: 'x', msgs: [{ t: '질문만' }] })).status, 400); });
