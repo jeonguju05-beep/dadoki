@@ -80,6 +80,13 @@ async function offline(d, q, ch, find = wiki.find) {
   if (isAsk(q)) return say('인물의 마음이나 까닭을 묻는 질문은 AI가 연결되어야 답할 수 있어요. 지금은 낱말, 인물, 시대처럼 백과사전에 있는 것만 답해드려요.', '모르면 모른다고 하기');
   return say('“오늘은 여기까지”를 누르면 이 생각도 책장에 모아둘게요. 이 생각으로 이야기를 나누고 싶으면 아래 “이 책으로 토론하기”를 눌러주세요.', '생각 남기기');
 }
+// Claude가 없을 때 부르는 무료 챗봇. 사이트에서만 쓸 수 있고, 안 되면 null
+async function free(d, q, past = []) {
+  if (globalThis.location?.protocol === 'file:') return null;
+  const r = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(50000), body: JSON.stringify({ book: d.book || '', by: d.info?.by || '', pos: d.pos || 'mid', q, past: past.map(m => ({ me: m.me ? 1 : 0, t: String(m.t).slice(0, 400) })) }) });
+  if (!r.ok) return null; const j = await r.json(); if (!j.say) return null;
+  return { t: j.say, kind: j.kind === '줄거리' ? (j.src ? '줄거리' : '지어내지 않기') : j.kind === '기타' ? '' : j.sure ? '모르는 것 풀이' : '확실하지 않아요', tag: 'AI 답변', src: j.src, sure: j.sure };
+}
 // 독자의 질문에 답하기
 async function answer(sample, d, ch, onStep) {
   const wh = d.book === '폭풍의 언덕', done = d.pos === 'done', name = JSON.stringify(d.book), web = !wh && await canSearch(sample); let n = 0;
@@ -142,5 +149,5 @@ ${has ? '좋았던 책을 읽은 사람들이 함께 관심 갖고 많이 읽은
 }
 // 적어준 말에서 책 제목만 나누기: “데미안, 어린 왕자 좋았어요”
 const titlesOf = s => /기억|모르|없어/.test(s) && s.length < 25 ? [] : [...new Set(s.replace(/[『』《》〈〉“”"']/g, '').split(/[,\n\/]|\s그리고\s/).map(t => t.replace(/\s*(이랑|랑|하고)?\s*(이|가|을|를|은|는)?\s*(정말|제일|가장|너무|참)?\s*(좋았|재밌|재미있|인상|좋아)[^,]*$/, '').trim().slice(0, 40)).filter(Boolean))].slice(0, 5);
-globalThis.dadok = { GENRES, resolve, together, titlesOf, KINDS, ANGLES, START, pickQuestions, reviewOffline, isMeta, infoOf, canSearch, lookup, guessKind, titleOf, isAsk, isNote, offline, answer };
+globalThis.dadok = { GENRES, resolve, together, titlesOf, KINDS, ANGLES, START, pickQuestions, reviewOffline, isMeta, infoOf, canSearch, lookup, guessKind, titleOf, isAsk, isNote, offline, free, answer };
 }
