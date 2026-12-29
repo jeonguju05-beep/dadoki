@@ -1,0 +1,123 @@
+/* 다독이 웹사이트와 앱의 겉모습: 가는 잉크 선과 옅은 수채화로 그린, 아침 햇살이 드는 호텔 서재.
+   배치는 style.css와 web.css가 맡고, 여기서는 색, 선, 그림만 바꿉니다. 발표자료(deck.html)에는 쓰지 않아요 */
+:root{--ink:#3d3441;--soft:#6b5f6e;--rose:#a03f58;--acc:#f3bcc6;--blush:#fcecee;--paper:#fffdfa;--line:#d9cbd0;--peach:#f9dce1;--on:#4b1f2e;--night:#5c4a5e;
+ --mint:#dcefe3;--sky:#dbe9f7;--lilac:#e9e2f3;--gold:#b98d3e;--pen:#54475a;--title:"Gowun Batang",Batang,"Noto Serif KR",serif;
+ --line1:1.500px solid var(--pen);--wob:24px 18px 26px 16px/18px 26px 16px 24px;--wob2:16px 20px 14px 18px/18px 14px 20px 16px;--wash:4px 5px 0 #d8cfe88c;--main:#f5bfc9;--w1:#fff}
+body{color:var(--ink);background:var(--paper)}.phone,.web{background:var(--paper)}
+:focus-visible{outline-color:var(--rose)}h1,h2{letter-spacing:-.02em}
+@media(min-width:800px){.web .phone{background:none!important}}
+
+/* 종이 카드: 흰 종이, 잉크 선, 아래에 번진 라일락 그림자 */
+.found2,.foundlist,.nowbook,.today,.ready,.pickcard,.star.blank,.cal,.timer,.libadd,.drawcta,.ncard,.nmake button,.made article:not(:has(img)),.empty,.like .more{border:var(--line1);border-radius:var(--wob);background:var(--w1);box-shadow:var(--wash);color:var(--ink)}
+.mind,.quote,.thought,.stats div,.bookmap,.peek,.tcard,.dsheet{border:var(--line1);background:#fff}.mind,.quote,.thought,.stats div{border-radius:var(--wob2)}.peek{box-shadow:var(--wash)}
+.nowbook,.pickcard,.today{background:var(--blush)}.star.blank,.like .more{background:var(--mint)}.empty,.foundlist{background:var(--sky)}.ready,.quote{background:var(--blush)}.ntime.on,.nmake button:not(:has(img)){background:var(--mint)}
+.stats div:nth-child(4n+1){background:var(--blush)}.stats div:nth-child(4n+2){background:var(--mint)}.stats div:nth-child(4n+3){background:var(--sky)}.stats div:nth-child(4n){background:var(--lilac)}
+.nowbook small,.today small,.pickcard small{color:var(--soft)}.records .none{border-color:var(--pen)}
+.star:not(.blank),.made article,.placecard img,.places .spot img{border:var(--line1);box-shadow:var(--wash)}.places .spot img.iso,.placecard img.iso{border:0;box-shadow:none}
+.facts li,.books em,.tagsv span,.persona .value{border:1px solid var(--pen);background:#fff}.facts li:nth-child(3n+1),.tagsv span:nth-child(3n+1){background:var(--blush)}.facts li:nth-child(3n+2),.tagsv span:nth-child(3n+2){background:var(--mint)}.facts li:nth-child(3n),.tagsv span:nth-child(3n){background:var(--sky)}
+.noface{border:1px solid var(--pen);background:var(--blush)}.dadok header,.rec{border-bottom-color:var(--line)}.chatbox,.sheet{background:var(--paper)}
+.prog{background:var(--blush)}.prog i{background:var(--main)}.note header{background:var(--blush);color:var(--ink);border-bottom:var(--line1)}.note header .link{color:var(--rose)}
+.bookcover{box-shadow:inset 6px 0 6px -4px #0004,3px 4px 0 #cfc4dfa6}
+
+/* 단추: 물감 한 번 칠하고 잉크로 두른 느낌 */
+button,.filebtn{border:var(--line1);border-radius:var(--wob);background:#fff;color:var(--ink);transition:background-color .15s,transform .1s}
+button:not(:disabled):active{transform:translateY(1px)}
+button.main,a.main,.send button,button[aria-pressed=true]:not(.spine2,.day,.tabbar *,#sitenav *){background:var(--main);color:var(--on);border:var(--line1);box-shadow:3px 4px 0 #d8cfe88c}
+button.main,a.main{border-radius:var(--wob)}
+@media(hover:hover){button:not(:disabled,.link,.pet,.bk *,.spine2,.day,.main,[aria-pressed=true]):hover{background-color:var(--blush)}button.main:hover,a.main:hover,.send button:hover{background:#f1abb8}}
+.link,.pet,.pageline,.covers button,.castrow button,.tabbar button,#sitenav button,.recrow .bk>button:not(.keep),.logv .rack button,.rack button,.spine2,.mini3,.homev .firstask .godown,#phone .bk>.keep.keep{background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+.castrow [aria-pressed=true]{color:var(--rose)}
+.today .row button+button{background:#fff;color:var(--ink)}
+input[type=text],input:not([type]),textarea,.homev input,.pagebar input,.essay input,.logv input:not([type=checkbox]),.logv select{border:var(--line1);border-radius:var(--wob2);background:#fff;color:var(--ink);box-shadow:none}
+::placeholder{color:var(--soft);opacity:1}
+.seg{border:var(--line1);background:#fff}.seg button:not([aria-pressed=true]){background:none;border-color:transparent}.seg button[aria-pressed=true]{box-shadow:none}
+.round{border:var(--line1)!important;background:#fff!important;color:var(--ink);border-radius:50%;box-shadow:var(--wash)}
+
+/* 말풍선 */
+.mate,.mate.owl,.me{border:var(--line1);color:var(--ink);font-weight:500}
+.mate,.mate.owl{background:#fff;border-radius:22px 20px 24px 5px;box-shadow:var(--wash)}.mate.owl{border-style:dashed}
+.me{background:var(--blush);border-radius:22px 20px 5px 24px}
+.petsay,.petsay.dream{border:var(--line1);background:#fff;color:var(--ink);font-weight:700}.petsay.dream::after{background:#fff;box-shadow:-9px 9px 0 -1.500px #fff,0 0 0 1px var(--pen)}
+.petsay:not(.dream)::after{bottom:-7px;background:#fff;border:solid var(--pen);border-width:0 1.500px 1.500px 0}
+
+/* 아래쪽 탭 */
+.tabbar{margin:0 12px 12px;padding:5px;border:var(--line1);border-radius:26px 22px 28px 20px/22px 28px 20px 26px;background:#fffffff5;box-shadow:var(--wash)}
+.tabbar button{min-height:54px;border-radius:20px!important}.tabbar button[aria-pressed=true]{background:var(--main)!important;color:var(--on)!important}
+.cont{border:var(--line1);background:#fff!important;box-shadow:var(--wash)}.cont em{border:1px solid var(--pen);background:var(--main);color:var(--on)}
+
+/* 신작 카드: 분홍, 민트, 하늘색 종이가 번갈아 */
+.veil img{display:none}.veil{background:url(assets/hotel/w-wave.webp) 50% 0/cover}
+.feat .veil{background:none}.feat>button{border:var(--line1);border-radius:var(--wob);box-shadow:var(--wash)}.feat>button:nth-child(3n+1){background-color:var(--blush)}.feat>button:nth-child(3n+2){background-color:var(--mint)}.feat>button:nth-child(3n){background-color:var(--sky)}
+.feat .ft{border:0;background:none;padding-inline:6px 0}.feat .ft b{font-family:var(--title)}.feat .ft small{color:var(--soft)}
+.dhero{height:360px;margin-bottom:-40px;border-bottom:var(--line1)}.dhero .veil{background:url(assets/hotel/w-stripe.webp) 50% 0/cover}.dhero .bookcover{bottom:10px;box-shadow:inset 6px 0 6px -4px #0005,6px 8px 0 #8d6f8240}.dsheet{margin-top:0}
+
+/* 함께 읽기 */
+.hero .acts button:not(.ghost){background:#fff}.hero.bare{background:none;color:var(--ink)}.hero.bare .acts .ghost{background:#fff;color:var(--rose);border:var(--line1)}.hero.bare .info>.by24{color:var(--soft);opacity:1}
+.day.read{background:none!important;box-shadow:0 2px 0 #8d6f8259!important;border:1px solid var(--pen)!important}.day{border-radius:8px}
+
+/* 첫 화면: 둥글게 휜 호텔 복도에 책이 걸린 갤러리. 왼쪽 아래에 큰 제목과 검색창 */
+.homev>.scroll{overflow-x:hidden}.libowl{background-image:url(assets/hotel/read.webp)}
+.homev .firstask.firstask{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr auto auto;align-content:end;gap:0 24px;width:100%;max-width:none;margin:0;padding:0 40px 34px;min-height:calc(100svh - 70px);overflow:hidden;border-bottom:var(--line1)}
+.hall{position:absolute;inset:0;z-index:-1;--near:0}.hall::before{content:"";position:absolute;inset:0;background:url(assets/hotel/hall.webp) 50% 40%/cover;transform:scale(calc(1 + var(--near)*.75));transform-origin:50% 35%}
+.walk{position:absolute;inset:0;perspective:600px;perspective-origin:50% 36%;touch-action:pan-y;cursor:grab;overflow:hidden}.walk.grab{cursor:grabbing}.scene{position:absolute;left:50%;top:36%;width:0;height:0;transform-style:preserve-3d}
+.art{position:absolute;left:0;top:0;width:300px;padding:0;min-height:0;border:0!important;background:none!important;box-shadow:none!important;border-radius:0;color:var(--ink);text-align:left;font-weight:400;transform-style:preserve-3d;cursor:pointer;user-select:none}
+.fr{position:relative;display:block;padding:9px;background:#dcb877;border:2px solid var(--pen);box-shadow:0 0 0 1px #fff6,0 0 70px 26px #fff;transform-style:preserve-3d}.fr::after{content:"";position:absolute;top:-2px;bottom:-2px;width:20px;background:#c39a55;border:2px solid var(--pen);left:-2px;transform-origin:0 50%;transform:rotateY(90deg)}.art[style*="--turn: 1"] .fr::after,.art[style*="--turn:1"] .fr::after{left:-2px}.art[style*="--turn: -1"] .fr::after,.art[style*="--turn:-1"] .fr::after{left:auto;right:-2px;transform-origin:100% 50%;transform:rotateY(-90deg)}
+.art .bookcover{width:100%;height:auto;aspect-ratio:2/3;border-radius:0;box-shadow:inset 0 0 0 1.500px var(--pen);pointer-events:none}.art .bookcover img{-webkit-user-drag:none}.art .bookcover b{font-size:32px}.art .bookcover small{font-size:18px!important}
+.cap{display:block;padding:18px 4px 0;line-height:1.35}.cap b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:700 25px/1.3 var(--title)}.cap small{display:block;font-size:18px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art:hover .fr,.art:focus-visible .fr{background:#f0c9d0}.art.front .fr::before{content:"책 소개 보기";position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(2px);padding:7px 16px;border:var(--line1);border-radius:var(--wob);background:#fff;font-size:15px;font-weight:700;white-space:nowrap}
+.steps{position:absolute;left:36px;top:34%;display:grid;gap:12px}.steps button{width:50px;height:50px;padding:0;border-radius:50%;display:grid;place-items:center}.steps svg,.godown svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.homev .firstask>header.pad{transition:opacity .3s;grid-column:1;grid-row:2;padding:0;pointer-events:none}.hallsay{font-size:15px;color:var(--soft);margin:0 0 4px}.hallsay b{color:var(--ink)}
+.homev .firstask.firstask h1{text-align:left;margin:0 0 18px;font-size:clamp(46px,5.500vw,88px);line-height:1.12;letter-spacing:-.05em;color:#40364a}.homev .firstask h1 br{display:none}
+.homev .firstask.firstask>.send{grid-column:1;grid-row:3;width:min(100%,620px);padding:0;margin:0}
+.homev .firstask .godown.godown{position:absolute;left:688px;right:auto;bottom:46px;transform:none;padding:0;border-radius:0;flex-direction:row;gap:4px;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:6px;font-size:15px}
+.hallside{grid-column:2;grid-row:1/-1;align-self:end;display:grid;justify-items:end;gap:10px;text-align:right;pointer-events:none}.hallside .seg{width:176px;pointer-events:auto}.hallside .libowl{position:static;width:150px;height:150px;margin:0 0 -22px}.halltip{font-size:14px;line-height:1.55;color:var(--soft)}
+.homev .send input{box-shadow:var(--wash)}.homev .ask1>.send button{box-shadow:none}
+.firstask:has(.hall.close)>header.pad{opacity:0}.art{transition:none}.hall.close .art:not(.front) .cap{opacity:.25}
+/* 목록으로 보기 */
+.hall.flat .walk{perspective:none;overflow-x:auto;overflow-y:hidden;cursor:auto;touch-action:auto;bottom:auto;height:62%;scrollbar-width:none}.hall.flat .scene{position:static;display:flex;gap:26px;width:max-content;height:auto;padding:46px 110px 0;transform:none!important}.hall.flat .art{position:static;flex:none;width:clamp(120px,20svh,190px)}.hall.flat .fr{box-shadow:var(--wash);padding:6px}.hall.flat .fr::after,.hall.flat .fr::before{display:none!important}.hall.flat .cap{padding-top:10px}.hall.flat .cap b{font-size:16px}.hall.flat .cap small{font-size:13px}.hall.flat .art .bookcover b{font-size:19px}
+@media(max-width:799px){.hall::before{background-image:url(assets/hotel/halltall.webp);background-position:50% 30%}.walk{perspective-origin:50% 40%}.scene{top:40%}
+ .homev .firstask.firstask{min-height:100svh;padding:0 20px 112px;grid-template-columns:minmax(0,1fr)}.homev .firstask.firstask h1{font-size:clamp(34px,10.500vw,46px)}.homev .firstask h1 br{display:inline}
+ .hallside{position:absolute;right:16px;top:16px;gap:0}.hallside .libowl,.halltip{display:none}.steps{left:14px;top:14px;display:flex}.steps button{width:44px;height:44px}.homev .firstask .godown.godown{position:static;grid-row:4;justify-self:start;margin-top:4px}}
+@media(min-width:800px) and (max-width:1199px){.homev .firstask .godown.godown{position:static;grid-row:4;justify-self:start}.homev .firstask.firstask>.send{width:min(100%,560px)}}
+@media(min-width:800px){.web .homev .scroll>.top:has(.firstask){width:100%}.web .homev .petbox,.web .homev .side1{scroll-margin-top:34px}.web .top:has(.firstask){display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:44px 24px;padding:0 max(28px,calc((100% - var(--w))/2)) 30px}.web .top .firstask.ask1{grid-column:1/-1;width:100vw;margin-left:calc(50% - 50vw)}}
+.homerecs::after{content:"";display:block;width:100vw;margin:34px 0 0 calc(50% - 50vw);aspect-ratio:3;background:url(assets/hotel/facade.webp) 50% 100%/cover;border-top:var(--line1)}
+@media(max-width:799px){.homerecs::after{aspect-ratio:1.6}}
+.tiles .tico{grid-row:1/span 2;width:74px;height:66px;object-fit:contain}.tiles b{font-family:var(--title)}.tiles button{border:var(--line1)!important;box-shadow:var(--wash)}.tiles button:nth-child(1){background:var(--mint)}.tiles button:nth-child(2){background:var(--sky)}.tiles button:nth-child(3){background:var(--lilac)}
+.drawcta>img{width:84px;height:96px;object-fit:contain;flex:none}
+
+/* 다독이의 방 */
+.ground.room{border:var(--line1);border-radius:var(--wob);box-shadow:none}
+.rwall::after{height:10px;background:#fff;border-block:1.500px solid var(--pen);box-shadow:none}
+.rwall{background-position:50% 0!important;background-size:cover!important}.rfloor i.rfloor i,.rfloor i{left:0;right:0;height:100%;transform:none;background-position:50% 0!important;background-size:100% 100%!important}
+.w-leaf{background-image:url(assets/hotel/w-leaf.webp)}.w-stripe{background-image:url(assets/hotel/w-stripe.webp)}.w-wave{background-image:url(assets/hotel/w-wave.webp)}.w-night{background-image:url(assets/hotel/w-night.webp)}.w-plain{background-image:url(assets/hotel/w-plain.webp)}
+.f-oak{background-image:url(assets/hotel/f-oak.webp)}.f-sand{background-image:url(assets/hotel/f-sand.webp)}.f-check{background-image:url(assets/hotel/f-check.webp)}.f-bone{background-image:url(assets/hotel/f-bone.webp)}.f-plain{background-image:url(assets/hotel/f-plain.webp)}
+.sw.sw{background-size:cover;background-position:30% 60%;box-shadow:0 0 0 1px var(--pen)}
+/* 서재: 흰 페인트를 칠한 책장 */
+.case{border:var(--line1);background:#fff;box-shadow:var(--wash)}.board{background:var(--mint);border:1px solid var(--pen);box-shadow:inset 0 10px 0 -4px #b9d6c680}.board:nth-of-type(even){background:var(--sky)}.board::after{left:-1px;right:-1px;background:#fff;border:1px solid var(--pen);box-shadow:none}
+
+@media(min-width:800px){
+ /* 위쪽 메뉴와 줄무늬 차양 */
+ #sitenav{position:relative;z-index:6;background:#fff;border-bottom:var(--line1);box-shadow:none}
+ #sitenav::after{content:"";position:absolute;left:0;right:0;top:100%;height:19px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='19'%3E%3Cg stroke='%2354475a' stroke-width='1.300'%3E%3Cpath d='M0 0v8a14 10 0 0 0 28 0V0z' fill='%23f5bfc9'/%3E%3Cpath d='M28 0v8a14 10 0 0 0 28 0V0z' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E") 50% 0 repeat-x}
+ #sitenav .logo{font-family:var(--title)}#sitenav .logo img{border:var(--line1);background:var(--blush);object-position:50% 40%}
+ #sitenav nav button{border-radius:var(--wob)!important}#sitenav nav button:hover{background:var(--blush)!important}#sitenav nav [aria-pressed=true],#sitenav nav [aria-pressed=true]:hover{background:var(--main)!important;color:var(--on)!important;outline:var(--line1)}
+ .web:not([data-view=book]) .site{padding-top:19px!important}
+ .web:is([data-view=dadok],[data-view=talk],[data-view=pick],[data-view=persona],[data-view=read],[data-view=essay],[data-view=review],[data-view=note],[data-view=hello],[data-view=people],[data-view=places],[data-view=log]) .phone{margin:20px 0;height:calc(100% - 40px);border:var(--line1);border-radius:var(--wob);background:#fffffff2!important;box-shadow:var(--wash)}
+ .web .home.found .sheet,.web .home.found .pic{border:var(--line1);border-radius:var(--wob);background:#fff;box-shadow:var(--wash)}.web .home.found .sheet{padding:28px}.web .dadok.first header{padding-top:0}.web .dadok.first header img{background:var(--blush)}
+ .rail section,.rail .log{border:var(--line1);border-radius:var(--wob);background:#fff;box-shadow:var(--wash)}.rail .sbook{background:var(--mint)}#log .hold{background:none;color:var(--ink)}
+ .web .petbox{border:var(--line1);border-radius:var(--wob);background:#fff;box-shadow:var(--wash)}.web .dhero{border:var(--line1);border-right:0}.web .dsheet{border:var(--line1);background:#fff;box-shadow:var(--wash)}
+ .web .side1 .drawcta{display:grid;grid-template-columns:auto 1fr;border-radius:var(--wob);background:var(--blush)}.web .side1 .drawcta .main{grid-column:1/-1}.web .tiles button{border-radius:var(--wob)}
+ .web .like.few .more{border-radius:var(--wob)}
+}
+/* 대화하는 화면 뒤에는 햇살 드는 서재, 내 책장 양옆에는 커튼 */
+@media(min-width:1080px){.web:not([data-view=book],[data-view=shelf],[data-view=meet],[data-view=world]) .site{background:url(assets/hotel/hero.webp) 50% 60%/cover}}
+@media(min-width:1380px){.web[data-view=shelf]::before,.web[data-view=shelf]::after{content:"";position:fixed;z-index:0;top:70px;bottom:0;left:0;width:min(170px,calc((100vw - 1150px)/2));background:url(assets/hotel/curtain.webp) 0 0/100% 100% no-repeat;pointer-events:none}.web[data-view=shelf]::after{left:auto;right:0;transform:scaleX(-1)}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+/* 읽던 책 막대가 검색창을 가리지 않게 */
+.homev:has(.firstask):has(>.cont) .firstask.firstask{padding-bottom:190px}
+@media(min-width:800px){.homev:has(.firstask):has(>.cont) .firstask.firstask{padding-bottom:112px}}
+@media(min-width:1200px){.homev:has(.firstask):has(>.cont) .firstask.firstask{padding-bottom:34px}.web .homev:has(.firstask)>.cont{left:688px;margin:0;width:min(400px,calc(100% - 930px));bottom:32px}.homev:has(>.cont) .firstask .godown.godown{left:calc(62vw + 40px);bottom:116px}}
+@media(max-width:799px){.homev .drawcta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 16px;background:var(--blush)}.homev .drawcta .main{grid-column:1/-1}}
+@media(min-width:800px) and (max-height:779px){.steps{top:20%}.homev .firstask.firstask h1{font-size:clamp(38px,4.400vw,56px);margin-bottom:12px}.hallside .libowl{width:104px;height:104px;margin-bottom:-14px}.walk{perspective-origin:50% 33%}.scene{top:33%}}
+@media(max-width:799px) and (max-height:760px){.walk{perspective-origin:50% 25%}.scene{top:25%}.hall::before{background-position:50% 55%}.homev .firstask.firstask h1{font-size:30px;margin-bottom:12px}.cap{display:none}.homev:has(>.cont) .firstask .godown.godown{display:none}}
+.room>.r-rug.sea{height:15%}
