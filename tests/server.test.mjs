@@ -132,3 +132,11 @@ test('낱말 질문은 Cloudflare가 먼저, 사용량이 끝나면 제미나이
   assert.equal((await ask(q)).body.say, '제미나이 답'); seen = []; assert.equal((await ask({ mode: 'talk', q: '주인공이 답답했어', book: '마션' })).body.spent, true); assert.ok(!seen.includes('g'));
   gdown = true; const r = await ask(q); assert.equal(r.status, 429); assert.equal(r.body.spent, true);
 });
+test('GPT 키가 있으면 GPT가 먼저 답하고, 안 되면 무료 AI가 이어받으며 키를 내보내지 않는다', async () => {
+  const { makeAsk, GPT_CHAT } = await import('../lib/ask.mjs'); let down = false, seen = [];
+  const opt = { openai: '비밀키', limit: () => true, fetch: async (u, i) => { const g = String(u) === GPT_CHAT; seen.push(g ? 'gpt' : 'cf'); if (g) { assert.equal(i.headers.authorization, 'Bearer 비밀키'); assert.equal(JSON.parse(i.body).store, false); if (down) return new Response('{"error":{"code":"insufficient_quota"}}', { status: 429 }); } return Response.json({ choices: [{ message: { content: JSON.stringify({ kind: '낱말', sure: true, ok: true, say: g ? 'GPT 답' : '무료 답' }) } }] }); } };
+  const ask = makeAsk({ ...opt, id: 'a', token: 't' }), q = { q: 'MDV', book: '마션' }; let r = await ask(q); assert.equal(r.body.say, 'GPT 답'); assert.deepEqual(seen, ['gpt']); assert.ok(!JSON.stringify(r).includes('비밀키'));
+  seen = []; assert.equal((await ask({ mode: 'talk', q: '주인공이 답답했어', book: '마션' })).status, 200); assert.ok(seen.every(x => x === 'gpt'));
+  down = true; seen = []; assert.equal((await ask(q)).body.say, '무료 답'); assert.deepEqual(seen, ['gpt', 'cf']);
+  assert.equal((await makeAsk(opt)(q)).status, 502); down = false; assert.equal((await makeAsk(opt)(q)).body.say, 'GPT 답');
+});
