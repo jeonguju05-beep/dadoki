@@ -1,7 +1,7 @@
 // 배포 사이트의 무료 챗봇: 읽다가 모르는 것에 답합니다. 열쇠는 Vercel 환경 변수에만 있어요
 import { makeAsk } from '../lib/ask.mjs';
 export const maxDuration = 120;
-const ask = makeAsk({ id: process.env.CLOUDFLARE_ACCOUNT_ID, token: process.env.CLOUDFLARE_API_TOKEN });
+const ask = makeAsk({ id: process.env.CLOUDFLARE_ACCOUNT_ID, token: process.env.CLOUDFLARE_API_TOKEN, gemini: (process.env.GEMINI_API_KEY || '').trim() });
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
 export async function POST(req) {
   if (req.headers.get('sec-fetch-site') !== 'same-origin') return json({ error: '이 사이트에서만 쓸 수 있어요.' }, 403);

@@ -123,3 +123,11 @@ test('무료 독후감: 지어낸 문장이 있으면 고쳐 쓰고, 남으면 �
   [r] = await run([A, '검사 실패']); assert.equal(r.title, '답답함'); assert.equal(r.look, null);
   assert.equal((await makeAsk({ id: 'a', token: 'b' })({ mode: 'essay', book: 'x', msgs: [{ t: '질문만' }] })).status, 400); });
 test('하루 무료 사용량을 다 쓰면 그렇다고 알린다', async () => { const { makeAsk } = await import('../lib/ask.mjs'); const run = async text => (await makeAsk({ id: 'a', token: 'b', limit: () => true, fetch: async () => new Response(text, { status: 429 }) })({ q: 'MDV' })).body.spent; assert.equal(await run('daily free allocation, code 4006'), true); assert.equal(await run('slow down'), undefined); });
+test('낱말 질문은 제미나이가 먼저, 안 되면 Cloudflare가 답하고 토론은 제미나이로 가지 않는다', async () => {
+  const { makeAsk } = await import('../lib/ask.mjs'); let seen = [], down = false;
+  const ok = c => new Response(JSON.stringify({ choices: [{ message: { content: c } }] }));
+  const ask = makeAsk({ id: 'a', token: 't', gemini: 'g', limit: () => true, fetch: async (u, o) => { const g = String(u).includes('generativelanguage'); seen.push(g ? 'g' : 'c'); if (g && down) return new Response('', { status: 503 }); return ok(JSON.stringify({ kind: '낱말', sure: true, ok: true, say: g ? '제미나이 답' : '클라우드 답' })); } });
+  assert.equal((await ask({ q: '화성에서 식물이 자라?', book: '마션' })).body.say, '제미나이 답'); down = true; seen = [];
+  assert.equal((await ask({ q: '화성에서 식물이 자라?', book: '마션' })).body.say, '클라우드 답'); assert.deepEqual(seen, ['g', 'g', 'c']); seen = [];
+  await ask({ mode: 'talk', q: '주인공이 답답했어', book: '마션' }); assert.ok(seen.length && !seen.includes('g'));
+});
