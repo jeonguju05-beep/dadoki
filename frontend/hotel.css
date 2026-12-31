@@ -129,3 +129,6 @@ input[type=text],input:not([type]),textarea,.homev input,.pagebar input,.essay i
 .cut{align-self:flex-end;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;margin:-6px 2px 0;font-size:13px;color:var(--soft)}.cut.all{align-self:center;justify-content:center;margin:10px 0 4px}
 .cut button{min-height:32px;padding:2px 8px;border:0!important;background:none!important;box-shadow:none!important;color:var(--soft);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}.cut button:hover{color:var(--rose)}
 .cut button[data-sure]{padding:2px 14px;border:var(--line1)!important;background:var(--main)!important;color:var(--on);font-weight:700;text-decoration:none}
+/* 첫인사: 작은 다독이가 걸어 다녀요. 인사말은 아래 대화에 있어서 말주머니는 숨겨요 */
+.hello.first header .ground.ground{--p:132px;flex:none;align-self:center;width:min(100%,420px);height:calc(var(--p)*.86);margin:14px auto 0;background:none}.hello.first header .pet.pet{width:var(--p);height:var(--p);bottom:calc(var(--p)*-.08)}.hello.first header .petsay{visibility:hidden}
+@media(max-height:700px){.hello.first header .ground.ground{--p:104px}}
