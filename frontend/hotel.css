@@ -125,3 +125,7 @@ input[type=text],input:not([type]),textarea,.homev input,.pagebar input,.essay i
 @media(max-width:799px){.homerecs::after{aspect-ratio:2.200}}
 /* 제목을 검색창에서 살짝 띄워요 */
 .homev .firstask.firstask header.pad{padding-bottom:14px}
+/* 대화 지우기 */
+.cut{align-self:flex-end;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;margin:-6px 2px 0;font-size:13px;color:var(--soft)}.cut.all{align-self:center;justify-content:center;margin:10px 0 4px}
+.cut button{min-height:32px;padding:2px 8px;border:0!important;background:none!important;box-shadow:none!important;color:var(--soft);font-size:13px;font-weight:500;text-decoration:underline;text-underline-offset:3px}.cut button:hover{color:var(--rose)}
+.cut button[data-sure]{padding:2px 14px;border:var(--line1)!important;background:var(--main)!important;color:var(--on);font-weight:700;text-decoration:none}

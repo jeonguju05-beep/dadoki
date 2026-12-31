@@ -11,5 +11,7 @@ const spent = (run, now = Date.now()) => Math.max(0, Math.floor((run.ms + (run.a
 const clock = s => [...(s >= 3600 ? [Math.floor(s / 3600)] : []), Math.floor(s / 60) % 60, s % 60].map((v, i, a) => i || a.length < 3 ? String(v).padStart(2, '0') : v).join(':');
 const mins = n => n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`;
 const ASK = ['오늘 읽은 데서 고개를 갸웃하게 한 부분은 어디였나요?', '나라면 다르게 했을 것 같은 순간이 있었나요?', '읽기 전과 지금, 생각이 달라진 것이 있나요?', '오늘 읽은 내용이 내 하루와 닿는 부분이 있었나요?', '작가에게 하나만 물을 수 있다면 무엇을 묻고 싶나요?'];
-globalThis.logs = { key, dayOf, streak, month, spent, clock, mins, ASK };
+// 대화에서 내 말 하나와 거기에 이어진 답을 함께 빼요. 다음 내 말부터는 그대로 남아요
+const dropTurn = (list, i) => { if (!list[i]?.me) return list; let j = i + 1; while (j < list.length && !list[j].me) j++; const said = list[i].t; return [...list.slice(0, i), ...list.slice(j)].flatMap(m => { if (!m.list) return [m]; const l = m.list.filter(t => t !== said); return l.length ? [{ ...m, list: l }] : []; }); };
+globalThis.logs = { dropTurn, key, dayOf, streak, month, spent, clock, mins, ASK };
 }
