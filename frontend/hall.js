@@ -10,6 +10,8 @@ const hang = (sets, pic, pick, esc) => { const seen = new Set(); h.books = sets.
   return h.books.map((b, i) => `<button type="button" class="art" data-art="${i}" ${pick(b)} aria-label="${esc(b.title)}, ${esc(b.by)}"><span class="fr">${pic(b)}</span><span class="cap"><b>${esc(b.title)}</b><small>${esc(b.by)}</small></span></button>`).join(''); };
 const html = (arts, list) => `<div class="hall ${list ? 'flat' : ''}"><div class="walk"><div class="scene">${arts}</div></div><div class="steps"><button type="button" data-step="-1" aria-label="왼쪽으로 걷기">${LEFT}</button><button type="button" data-step="1" aria-label="오른쪽으로 걷기">${RIGHT}</button></div></div>`;
 const guide = (list, more = '') => `<div class="hallside">${more}<p class="halltip"></p><div class="seg" role="group" aria-label="책 보는 방법"><button type="button" data-hall="0" aria-pressed="${!list}">갤러리</button><button type="button" data-hall="1" aria-pressed="${!!list}">목록</button></div></div>`;
+// 둥근 벽의 옆쪽 책은 원근 때문에 가로로 퍼져 보여서, 퍼지는 만큼 폭을 줄여 원래 비율로 보이게 해요
+const slim = (t, back) => { const a = t * Math.PI / 180, s = Math.sin(a), c = Math.cos(a); return Math.min(1, (1 - .1 * s * s) / (c + R * s * s / Math.max(150, EYE - back + R * c))).toFixed(4); };
 function draw() {
   const box = document.querySelector('.hall'), scene = $h('.scene'); if (!scene) return; const arts = scene.children, n = h.books.length; if (!n) return;
   const near = Math.round(h.to), cur = ((Math.round(h.at) % n) + n) % n, lab = document.querySelector('.hallnow'), tip = document.querySelector('.halltip');
@@ -19,7 +21,7 @@ function draw() {
   const w = box.clientWidth, u = Math.max(.56, w / 1440) * (w < 800 ? 1.12 : 1), gap = STEP, back = 90 + h.near * (w < 800 ? 700 : 800); // 다가갈수록 벽이 가까워져요
   box.classList.toggle('close', h.goal === 1); box.style.setProperty('--near', h.near.toFixed(3)); scene.style.transform = `scale(${u})`;
   for (let i = 0; i < arts.length; i++) { const d = wrap(i - h.at), t = d * gap, a = arts[i], see = Math.abs(t) < 88; a.style.visibility = see ? '' : 'hidden'; a.tabIndex = Math.abs(d) < 3.5 ? 0 : -1; if (!see) continue;
-    a.style.transform = `translate3d(-50%,-50%,${back}px) rotateY(${-t}deg) translateZ(${-R}px)`; a.style.zIndex = 100 - Math.round(Math.abs(R * Math.cos(t * Math.PI / 180)) / 10); a.style.opacity = Math.min(1, (88 - Math.abs(t)) / 12).toFixed(2); a.style.setProperty('--turn', t > 0 ? 1 : -1); a.classList.toggle('front', h.goal === 1 && wrap(i - near) === 0); }
+    a.style.transform = `translate3d(-50%,-50%,${back}px) rotateY(${-t}deg) translateZ(${-R}px) scaleX(${slim(t, back)})`; a.style.zIndex = 100 - Math.round(Math.abs(R * Math.cos(t * Math.PI / 180)) / 10); a.style.opacity = Math.min(1, (88 - Math.abs(t)) / 12).toFixed(2); a.style.setProperty('--turn', t > 0 ? 1 : -1); a.classList.toggle('front', h.goal === 1 && wrap(i - near) === 0); }
 }
 function loop(now) {
   const box = document.querySelector('.hall'); if (!box) { h.on = false; return; } requestAnimationFrame(loop); if (document.hidden) { h.last = now; return; }
